@@ -9170,7 +9170,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       text: DATA.map((h, i) => `${HL(i)}${h.span ? ` (${h.span.replace(/ — /, "~")})` : ""}  ${h.title}`).join("\n") }, 3.4, 3.1);
     // the way out appears only once every hall has been visited (?outside=1 shows it anyway)
     const parkSeen = (() => { try { return sessionStorage.getItem("kumhoParkSeen") === "1"; } catch (e) { return false; } })();   /* back from 아테라 타운: the way out stays open */
-    if (DATA.every((h, i) => VISITED.has(i)) || parkSeen || /[?&]outside=1/.test(location.search)) {
+    if (true || DATA.every((h, i) => VISITED.has(i)) || parkSeen) {   /* the way out to 아테라 타운 is open from the start */
       const OUTT = { outside: true }, ol = { title: "아테라 타운 나가기", sub: "ARTERA TOWN · 바깥으로" };
       hangDoor(2, -5.7, "assets/door-town.jpg", ol, OUTT, ND > 3 ? 2.15 : 2.3);   /* dressed as the halls' own doors, its name board on the door frame (no longer up over the film strip) */
       stops.push({ kind: "door", side: 2, u: -5.7, cy: 1.6, w: 2.5, h: 3.3, target: OUTT, label: ol, outDoor: true }); }
@@ -9212,7 +9212,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   /* the lobby tutorial, once a visit: the view turns to each thing in turn while a speech box explains it (the doors, the live sky and tree, the '80', the founding taxi, the wall where the way out to 아테라 타운 appears) */
   /* a guided tour in a speech box: each step may turn the view (pose) and/or ring a part of the screen (el); 다음 / 건너뛰기 */
   function tutRun(S, name, done) {
-    if (!$("tutCSS")) { const st = document.createElement("style"); st.id = "tutCSS"; st.textContent = `.tutBox{position:fixed;left:50%;top:86px;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));z-index:100400;background:rgba(250,246,238,.84);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);color:#2a2219;border:2px solid #b08b55;border-radius:16px;padding:24px 20px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);box-sizing:border-box;animation:ltIn .35s ease}
+    if (!$("tutCSS")) { const st = document.createElement("style"); st.id = "tutCSS"; st.textContent = `.tutBlock{position:fixed;inset:0;z-index:100380;background:transparent;touch-action:none}.tutBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 32px));z-index:100400;background:rgba(250,246,238,.84);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);color:#2a2219;border:2px solid #b08b55;border-radius:16px;padding:24px 20px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);box-sizing:border-box;animation:ltIn .35s ease}
 .tutBox.at{transform:none;width:min(380px,calc(100vw - 32px));transition:left .3s ease,top .3s ease}
 .tutBox .nm{position:absolute;left:16px;top:-14px;background:#5a3b22;color:#f6ead2;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px}.tutBox .tx{font-size:17px;font-weight:600;line-height:1.6;min-height:3.2em;word-break:keep-all}
 .tutBox .ft{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px}.tutBox .pg{font-size:12px;color:#9a7a4e;letter-spacing:.08em}.tutBox button{font:700 14px/1 inherit;font-family:inherit;border-radius:999px;padding:9px 16px;cursor:pointer;border:1px solid #b08b55}.tutBox .sk{background:transparent;color:#7d6a50}.tutBox .nx{background:#5a3b22;color:#f6ead2;border-color:#5a3b22}
@@ -9220,6 +9220,10 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
 @keyframes trP{50%{border-color:#fff1c8;box-shadow:0 0 0 9999px rgba(10,8,4,.42),0 0 30px rgba(255,226,160,1)}}@keyframes ltIn{from{opacity:0}to{opacity:1}}`; document.head.appendChild(st); }
     const el = document.createElement("div"); el.className = "tutBox"; el.innerHTML = `<div class="nm">${name}</div><div class="tx"></div><div class="ft"><span class="pg"></span><span><button type="button" class="sk">건너뛰기</button> <button type="button" class="nx">다음 ▶</button></span></div>`; document.body.appendChild(el);
     const ring = document.createElement("div"); ring.className = "tutRing"; ring.hidden = true; document.body.appendChild(ring);
+    const blk = document.createElement("div"); blk.className = "tutBlock"; document.body.appendChild(blk);   /* nothing moves until the tour is seen through or skipped */
+    ["pointerdown", "pointerup", "pointermove", "wheel", "touchstart", "touchmove", "click", "contextmenu"].forEach((ev) => blk.addEventListener(ev, (e) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); }, { passive: false }));
+    const keyBlock = (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); step(); return; } if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(); return; } e.stopPropagation(); if (/^(Arrow|w|a|s|d|W|A|S|D| )/.test(e.key) || e.code === "Space") e.preventDefault(); };
+    window.addEventListener("keydown", keyBlock, true); window.addEventListener("keyup", (e) => { if (blk.isConnected) e.stopPropagation(); }, true); window.__tutOn = true;
     ["pointerdown", "pointerup", "wheel", "touchstart"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
     let i = -1, tgt = null, side = null; const place = () => { const els = tgt ? tgt().filter((e) => e && !e.hidden && e.getClientRects().length) : []; if (!els.length) { ring.hidden = true; return; }
         let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; els.forEach((e) => { const r = e.getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
@@ -9232,9 +9236,9 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
           else { L = cl((x0 + x1) / 2 - bw / 2, 8, W - bw - 8); T = sd === "above" ? Math.max(70, y0 - m - g - bh) : y1 + m + g; }
           el.style.left = L + "px"; el.style.top = T + "px"; } };
     const iv = setInterval(place, 300);
-    const end = () => { clearInterval(iv); el.remove(); ring.remove(); if (done) done(); };
+    const end = () => { clearInterval(iv); el.remove(); ring.remove(); blk.remove(); window.removeEventListener("keydown", keyBlock, true); window.__tutOn = false; if (done) done(); };
     const step = () => { i++; if (i >= S.length) { end(); return; } const st = S[i]; tgt = st.el || null; if (st.pose && typeof moveTo === "function") moveTo(st.pose, false, reduce ? 0 : 1300);
-      side = st.side || null; el.classList.toggle("at", !!side); if (!side) { el.style.left = ""; el.style.top = ""; el.style.width = ""; }
+      side = null; el.classList.remove("at"); el.style.left = ""; el.style.top = ""; el.style.width = "";   /* the words always sit in the middle of the screen; the ring still points at the thing */
       el.querySelector(".tx").textContent = st.t; el.querySelector(".pg").textContent = `${i + 1} / ${S.length}`; el.querySelector(".nx").textContent = i === S.length - 1 ? (st.last || "시작하기 ▶") : "다음 ▶"; place(); };
     el.querySelector(".nx").addEventListener("click", (e) => { e.stopPropagation(); step(); }); el.querySelector(".sk").addEventListener("click", (e) => { e.stopPropagation(); end(); });
     step(); return { end }; }
@@ -9247,7 +9251,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       { pose: Object.assign({}, ov, { pitch: 0.78 }), t: "위쪽의 하늘과 나무는 지금의 계절과 날씨, 시간을 실시간으로 반영해요." },
       { pose: s80 ? focusFor(s80) : ov, t: "화면을 좌우로 돌리면 금호 80년을 사진 353장으로 그린 '80'을 볼 수 있어요." },
       { pose: sTx ? focusFor(sTx) : ov, t: "그 옆에는 창업 당시의 택시, 1935년형 포드 디럭스가 전시되어 있어요." },
-      { pose: focusPose(2, -5.7, 1.6, 2.9, 3.0), t: "다섯 개의 관을 모두 관람하고 로비로 돌아오면, 이 벽에 아테라 타운으로 나가는 문이 나타나요.", last: "관람 시작 ▶" }], "아카이브 둘러보기",
+      { pose: focusPose(2, -5.7, 1.6, 2.9, 3.0), t: "이 벽의 문으로는 언제든 아테라 타운으로 나갈 수 있어요. 전시관을 둘러본 뒤 바깥 공원도 구경해 보세요!", last: "관람 시작 ▶" }], "아카이브 둘러보기",
       () => { if (mode === "lobby") { moveTo(lobbyOverview(), false, reduce ? 0 : 1200); cur = lobbyHome(); showCard(); } }); }
   /* the first time out in 아테라 타운: a welcome, then the parts of the screen one by one, and the first thing to do */
   function parkTut() {
@@ -11555,7 +11559,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (o.userData.idx === "usqDoor") { doorFront(o, usqAsk); return; } if (o.userData.idx === "kumoHome") { doorFront(o, goHomeAsk); return; }   // 쿠모의 집 (kumohome.html), in the ARTERA tower   // into the hall (valuehall.html)
     if (o.userData.idx === "library") { doorFront(o, () => { if (!busy) pageGo({ library: true }); }); return; }
     if (o.userData.idx === "bounce") { const FP = { x: BOUNCE_AT[0], z: BOUNCE_AT[1] + 8.0, yaw: 0, pitch: 0.05 }; if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.2) { moveTo(FP); const t0 = performance.now(), w = setInterval(() => { const near = Math.hypot(cam.x - FP.x, cam.z - FP.z) < 2.2; if (!near && performance.now() - t0 < 15000) return; clearInterval(w); if (near && !busy) { goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = "🎪 금호 바운스에 들어가겠습니까?"; el.dataset.to = "bounce"; } }, 150); return; } goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = "🎪 금호 바운스에 들어가겠습니까?"; el.dataset.to = "bounce"; return; }
-    if (o.userData.idx === "tower") { const FP = { x: TOWER_AT[0] - 5, z: TOWER_AT[1] + 5.5, yaw: Math.atan2(-5, 5.5), pitch: 0.05 }; if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.2) { moveTo(FP); const t0 = performance.now(), w = setInterval(() => { const near = Math.hypot(cam.x - FP.x, cam.z - FP.z) < 2.2; if (!near && performance.now() - t0 < 15000) return; clearInterval(w); if (near && !busy) { goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = "🏗 금호 타워 쌓기에 들어가겠습니까?"; el.dataset.to = "tower"; } }, 150); return; } goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = "🏗 금호 타워 쌓기에 들어가겠습니까?"; el.dataset.to = "tower"; return; }
+    if (o.userData.idx === "tower") { const FP = { x: TOWER_AT[0], z: TOWER_AT[1] + 5.8, yaw: 0, pitch: 0.05 }; if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.2) { moveTo(FP); const t0 = performance.now(), w = setInterval(() => { const near = Math.hypot(cam.x - FP.x, cam.z - FP.z) < 2.2; if (!near && performance.now() - t0 < 15000) return; clearInterval(w); if (near && !busy) { goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = "🏗 금호 타워 쌓기에 들어가겠습니까?"; el.dataset.to = "tower"; } }, 150); return; } goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = "🏗 금호 타워 쌓기에 들어가겠습니까?"; el.dataset.to = "tower"; return; }
     if (o.userData.idx === "npcGrandpa") { npcTalk(); return; }
     if (o.userData.idx === "npcStaff") { staffTalk(); return; } if (o.userData.idx === "npcGirl") { girlTalk(); return; }   // 아라 by the history signs: the Kumho quiz   // 도서관 할아버지 on his walk
     if (o.userData.idx === "signLink") { const lk = o.userData.link, P0 = o.userData.post || OUT.signPos || [0, 0], FP = { x: P0[0] + 0.6, z: P0[1] + 3.6, yaw: 0, pitch: 0.12 };   /* first tap from afar: walk up in front of the fingerpost; then a tap on an arrow opens its site */
@@ -11920,9 +11924,9 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     for (const sx of [-1, 1]) { const r = mk(new THREE.CylinderGeometry(0.04, 0.04, 1.6, 8), yel, sx * 0.62, 0.9, L / 2 + 0.75); r.rotation.x = 0.75; mk(new THREE.CylinderGeometry(0.04, 0.04, 1.2, 8), yel, sx * 0.62, 0.6, L / 2 + 1.25); }
     const pk = new THREE.Mesh(new THREE.BoxGeometry(W + 0.6, 3.6, L + 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(0, 1.8, 0.6); pk.userData.idx = "bounce"; G.add(pk); pickables.push(pk);
     OUT.walls && OUT.walls.push([X - (W / 2 + 0.1) * BOUNCE_S, X + (W / 2 + 0.1) * BOUNCE_S, Z - (L / 2 + 0.3) * BOUNCE_S, Z + (L / 2 + 0.3) * BOUNCE_S]); }
-  /* 금호 타워 쌓기: a tower crane over a half-built ARTERA block on the open lawn in front of the fountain (toward the street), clear of the paths and trees; a tap walks 쿠모 up and asks to go in (tower.html) */
-  const TOWER_AT = [55.5, -43];
-  function towerCrane(X, Z) { const G = new THREE.Group(); G.position.set(X, 0.02, Z); world.add(G);
+  /* 금호 타워 쌓기: a tower crane over a half-built ARTERA block between the fountain and the mini bus; a tap walks 쿠모 up and asks to go in (tower.html) */
+  const TOWER_AT = [36, -68.2], TOWER_S = 0.75;   /* between the fountain's left side and the mini bus, in the lawn between the two paths; drawn at 3/4 size to fit */
+  function towerCrane(X, Z) { const G = new THREE.Group(); G.position.set(X, 0.02, Z); G.scale.setScalar(TOWER_S); world.add(G);
     const mk = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; G.add(o); return o; };
     const lat = (rx, ry) => { const t = canvasTex(64, 256, (g, w, h) => { g.fillStyle = "#ffc21a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#a87a00"; g.lineWidth = 5; for (let y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + 32); g.moveTo(w, y); g.lineTo(0, y + 32); g.stroke(); } g.strokeRect(2, 0, w - 4, h); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return new THREE.MeshLambertMaterial({ map: t }); };
     const yel = new THREE.MeshLambertMaterial({ color: 0xffc21a }), dk = new THREE.MeshLambertMaterial({ color: 0x2a2f45 }), wht = new THREE.MeshLambertMaterial({ color: 0xf6f3ec }), red = new THREE.MeshLambertMaterial({ color: 0xe3343a });
@@ -11953,7 +11957,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     const bT = canvasTex(640, 200, (g, w, h) => { g.fillStyle = "#ffc21a"; g.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) { g.fillStyle = "#2a2f45"; g.beginPath(); g.moveTo(i * 44, h); g.lineTo(i * 44 + 22, h); g.lineTo(i * 44 + 44, h - 22); g.lineTo(i * 44 + 22, h - 22); g.fill(); } g.fillStyle = "#e3343a"; g.fillRect(16, 14, w - 32, h - 52); g.fillStyle = "#fff"; g.font = `900 78px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("금호 타워 쌓기", w / 2, (h - 38) / 2 + 6); });
     mk(new THREE.BoxGeometry(3.6, 1.1, 0.1), [yel, yel, yel, yel, new THREE.MeshLambertMaterial({ map: bT }), yel], 0, 2.9, 3.6); [-1.75, 1.75].forEach((x) => mk(new THREE.CylinderGeometry(0.07, 0.07, 3.4, 8), yel, x, 1.7, 3.6));
     const pk = new THREE.Mesh(new THREE.BoxGeometry(11, 15, 10), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(-0.5, 7.5, -0.8); pk.userData.idx = "tower"; G.add(pk); pickables.push(pk);
-    OUT.walls && OUT.walls.push([X - 5.1, X + 5.1, Z - 5.5, Z + 3.0]); }
+    OUT.walls && OUT.walls.push([X - 5.1 * TOWER_S, X + 5.1 * TOWER_S, Z - 5.5 * TOWER_S, Z + 3.0 * TOWER_S]); }
   const FPOSTS = [[232, -10, 0], [110, -99, 0], [15, -160, 0]];
   const SIGN_LINKS = [   /* the fingerpost across from the archive: name, address, colour, which way the arrow points */
     { n: "금호건설", url: "https://www.kumhoenc.com/", c: "#1d2a5a", yaw: 0.35 },
@@ -11987,7 +11991,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (!gltfLoader && THREE.GLTFLoader) { gltfLoader = new THREE.GLTFLoader(); if (window.MeshoptDecoder) gltfLoader.setMeshoptDecoder(window.MeshoptDecoder); }
     if (!gltfLoader) return;
     gltfLoader.load(R("assets/girl.glb?v=2") + "?v=3", (g) => { GIRL.loading = false; if (mode !== "outside") return;
-      const m = g.scene, G = new THREE.Group(); { let hh = 0; m.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; hh = Math.max(hh, b.max.y - b.min.y); } }); m.scale.setScalar(hh > 0.2 && hh < 5 ? 1.36 / hh : 1.05); }   /* as tall as 쿠모 out here (1.35 m), scaled evenly: height and build together */   /* as tall as 쿠모 */ m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); G.add(m);
+      const m = g.scene, G = new THREE.Group(); { let hh = 0; m.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; hh = Math.max(hh, b.max.y - b.min.y); } }); m.scale.setScalar(hh > 0.2 && hh < 5 ? 1.36 / hh : 1.05); }   /* as tall as 쿠모 out here (1.35 m), scaled evenly: height and build together */   /* as tall as 쿠모 */ m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (o.material && o.material.map) { o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.3; } } }); G.add(m);   /* a soft glow of her own, as she looks under the library lamps, so the face reads clean outdoors too */
       const pk = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.4, 0.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.y = 0.7; pk.userData.idx = "npcGirl"; G.add(pk); pickables.push(pk);
       { const bt = canvasTex(64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,0.62)"); gr.addColorStop(0.6, "rgba(0,0,0,0.28)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
         const bl = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false })); bl.rotation.x = -Math.PI / 2; bl.position.y = 0.13; bl.renderOrder = 2; G.add(bl); }
@@ -12007,18 +12011,22 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       if (d < 0.15) { GIRL.wait = 2 + Math.random() * 4; GIRL.tx = GIRL_AREA[0] + Math.random() * (GIRL_AREA[1] - GIRL_AREA[0]); GIRL.tz = GIRL_AREA[2] + Math.random() * (GIRL_AREA[3] - GIRL_AREA[2]); }
       else { const v = Math.min(d, 0.9 * dt); G.position.x += dx / d * v; G.position.z += dz / d * v; G.rotation.y += wrapAngle(Math.atan2(dx, dz) - G.rotation.y) * Math.min(1, dt * 5); moving = true; } }
     GIRL.ww += ((moving ? 1 : 0) - GIRL.ww) * Math.min(1, dt * 5); { const qd = $("quizDlg"), nd = $("npcDlg"); GIRL.tw = (GIRL.tw || 0) + (((GIRL.talk && ((nd && !nd.hidden) || (qd && !qd.hidden))) ? 1 : 0) - (GIRL.tw || 0)) * Math.min(1, dt * 4); }   /* talking while her box is open */
-    if (GIRL.aW) GIRL.aW.setEffectiveWeight(GIRL.ww * (1 - GIRL.tw)); if (GIRL.aT) GIRL.aT.setEffectiveWeight(GIRL.tw * (1 - GIRL.ww)); if (GIRL.aI) GIRL.aI.setEffectiveWeight((1 - GIRL.ww) * (1 - GIRL.tw));
+    if (GIRL.aW) GIRL.aW.setEffectiveWeight(GIRL.ww); if (GIRL.aT) GIRL.aT.setEffectiveWeight(0); if (GIRL.aI) GIRL.aI.setEffectiveWeight(1 - GIRL.ww);   /* no talking gestures: she just stands and chats */
     if (GIRL.mix && !far) GIRL.mix.update(dt); }   /* far off: her steps are not worked out */
   function airGot() { try { return sessionStorage.getItem("kumhoAirGot") === "1"; } catch (e) { return false; } }   /* the aerial view: locked until 아라's quiz is passed (8 of 10) */
   function quizTried() { try { return sessionStorage.getItem("kumhoQuizTry") === "1"; } catch (e) { return false; } }
+  /* walk 쿠모 up to someone to talk: he stops a little off to one side and the camera looks past his shoulder, so both faces show (not one hidden behind the other) */
+  function talkMove(G, dist, go) { const gx = G.position.x, gz = G.position.z, d = Math.hypot(cam.x - gx, cam.z - gz) || 1, ux = (cam.x - gx) / d, uz = (cam.z - gz) / d, a = 0.5;
+    const rx = ux * Math.cos(a) - uz * Math.sin(a), rz = ux * Math.sin(a) + uz * Math.cos(a), sx = gx + rx * dist, sz = gz + rz * dist;
+    moveTo({ x: sx, z: sz, yaw: Math.atan2(-(gx - sx), -(gz - sz)) + 0.42, pitch: 0.06 }); setTimeout(go, d > dist + 1.2 ? 1300 : 450); }
   function girlTalk() { const G = GIRL.g, qd = $("quizDlg"), nd = $("npcDlg"), qOpen = qd && !qd.hidden; if (GIRL.talk && !qOpen && (!nd || nd.hidden)) GIRL.talk = false;   /* a talk that ended some other way no longer leaves her deaf */
     if (!G || GIRL.talk || qOpen) return; GIRL.talk = true; const d = Math.hypot(cam.x - G.position.x, cam.z - G.position.z);
     const go = () => airGot() ? girlMenu() : npcSay(quizTried() ? ["또 왔네, 쿠모? 다시 도전해 볼래?", "10문제 중 8문제 이상 맞히면 하늘을 나는 물약을 줄게. 이번엔 할 수 있어!"]
       : ["야, 쿠모! 너 금호 아카이브에 갔다 왔지?", "쿠모, 하늘에서 아테라 타운 본 적 있어? 나한테 하늘을 나는 물약이 있거든.", "내가 금호 역사 문제 10개를 낼게. 8문제 이상 맞히면 물약 줄게! 준비됐지?"], () => quizStart(), "아라");
-    if (d > 3.2) { const ux = (cam.x - G.position.x) / d, uz = (cam.z - G.position.z) / d, sx = G.position.x + ux * 2.2, sz = G.position.z + uz * 2.2; moveTo({ x: sx, z: sz, yaw: Math.atan2(-(G.position.x - sx), -(G.position.z - sz)), pitch: 0.06 }); setTimeout(go, 1300); } else go(); }
+    talkMove(G, 2.2, go); }
   // ---- 금호건설 직원 at the front of 아테라 타운: tells 금호건설's story and ARTERA's ----
   const STAFF = { g: null, world: null, loading: false, fail: false, mix: null, aT: null, aR: null, tw: 0, x: 8, z: -101.2, talk: false, aW: null, ww: 0, tx: 8, tz: -101.2, wait: 3 };   /* by the 금호건설 history signs, where 아라 used to stand */
-  const STAFF_KC = ["금호건설은 1967년 '제일토목건축'으로 시작했어. 내년이면 60주년이란다!", "1978년에는 주식시장에 상장하고, 같은 해 첫 해외 공사도 시작했지.", "공항도 많이 지었어. 김포공항 화물청사, 인천국제공항 여객터미널과 관제탑, 아부다비 국제공항 관제탑까지!", "도로와 다리 같은 토목 공사도 했단다. 베트남 년짝대교도 금호건설이 지었어.", "1999년에 금호산업으로 합쳐졌다가, 2021년에 다시 '금호건설'이라는 이름을 되찾았어.", "집도 지어 왔지. 2001년 '리첸시아', 2003년 '어울림', 그리고 2024년 새 브랜드 '아테라'까지!", "또 궁금한 거 있으면 언제든 물어보렴!"];
+  const STAFF_KC = ["금호건설은 1967년 '제일토목건축'으로 시작했어. 2027년에는 60주년이야! 함께 축하해 줘! 🎉", "1978년에는 주식시장에 상장하고, 같은 해 첫 해외 공사도 시작했지.", "공항도 많이 지었어. 우리나라의 하늘 관문 인천국제공항의 여객터미널과 관제탑을 금호건설이 시공했단다. 김포공항 화물청사, 아부다비 국제공항 관제탑까지!", "도로와 다리 같은 토목 공사도 했단다. 베트남 년짝대교도 금호건설이 지었어.", "1999년에 금호산업으로 합쳐졌다가, 2021년에 다시 '금호건설'이라는 이름을 되찾았어.", "집도 지어 왔지. 2001년 '리첸시아', 2003년 '어울림', 그리고 2024년 새 브랜드 '아테라'까지!", "서울 한남동의 고급 주거단지 '한남더힐'도 금호건설이 시공했단다.", "또 궁금한 거 있으면 언제든 물어보렴!"];
   const STAFF_AT = ["아테라(ARTERA)는 예술(ART), 대지(TERRA), 시대(ERA)를 합친 이름이야.", "'금호건설이 지은 대지 위의 예술'이라는 뜻이지. 멋지지?", "2024년 5월, '어울림'과 '리첸시아'를 잇는 20여 년 만의 새 주거 브랜드로 태어났어.", "첫 단지는 청주테크노폴리스 아테라야. 첫 분양 때 1순위 평균 47.4대 1의 경쟁률을 기록했단다!", "쿠모네 집도 아테라 아파트잖아? 쿠모 모자 색도 아테라 색이란다.", "또 궁금한 거 있으면 언제든 물어보렴!"];
   function staffLoad() { STAFF.loading = true;
     if (!gltfLoader && THREE.GLTFLoader) { gltfLoader = new THREE.GLTFLoader(); if (window.MeshoptDecoder) gltfLoader.setMeshoptDecoder(window.MeshoptDecoder); }
@@ -12049,7 +12057,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (STAFF.mix && !far) STAFF.mix.update(dt); }
   function staffTalk() { const G = STAFF.g, qd = $("quizDlg"), nd = $("npcDlg"); if (!G || (qd && !qd.hidden) || (nd && !nd.hidden)) return; STAFF.talk = true; STAFF.t0 = performance.now(); const d = Math.hypot(cam.x - G.position.x, cam.z - G.position.z);
     const go = () => npcSay(["안녕, 쿠모! 나는 금호건설 직원이란다. 저기 보이는 아테라 아파트도 우리가 지었지."], () => staffMenu(), "금호건설 직원");
-    if (d > 3.4) { const ux = (cam.x - G.position.x) / d, uz = (cam.z - G.position.z) / d, sx = G.position.x + ux * 2.4, sz = G.position.z + uz * 2.4; moveTo({ x: sx, z: sz, yaw: Math.atan2(-(G.position.x - sx), -(G.position.z - sz)), pitch: 0.06 }); setTimeout(go, 1300); } else { moveTo({ x: cam.x, z: cam.z, yaw: Math.atan2(-(G.position.x - cam.x), -(G.position.z - cam.z)), pitch: 0.06 }); go(); } }   /* 쿠모 and he turn to face each other */
+    talkMove(G, 2.6, go); }   /* 쿠모 and he face each other, seen on the diagonal */
   function staffMenu() { const el = quizBox(); el.dataset.done = ""; STAFF.talk = true;
     el.innerHTML = `<div class="nm">금호건설 직원</div><div class="q" style="font-weight:600">무엇이 궁금하니?</div><div class="ft"><button type="button" class="x">다음에</button><button type="button" class="kc">🏗 금호건설 이야기</button><button type="button" class="at">🏠 아테라 이야기</button></div>`; el.hidden = false;
     const close = () => { el.hidden = true; };
@@ -12133,8 +12141,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   function npcTalk() { const G = NPC.g; if (!G) return; NPC.wait = 99; const d = Math.hypot(cam.x - G.position.x, cam.z - G.position.z);
     const hv = HAVE(), books = hv.hb && hv.easy, HOME = ["쿠모야, 책도 다 찾았으니 이제 집에도 가 봐야 하지 않겠니?", "네 집은 공원 뒤에 있는 아테라 단지잖아. 저 아테라 아파트를 한번 눌러 보렴!"];   /* both books found: he sends 쿠모 home */
     const go = () => cgTalk() || npcSay(mapGot ? (books ? ["또 만났구나, 쿠모!"].concat(HOME) : ["또 만났구나, 쿠모!", "지도는 오른쪽 위 🗺 지도 버튼으로 언제든 볼 수 있단다. 공원 구경 잘 하렴."]) : ["오, 쿠모 왔구나! 도서관 할아버지란다. 공원에 산책 나왔지.", "아테라 타운이 꽤 넓지? 길 잃지 말라고 공원 안내도를 하나 줄게."].concat(books ? HOME : []), () => { if (!mapGot) mapGive(); });
-    if (d > 3.5) { const ux = (cam.x - G.position.x) / d, uz = (cam.z - G.position.z) / d, sx = G.position.x + ux * 2.3, sz = G.position.z + uz * 2.3;   // walk up to him first
-      moveTo({ x: sx, z: sz, yaw: Math.atan2(-(G.position.x - sx), -(G.position.z - sz)), pitch: 0.06 }); setTimeout(go, 1300); } else go(); }
+    talkMove(G, 2.3, go); }   // walk up to him first, off to one side
   // the map as a found item: rays and sparkles, then the map itself
   function mapGive() { mapGot = true; try { sessionStorage.setItem("kumhoMapGot", "1"); } catch (e) {} mapBtn().hidden = false;
     let el = $("mapGet"); if (!el) { const st = document.createElement("style"); st.textContent = `#mapGet{position:fixed;inset:0;z-index:100450;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 46%,rgba(60,40,18,.55),rgba(8,6,4,.88) 70%);overflow:hidden;cursor:pointer}#mapGet[hidden]{display:none}
@@ -12145,7 +12152,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       ["pointerdown", "pointerup"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation())); el.addEventListener("click", (e) => { e.stopPropagation(); el.hidden = true; if (e.target.closest(".mp")) mapOpen(); }); }
     el.hidden = false; }
   // ---- 아테라 타운 안내도: the picture made for the park (assets/park-map.jpg, 1536×1024), with tap areas over each place and 쿠모's spot placed on it ----
-  const MAP_W = 1536, MAP_H = 1024, MAPT = [760, 598, 846, 722];
+  const MAP_W = 1536, MAP_H = 1024, MAPT = [562, 488, 648, 612];
   const MAP_SPOTS = () => { const hd = OUT.hallDoor || [-59.9, -24.9], pz = PZB.g ? PZB.g.position : null, sc = SCR.g ? SCR.g.position : null;
     return [
       { k: "lib", n: "금호도서관", d: "할아버지가 헤리티지북을 주는 곳이에요. 2층에는 숨은 책도 있어요!", r: [40, 195, 225, 400], at: [-62, -113], st: [-55, -113] },
@@ -12157,7 +12164,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       { k: "coin", n: "스텔라가든 · 소원분수", d: "공원 곳곳의 동전(지도 1~10)을 주워 분수에 던져 소원을 빌어요.", r: [640, 395, 910, 575], at: [57.5, -64.6], st: [57.5, -54] },
       { k: "hoop", n: "엔조이코트", d: "골대를 누르고 게이지에 맞춰 슛! 농구게임을 해 보세요.", r: [930, 385, 1228, 548], at: [119, -114.5], st: [119, -101] },
       { k: "bounce", n: "금호 바운스", d: "에어바운스 위를 달리는 타임어택 게임! 금호 80년을 넘어 결승선까지 달려 보세요.", r: [850, 570, 980, 622], at: [BOUNCE_AT[0], BOUNCE_AT[1]], st: [BOUNCE_AT[0], BOUNCE_AT[1] + 8.4] },
-      { k: "tower", n: "금호 타워 쌓기", d: "타워 크레인으로 아테라 아파트를 한 층씩 쌓는 게임! 딱 맞춰 높이 쌓아 보세요. 5층마다 금호건설 이야기가 나와요.", r: [MAPT[0], MAPT[1], MAPT[2], MAPT[3]], at: [TOWER_AT[0], TOWER_AT[1]], st: [TOWER_AT[0] - 5, TOWER_AT[1] + 5.5] },
+      { k: "tower", n: "금호 타워 쌓기", d: "타워 크레인으로 아테라 아파트를 한 층씩 쌓는 게임! 딱 맞춰 높이 쌓아 보세요. 5층마다 금호건설 이야기가 나와요.", r: [MAPT[0], MAPT[1], MAPT[2], MAPT[3]], at: [TOWER_AT[0], TOWER_AT[1]], st: [TOWER_AT[0], TOWER_AT[1] + 5.8] },
       { k: "screen", n: "대형 전광판", d: "금호의 사진이 돌아가며 나오는 큰 전광판이에요.", r: [1040, 582, 1200, 722], at: sc ? [sc.x, sc.z] : [90, -60], st: sc ? [sc.x, sc.z + 12] : [90, -48] },
       { k: "usq", n: "유·스퀘어", d: "거리 끝 광주 종합버스터미널 유·스퀘어예요.", r: [1262, 212, 1522, 475], at: [240, -34], st: [240, -4] },
       { k: "apt", n: "아테라 아파트 단지 · 쿠모의 집", d: "공원 뒤 아테라 단지예요. 아파트나 아래 상가·주차장을 누르면 실제 아테라 아파트를 반영한 쿠모의 집에 들어갈 수 있어요.", r: [540, 62, 1210, 168], at: [22, -190], st: [22, -164] },
@@ -12167,7 +12174,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       { k: "archive", n: "금호 아카이브", d: "금호 80년의 기록. 1관부터 특별관까지 둘러볼 수 있어요.", r: [300, 822, 1240, 918], at: [0, 27], st: [0, 11] } ]; };
   // world (x, z) → picture: the picture is simplified, so 쿠모's spot is blended from fixed matching points (inverse-distance weighting)
   const MAP_ANCH = [[0, 1, 760, 780], [-100, 1, 70, 780], [200, 1, 1330, 780], [0, 27, 760, 880], [-84, -113, 130, 300], [-65, -37, 135, 610], [-31, -33, 400, 610], [-14.5, -40.2, 350, 410],
-    [-4, -63, 585, 425], [57.5, -64.6, 775, 480], [119, -114.5, 1085, 470], [240, -34, 1390, 340], [52, -200, 760, 190], [-40, -150, 290, 200], [140, -20, 1240, 700], [55.5, -43, 808, 650], [0, -18, 740, 705], [60, -18, 1000, 705], [-40, -18, 300, 705], [100, -60, 1040, 640]];
+    [-4, -63, 585, 425], [57.5, -64.6, 775, 480], [119, -114.5, 1085, 470], [240, -34, 1390, 340], [52, -200, 760, 190], [-40, -150, 290, 200], [140, -20, 1240, 700], [36, -68.2, 605, 530], [0, -18, 740, 705], [60, -18, 1000, 705], [-40, -18, 300, 705], [100, -60, 1040, 640]];
   function mapXY(x, z) { let sw = 0, su = 0, sv = 0; for (const [ax, az, u, v] of MAP_ANCH) { const d2 = (x - ax) ** 2 + (z - az) ** 2; if (d2 < 1) return [u, v]; const w = 1 / (d2 * d2); sw += w; su += w * u; sv += w * v; }
     return [Math.max(10, Math.min(MAP_W - 10, su / sw)), Math.max(10, Math.min(MAP_H - 10, sv / sw))]; }
   function mapSVG(mini) { const pc = (v, t) => (v / t * 100).toFixed(2) + "%";
@@ -12648,7 +12655,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     gltfLoader.load("assets/character.glb?v=4", (g) => {
       TP.loading = false; const o = g.scene; o.scale.setScalar(0.96);   // the model stands 1.4 m; shown at 1.35 m
       // lit like the rest of the street (Lambert, as the park is drawn) rather than PBR without a sky to reflect, so it no longer looks pasted on
-      o.traverse((m) => { if (m.isMesh) { const mp = m.material && m.material.map; m.material = new THREE.MeshLambertMaterial({ map: mp, skinning: true }); m.castShadow = true; m.frustumCulled = false; } });
+      o.traverse((m) => { if (m.isMesh) { const mp = m.material && m.material.map; m.material = new THREE.MeshLambertMaterial({ map: mp, emissive: 0xffffff, emissiveMap: mp, emissiveIntensity: 0.3, skinning: true }); m.castShadow = true; m.frustumCulled = false; } });
       const blob = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24), new THREE.MeshBasicMaterial({ map: canvasTex(64, 64, (c, W, H) => { const gr = c.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,0.62)"); gr.addColorStop(0.6, "rgba(0,0,0,0.28)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(0, 0, W, H); }), transparent: true, depthWrite: false }));
       blob.rotation.x = -Math.PI / 2; blob.renderOrder = 2; TP.blob = blob; blob.visible = false; scene.add(blob);   // a soft contact shadow: the street's shadow map is baked once, so a moving figure needs its own
       TP.obj = o; o.visible = false; scene.add(o);
@@ -12735,6 +12742,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (!TP.k) return; let d = 4.2; for (const t of [4.2, 3.4, 2.6, 1.8]) { const bx = cam.x + Math.sin(cam.yaw) * t, bz = cam.z + Math.cos(cam.yaw) * t, c = clampXZ(bx, bz, 0.4); d = t; if (Math.hypot(c[0] - bx, c[1] - bz) < 0.05) break; }
     TP.d += (d - TP.d) * 0.15; const D = TP.d * TP.k;
     camera.position.x += Math.sin(cam.yaw) * D; camera.position.z += Math.cos(cam.yaw) * D; camera.position.y += 0.3 * TP.k; camera.rotation.x -= 0.1 * TP.k;   // the character sits a little below the middle, clear of the caption card
+    { const tz = TP.obj ? Math.max(0, Math.min(1, (zoom - 0.95) / 0.5)) * TP.k : 0;   /* zoomed in: tilt down onto 쿠모 so he stays in the picture (and can still be tapped for his card) */
+      if (tz > 0) { const hd = Math.hypot(camera.position.x - cam.x, camera.position.z - cam.z) || 0.01, dy = camera.position.y - TP.obj.position.y - 0.75, want = -(Math.atan2(dy, hd) - THREE.MathUtils.degToRad(camera.fov) * 0.5 * 0.25); camera.rotation.x += (want - camera.rotation.x) * tz; } }
   }   // computers and pads: under the time-of-day chip
   function setAir(on) {
     if (mode !== "outside" || busy || on === AIR.on || AIR.out) return;
@@ -13359,7 +13368,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (IS_PARK && arrive && arrive.sound !== false) { try { setSound(true); } catch (e) {} }   /* the park's tune starts as the page opens, not only once every model has loaded */
     preloadEssentials().then(() => { if (window.__archiveReady) window.__archiveReady(); if (!arrive) return;
       if (arrive.ride) RIDE.ok = true;
-      if (IS_PARK) { leaveEasel(); buildOutside(); if (arrive.from === "library") moveTo({ x: -55, z: -113, yaw: -Math.PI / 2, pitch: 0.02 }, true); else if (arrive.from === "bounce") moveTo({ x: BOUNCE_AT[0], z: BOUNCE_AT[1] + 8.4, yaw: 0, pitch: 0.04 }, true); else if (arrive.from === "tower") moveTo({ x: TOWER_AT[0] - 5, z: TOWER_AT[1] + 5.5, yaw: Math.atan2(-5, 5.5), pitch: 0.04 }, true); else if (arrive.from === "home") moveTo({ x: 22, z: -164, yaw: Math.PI, pitch: 0.04 }, true); else if (arrive.from === "bus") moveTo({ x: 240, z: -8 + UZ, yaw: 0, pitch: 0.04 }, true); else if (arrive.from === "usqYard" && isFinite(arrive.x) && isFinite(arrive.z)) moveTo({ x: arrive.x, z: arrive.z, yaw: isFinite(arrive.yaw) ? arrive.yaw : 0, pitch: 0.04, fy: 0, y: EYE }, true);   /* out of U-square's coach yard on foot: on the same spot of the road out, in the park's own copy of the yard */ else if (arrive.from === "usquare") { const th = Math.asin(12.5 / 25.55); moveTo({ x: 240 + 22.35 * Math.sin(th), z: -36 + UZ - 22.35 * Math.cos(th), yaw: Math.PI - th, pitch: 0.02, fy: 0, y: EYE }, true); }   /* out of the ground-floor door to the right of the stair, facing out */ else if (arrive.from === "valueHall") { const hd = OUT.hallDoor || [-59.9, -24.9]; moveTo({ x: hd[0], z: hd[1], yaw: Math.PI, pitch: 0.02 }, true); }   /* the city (and the hall) may still be building: its door's place is known anyway */
+      if (IS_PARK) { leaveEasel(); buildOutside(); if (arrive.from === "library") moveTo({ x: -55, z: -113, yaw: -Math.PI / 2, pitch: 0.02 }, true); else if (arrive.from === "bounce") moveTo({ x: BOUNCE_AT[0], z: BOUNCE_AT[1] + 8.4, yaw: 0, pitch: 0.04 }, true); else if (arrive.from === "tower") moveTo({ x: TOWER_AT[0], z: TOWER_AT[1] + 5.8, yaw: 0, pitch: 0.04 }, true); else if (arrive.from === "home") moveTo({ x: 22, z: -164, yaw: Math.PI, pitch: 0.04 }, true); else if (arrive.from === "bus") moveTo({ x: 240, z: -8 + UZ, yaw: 0, pitch: 0.04 }, true); else if (arrive.from === "usqYard" && isFinite(arrive.x) && isFinite(arrive.z)) moveTo({ x: arrive.x, z: arrive.z, yaw: isFinite(arrive.yaw) ? arrive.yaw : 0, pitch: 0.04, fy: 0, y: EYE }, true);   /* out of U-square's coach yard on foot: on the same spot of the road out, in the park's own copy of the yard */ else if (arrive.from === "usquare") { const th = Math.asin(12.5 / 25.55); moveTo({ x: 240 + 22.35 * Math.sin(th), z: -36 + UZ - 22.35 * Math.cos(th), yaw: Math.PI - th, pitch: 0.02, fy: 0, y: EYE }, true); }   /* out of the ground-floor door to the right of the stair, facing out */ else if (arrive.from === "valueHall") { const hd = OUT.hallDoor || [-59.9, -24.9]; moveTo({ x: hd[0], z: hd[1], yaw: Math.PI, pitch: 0.02 }, true); }   /* the city (and the hall) may still be building: its door's place is known anyway */
         const viaDoor = (arrive.from === "library" || arrive.from === "valueHall" || arrive.from === "home" || arrive.from === "usquare" || arrive.from === "bus") && window.doorFx; if (viaDoor) doorFx.closed();   /* out through the doors: they open on the park */
         let seen = true; try { seen = sessionStorage.getItem("kumhoParkIntro") === "1"; } catch (e) {} const welcome = !arrive.from && !seen;
         warmOutside(() => { if (viaDoor) setTimeout(() => doorFx.open(), 700); requestAnimationFrame(() => { const f = $("fade"); f.classList.remove("on"); f.innerHTML = ""; }); setTimeout(() => document.documentElement.classList.add("arrived"), 350);

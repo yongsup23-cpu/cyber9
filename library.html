@@ -4149,7 +4149,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     if (S.fy < MY - 0.5) { toast("2층 오른쪽 끝 책장에 있어요. 계단으로 올라가 보세요 ✨"); return; } LIB.easy = true; setGI("easy"); $("getItem").classList.add("on"); try { sessionStorage.setItem("kumhoEasyGot", "1"); } catch (e) {} $("easyBtn").hidden = false; }
   window.__libT = { LIB, ARA, ara: () => askAra(), easy: () => takeEasy(), ask: () => askLibrarian(), open: (i) => openEbook(i) };
   const uiOpen = () => $("ebook").classList.contains("on") || $("getItem").classList.contains("on") || dlg.el.classList.contains("on");
-  function meetLibrarian() { LIB.pend = false; S.tx = null; S.yaw = Math.atan2(-(LIB.x - S.x), -(LIB.z - S.z)); S.pitch = -0.02;
+  function meetLibrarian() { LIB.pend = false; S.tx = null; S.yaw = Math.atan2(-(LIB.x - S.x), -(LIB.z - S.z)) + 0.42; S.pitch = -0.02;   /* seen on the diagonal, so 쿠모 does not hide him */
     if (!LIB.given) say(["금호 도서관에 잘 왔어.", "네게 줄 금호 헤리티지북이 있어.", "그리고 2층 오른쪽 끝 책장에는 '쉽게 보는 금호 80년'이라는 책도 숨어 있단다. 계단으로 올라가서 꼭 찾아보렴!"], () => { EASY.hint = true; giveBook(); });   /* the first talk: the book, and the easy one upstairs at once (it used to wait for a second talk) */
     else if (LIB.easy || sessionStorage.getItem("kumhoEasyGot") === "1") say(["쉽게 보는 금호 80년도 찾았구나! 잘했다, 쿠모.", "이제 밖으로 나가 공원을 둘러보렴. 그네도 타고, 소원 동전도 줍고, 농구도 하고, 미니버스도 탈 수 있단다.", "공원에서 나도 산책하고 있을 테니 만나면 인사하렴. 즐거운 시간 보내거라!"]);   // both books found: off to enjoy the park
     else say(["또 왔구나! 금호 헤리티지북은 잘 보고 있니?", "2층 책장 끝에 가 보렴. 좀 더 쉽게 풀어 쓴 헤리티지북이 꽂혀 있단다.", "관심 있으면 한번 찾아보렴. 반짝이고 있을 거야!"], () => { EASY.hint = true; toast("2층 오른쪽 끝 책장에서 반짝이는 책을 찾아보세요 ✨"); }); }
@@ -4293,7 +4293,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     if (EASY.G) { EASY.t += dt; const k = EASY.hint ? 1.25 : 1; EASY.glow.material.opacity = (0.55 + 0.3 * Math.sin(EASY.t * 2.4)) * Math.min(1, k); EASY.glow.scale.setScalar(1.7 * k + 0.2 * Math.sin(EASY.t * 2.4));
       EASY.sp.forEach((sp) => { const a = (Math.sin(EASY.t * 2.2 + sp.userData.ph) + 1) / 2, p = sp.userData.p; sp.material.opacity = a * a; sp.scale.setScalar(0.12 + 0.22 * a); sp.position.set(p[0], p[1] + 0.06 * Math.sin(EASY.t + sp.userData.ph), p[2]); }); }
     if (ARA.pend && S.tx == null) { if (Math.hypot(S.x - ARA.x, S.z - ARA.z) < 3.2) meetAra(); else ARA.pend = false; }
-    if (ARA.obj) { const wa = (v, to, k) => v + (to - v) * Math.min(1, dt * k); if (ARA.aT) { if (ARA.talk && !ARA.was) ARA.aT.time = 0; ARA.was = ARA.talk; ARA.w = wa(ARA.w, ARA.talk ? 1 : 0, 4); ARA.aT.setEffectiveWeight(ARA.w); ARA.aI.setEffectiveWeight(1 - ARA.w); } if (ARA.mix) ARA.mix.update(dt);
+    if (ARA.obj) { const wa = (v, to, k) => v + (to - v) * Math.min(1, dt * k); if (ARA.aT) { ARA.aT.setEffectiveWeight(0); ARA.aI.setEffectiveWeight(1); }   /* no talking gestures */ if (ARA.mix) ARA.mix.update(dt);
       const near = S.fy > MY - 0.5 && Math.hypot(S.x - ARA.x, S.z - ARA.z) < 7, want = near ? Math.atan2(S.x - ARA.x, S.z - ARA.z) : 0; ARA.obj.rotation.y += Math.atan2(Math.sin(want - ARA.obj.rotation.y), Math.cos(want - ARA.obj.rotation.y)) * Math.min(1, dt * 3); }   // she turns to 쿠모 when 쿠모 comes up
     if (LIB.pend && S.tx == null) { if (Math.hypot(S.x - LIB.x, S.z - LIB.z) < 3.6) meetLibrarian(); else LIB.pend = false; }   // walked up to the counter: now he speaks
     if (LIB.obj) { LIB.t += dt; const t = LIB.t, wa = (v, to, k) => v + (to - v) * Math.min(1, dt * k);   // talking: the rig's Talk_with_Hands_Open; at rest: still, breathing
