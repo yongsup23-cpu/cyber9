@@ -7588,22 +7588,42 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         const im = new Image(); im.onload = () => { if (markAt) { markAt(im); ent.needsUpdate = true; } }; im.src = ARTERA_MARK;
         const em = new THREE.MeshLambertMaterial({ map: ent }); OUT.arteraMats.push(em);
         const e = new THREE.Mesh(new THREE.PlaneGeometry(EW, EH), em); e.position.set(-14, EH / 2, 28.03); A.add(e); }   // in front of the centre towers, square to the street
-      { /* 쿠모의 집: the lobby way in, in the shop row just left of the car park — sliding glass doors under a white canopy, the name board above and a bouncing arrow; a tap walks 쿠모 up and asks to go home */
-        const X = -42, Z = 28.05, dk = lam(0x2b2f36), wh = lam(0xf2f0ec); OUT.arteraMats.push(dk, wh);
+      { /* 쿠모의 집: the apartment lobby, set into the shop row so it fills the last bay up to the car park (x -47 … -36, the shops' glazing line), in the same stone as an ARTERA lobby:
+           stone piers and a stone fascia carrying the name in brushed-gold letters, a recessed glazed front with transom lights, two glass doors that slide apart as 쿠모 comes near, a warm lit lobby behind, and an arrow over it */
+        const XL = -47, XR = -36, X = (XL + XR) / 2, EW = XR - XL, Z = 28 + 1.0, GH = 3.75, DEP = 1.0;   /* the portal stands 1 m proud of the shop fronts; its lobby fills the depth back to the podium */
+        const tl = new THREE.TextureLoader(), stoneM = (rx, ry) => { const m = new THREE.MeshLambertMaterial({ color: 0xffffff }); tl.load(R("assets/artwall.jpg"), (t) => { t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); m.map = t; m.needsUpdate = true; }); OUT.arteraMats.push(m); return m; };
+        const floorM = (src, rx, ry) => { const m = new THREE.MeshLambertMaterial({ color: 0xffffff }); tl.load(R(src), (t) => { t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); m.map = t; m.needsUpdate = true; }); return m; };
+        const metal = lam(0x2a2d33); OUT.arteraMats.push(metal);
         const Pm = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; A.add(o); return o; };
-        Pm(new THREE.BoxGeometry(5.6, 0.35, 0.4), dk, X, 3.32, Z + 0.2); Pm(new THREE.BoxGeometry(0.35, 3.3, 0.4), dk, X - 2.62, 1.65, Z + 0.2); Pm(new THREE.BoxGeometry(0.35, 3.3, 0.4), dk, X + 2.62, 1.65, Z + 0.2);   // the dark granite surround
-        const lobby = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 3.15), new THREE.MeshBasicMaterial({ map: canvasTex(256, 160, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#fff3dc"); gr.addColorStop(1, "#e8d6b4"); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.fillStyle = "#c9b48c"; g.fillRect(0, H * 0.82, W, H * 0.18); g.fillStyle = "#8a7552"; g.fillRect(W * 0.42, H * 0.3, W * 0.16, H * 0.5); g.fillStyle = "#f7e9c8"; g.fillRect(W * 0.1, H * 0.12, W * 0.8, 4); }) })); lobby.position.set(X, 1.6, Z + 0.06); A.add(lobby);   // the warm lit lobby inside
-        const glassM = new THREE.MeshLambertMaterial({ color: 0xa9d2e6, transparent: true, opacity: 0.45, depthWrite: false }); OUT.arteraMats.push(glassM);
-        const doors = [-1, 1].map((sd) => { const d = new THREE.Group(); d.position.set(X + sd * 0.62, 0, Z + 0.32); A.add(d); const gl = new THREE.Mesh(new THREE.BoxGeometry(1.22, 2.7, 0.05), glassM); gl.position.y = 1.4; d.add(gl);
-          const fr = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.06, 0.07), dk); fr.position.y = 2.76; d.add(fr); const hb = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.9, 0.06), lam(0xc9c3b6)); hb.position.set(-sd * 0.5, 1.2, 0.04); d.add(hb); return { d, sd, x0: X + sd * 0.62 }; });   /* two panels that slide apart as 쿠모 comes near */
-        Pm(new THREE.BoxGeometry(2.5, 0.06, 0.12), dk, X, 2.82, Z + 0.32);   // the door track
-        Pm(new THREE.BoxGeometry(6.4, 0.22, 1.9), wh, X, 3.6, Z + 0.95);   // the canopy
-        const sT = canvasTex(1024, 192, (g, W, H) => { g.fillStyle = "#1d2a5a"; g.fillRect(0, 0, W, H); g.fillStyle = "#c9a86a"; g.fillRect(0, H - 10, W, 10); g.fillRect(0, 0, W, 4); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff6df"; g.font = `900 96px ${FONT}`; g.fillText("🏠 쿠모의 집", W / 2 - 60, H / 2 + 2); g.fillStyle = "#c9a86a"; g.font = `800 38px ${FONT}`; g.textAlign = "right"; g.fillText("ARTERA", W - 34, H / 2 + 4); });
-        Pm(new THREE.BoxGeometry(5.6, 1.05, 0.12), dk, X, 4.34, Z + 0.06); const sg = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 0.98), new THREE.MeshBasicMaterial({ map: sT, toneMapped: false })); sg.position.set(X, 4.34, Z + 0.13); A.add(sg);
+        Pm(new THREE.BoxGeometry(0.7, 6, 0.5), stoneM(0.5, 2.6), XL + 0.35, 3, Z + 0.2); Pm(new THREE.BoxGeometry(0.7, 6, 0.5), stoneM(0.5, 2.6), XR - 0.35, 3, Z + 0.2);   // the stone piers at both ends
+        const fasM = lam(0x3d3836); OUT.arteraMats.push(fasM); Pm(new THREE.BoxGeometry(EW, 6 - GH + 0.02, 0.5), fasM, X, (GH + 6) / 2, Z + 0.2); Pm(new THREE.BoxGeometry(EW, 6, DEP), stoneM(3, 1), X, 3, Z - DEP / 2 - 0.25).visible = false;   // the dark granite fascia (as on the car park band beside it), up to the podium's top
+        Pm(new THREE.BoxGeometry(EW - 1.4, 0.12, 0.62), metal, X, GH + 0.04, Z + 0.24);   // a slim metal lintel
+        { const nT = canvasTex(1024, 160, (g, W, H) => { g.clearRect(0, 0, W, H); const gr = g.createLinearGradient(0, 20, 0, H - 20); gr.addColorStop(0, "#f6e3a8"); gr.addColorStop(0.5, "#c9a35a"); gr.addColorStop(1, "#8e6a2a"); g.fillStyle = gr; g.textAlign = "center"; g.textBaseline = "middle";
+            g.shadowColor = "rgba(0,0,0,.35)"; g.shadowOffsetY = 3; g.shadowBlur = 4; g.font = `800 104px ${FONT}`; g.fillText("쿠모의 집", W / 2 - 90, H / 2 + 4); g.font = `700 46px ${FONT}`; g.textAlign = "left"; if ("letterSpacing" in g) g.letterSpacing = "6px"; g.fillText("ARTERA", W / 2 + 170, H / 2 + 8); });
+          const nm = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 1.19), new THREE.MeshLambertMaterial({ map: nT, transparent: true })); nm.position.set(X, 4.86, Z + 0.47); A.add(nm); }
+        // the recess: lobby floor, back wall, ceiling, side walls in stone
+        { const fl = new THREE.Mesh(new THREE.PlaneGeometry(EW, DEP + 2.2), floorM("assets/floorstone.jpg", 4, 1.4)); fl.rotation.x = -Math.PI / 2; fl.position.set(X, 0.035, Z - DEP / 2 + 1.1); fl.receiveShadow = true; A.add(fl);
+          const bw = new THREE.Mesh(new THREE.PlaneGeometry(EW - 1.4, GH), floorM("assets/kumowall.jpg", 3, 1)); bw.position.set(X, GH / 2, Z - DEP + 0.03); A.add(bw);
+          const lt = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ color: 0x8a6f4a })); lt.position.set(X, 1.5, Z - DEP + 0.03); A.add(lt);   // a wood feature panel behind the doors
+          const cl = new THREE.Mesh(new THREE.PlaneGeometry(EW - 1.4, DEP), new THREE.MeshBasicMaterial({ color: 0xfff1d8, side: THREE.DoubleSide })); cl.rotation.x = Math.PI / 2; cl.position.set(X, GH - 0.02, Z - DEP / 2); A.add(cl);
+          [XL + 0.7, XR - 0.7].forEach((x, i) => { const sw = new THREE.Mesh(new THREE.PlaneGeometry(DEP, GH), stoneM(0.4, 1.5)); sw.position.set(x, GH / 2, Z - DEP / 2); sw.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; A.add(sw); });
+          [XL, XR].forEach((x) => Pm(new THREE.BoxGeometry(0.7, 6, DEP + 0.05), stoneM(0.5, 2.6), x + (x === XL ? 0.35 : -0.35), 3, Z - DEP / 2 - 0.05));   // the portal's stone returns back to the shop row
+          for (let k = -2; k <= 2; k++) { const dl = new THREE.Mesh(new THREE.CircleGeometry(0.12, 16), new THREE.MeshBasicMaterial({ color: 0xffffff })); dl.rotation.x = Math.PI / 2; dl.position.set(X + k * 1.8, GH - 0.04, Z - DEP / 2); A.add(dl); } }
+        // the glazed front, set back 0.25 from the face: fixed panes, two sliding doors in the middle, transom lights above
+        const glassM = new THREE.MeshLambertMaterial({ color: 0xbcd8e6, transparent: true, opacity: 0.32, depthWrite: false }); OUT.arteraMats.push(glassM);
+        const gz = Z - 0.12, DH = 2.65, DW = 1.25, inner = EW - 1.4;
+        Pm(new THREE.BoxGeometry(inner, 0.08, 0.1), metal, X, DH, gz); Pm(new THREE.BoxGeometry(inner, 0.06, 0.1), metal, X, 0.03, gz);
+        { const tr = new THREE.Mesh(new THREE.PlaneGeometry(inner, GH - DH - 0.04), glassM); tr.position.set(X, (DH + GH) / 2, gz); A.add(tr); for (let x = XL + 0.7; x <= XR - 0.69; x += inner / 6) Pm(new THREE.BoxGeometry(0.06, GH - DH, 0.1), metal, x, (DH + GH) / 2, gz); }   // transom lights
+        const fixW = (inner - DW * 2) / 2; [-1, 1].forEach((sd) => { const cx = X + sd * (DW + fixW / 2); const pn = new THREE.Mesh(new THREE.PlaneGeometry(fixW, DH), glassM); pn.position.set(cx, DH / 2, gz); A.add(pn);
+          Pm(new THREE.BoxGeometry(0.07, DH, 0.1), metal, X + sd * DW, DH / 2, gz); Pm(new THREE.BoxGeometry(0.07, DH, 0.1), metal, cx, DH / 2, gz); });   // fixed side panes, a mullion in each
+        const doors = [-1, 1].map((sd) => { const d = new THREE.Group(); d.position.set(X + sd * DW / 2, 0, gz + 0.1); A.add(d); const gl = new THREE.Mesh(new THREE.BoxGeometry(DW - 0.04, DH - 0.1, 0.03), glassM); gl.position.y = DH / 2; d.add(gl);
+          [[DW, 0.06, 0, DH - 0.06], [DW, 0.1, 0, 0.06], [0.05, DH - 0.1, -DW / 2 + 0.02, DH / 2], [0.05, DH - 0.1, DW / 2 - 0.02, DH / 2]].forEach(([w, h, x, y]) => { const f = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), metal); f.position.set(x, y, 0); d.add(f); });
+          const hb = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1.1, 0.05), lam(0xc9a35a)); hb.position.set(-sd * (DW / 2 - 0.16), 1.15, 0.05); d.add(hb); return { d, sd, x0: X + sd * DW / 2 }; });
+        const mat = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.2), new THREE.MeshLambertMaterial({ color: 0x3a3f46 })); mat.rotation.x = -Math.PI / 2; mat.position.set(X, 0.045, Z + 0.7); A.add(mat);   // a dark entrance mat
         const arrM = new THREE.MeshBasicMaterial({ color: 0xff8a1f }), arr = new THREE.Group(); { const c = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.75, 4), arrM); c.rotation.x = Math.PI; c.rotation.y = Math.PI / 4; arr.add(c); const sh = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.7, 0.26), arrM); sh.position.y = 0.7; arr.add(sh); }
-        arr.position.set(X, 5.6, Z + 1.2); A.add(arr);   // the arrow, bobbing over the door
-        const pk = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 4.8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(X, 2.4, Z + 1.0); pk.userData.idx = "kumoHome"; A.add(pk); pickables.push(pk);
-        OUT.homeEnt = { doors, arr, wx: A.position.x + X, wz: A.position.z + Z, open: 0 }; }
+        arr.position.set(X, 6.9, Z + 0.9); A.add(arr);   // the arrow, bobbing over the name
+        const pk = new THREE.Mesh(new THREE.PlaneGeometry(EW, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(X, 3, Z + 0.6); pk.userData.idx = "kumoHome"; A.add(pk); pickables.push(pk);
+        OUT.homeEnt = { doors, arr, wx: A.position.x + X, wz: A.position.z + Z, open: 0, dw: DW, y0: 6.9 }; }
       // Kumho's other Artera homes on either side, drawn the same way. Shared facades keep the memory small.
       const cplx = (x, z, W, D, H, front, side, topCol, y0 = 0) => { const top = new THREE.MeshLambertMaterial({ color: topCol }); OUT.arteraMats.push(top);
         const b = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), [side, side, top, top, front, front]); b.position.set(x, y0 + H / 2, z); A.add(b);
@@ -7768,6 +7788,20 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
           if (endWall) { lb.position.set(x + W / 2 + 1.1, 3.1, z + 1); dr.position.set(x + W / 2 + 0.03, 1.4, z + 1); dr.rotation.y = Math.PI / 2; }
           else { lb.position.set(x, 3.1, z + D / 2 + 1.1); dr.position.set(x, 1.4, z + D / 2 + 0.03); }
           A.add(lb); A.add(dr); });   // the lobby canopy and its lit glass doors
+        { /* 705's blank white end wall: a long vertical banner for 금호건설's 60th, with balloon bunches at both top corners */
+          const bx = -152, bz = 12 + 15 / 2 + 0.06, BW = 7.2, BH = 52, top = 26 * FHc - 3.5;
+          const bt = canvasTex(256, 1856, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#c4161c"); gr.addColorStop(1, "#9e1016"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+            g.fillStyle = "#ffd36a"; g.fillRect(10, 10, W - 20, 6); g.fillRect(10, H - 16, W - 20, 6); g.fillRect(10, 10, 6, H - 20); g.fillRect(W - 16, 10, 6, H - 20);
+            g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffd36a"; g.font = `900 92px ${FONT}`; ["2", "0", "2", "7"].forEach((c, i) => g.fillText(c, W / 2, 110 + i * 92));
+            g.fillStyle = "#ffffff"; g.font = `900 150px ${FONT}`; ["금", "호", "건", "설"].forEach((c, i) => g.fillText(c, W / 2, 560 + i * 165));
+            g.fillStyle = "#ffd36a"; g.font = `900 140px ${FONT}`; g.fillText("60", W / 2, 1250); g.font = `900 130px ${FONT}`; g.fillText("주", W / 2, 1395); g.fillText("년", W / 2, 1530);
+            g.fillStyle = "#ffffff"; g.font = `900 96px ${FONT}`; g.fillText("축하", W / 2, 1680); g.font = `800 60px ${FONT}`; g.fillText("🎉", W / 2, 1790); });
+          const bn = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), new THREE.MeshLambertMaterial({ map: bt })); bn.position.set(bx, top - BH / 2, bz); A.add(bn);
+          const rod = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.6, 0.25, 0.25), lam(0x8a8f99)); rod.position.set(bx, top + 0.1, bz + 0.1); A.add(rod);
+          const bcol = [0xff4d6d, 0xffd36a, 0x3aa0ff, 0x2ec27e, 0xa46bff, 0xff8a1f], bg = new THREE.SphereGeometry(1, 14, 10);
+          [-1, 1].forEach((sd) => { const cx = bx + sd * (BW / 2 + 2.6), cy = top + 2.2; for (let k = 0; k < 7; k++) { const a = k * 2.4, r = k ? 1.0 : 0, b = new THREE.Mesh(bg, new THREE.MeshLambertMaterial({ color: bcol[(k + (sd > 0 ? 3 : 0)) % 6] }));
+              b.scale.set(2.6, 3.1, 2.6); b.position.set(cx + Math.cos(a) * r * 3, cy + 2.4 + Math.sin(a) * r * 2.8 + (k ? 0 : 0.6), bz + 1.4); A.add(b);
+              const st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.2, 4), lam(0xffffff)); st.position.set((cx + Math.cos(a) * r + bx + sd * BW / 2) / 2, cy - 1.6, bz + 0.6); st.rotation.z = sd * 0.35; A.add(st); } }); }
         { // the gateway (문주): a white frame over the way in, its underside dark, ARTERA on the lintel; a paved drive runs through it
           const gx = -178, gz = 26, wm = lam(0xf3f2ee), dk = lam(0x2a2c30); OUT.arteraMats.push(wm, dk);
           [[-9.5], [9.5]].forEach(([dx]) => { const p = new THREE.Mesh(new THREE.BoxGeometry(2.2, 6.6, 3), wm); p.position.set(gx + dx, 3.3, gz); A.add(p); });
@@ -9150,7 +9184,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (OUT.artQ && OUT.artQ.length && cam.z < -4) { OUT.artQ.shift()(); renderer.shadowMap.needsUpdate = true; OUT.colDirty = true; }   // one space a frame, once you are across the road
     if (OUT.artZones) for (const Z of OUT.artZones) { const d = Math.hypot(cam.x - Z.x, cam.z - Z.z), on = (AIR.on || AIR.out) ? true : Z.on ? d < 150 : d < 135; if (on !== Z.on) { Z.on = on; Z.g.visible = on; renderer.shadowMap.needsUpdate = true; } }
     if (OUT.homeEnt) { const H = OUT.homeEnt, tt = performance.now() / 1000, near = Math.hypot(cam.x - H.wx, cam.z - H.wz) < 6; H.open += ((near ? 1 : 0) - H.open) * Math.min(1, dt * 3);   /* 쿠모의 집 doors slide open as he comes near; the arrow bobs */
-      H.doors.forEach((q) => { q.d.position.x = q.x0 + q.sd * 1.15 * H.open; }); H.arr.position.y = 5.6 + Math.sin(tt * 3) * 0.25; H.arr.rotation.y = tt * 1.5; }
+      H.doors.forEach((q) => { q.d.position.x = q.x0 + q.sd * (H.dw || 1.15) * 0.95 * H.open; }); H.arr.position.y = (H.y0 || 5.6) + Math.sin(tt * 3) * 0.25; H.arr.rotation.y = tt * 1.5; }
     if (OUT.towerSwing) { const tt = performance.now() / 1000; OUT.towerSwing.rotation.z = Math.sin(tt * 1.1) * 0.06; OUT.towerSwing.rotation.x = Math.sin(tt * 0.8) * 0.03; }
     if (OUT.artAnim) { const A = OUT.artAnim, tt = performance.now() / 1000;   // ARTSIS: water jets rising and falling, ripples and the stream moving
       let fb = 0; if (OUT.fBoost > 0) { OUT.fBoost = Math.max(0, OUT.fBoost - dt); const q = 1 - OUT.fBoost / 3.2; fb = Math.sin(Math.PI * Math.min(1, q * 1.15)) ** 0.7; }   // a click: one great surge, then back
@@ -12057,7 +12091,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     mk(new THREE.BoxGeometry(3.6, 1.1, 0.1), [yel, yel, yel, yel, new THREE.MeshLambertMaterial({ map: bT }), yel], 0, 2.9, 3.6); [-1.75, 1.75].forEach((x) => mk(new THREE.CylinderGeometry(0.07, 0.07, 3.4, 8), yel, x, 1.7, 3.6));
     const pk = new THREE.Mesh(new THREE.BoxGeometry(11, 15, 10), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(-0.5, 7.5, -0.8); pk.userData.idx = "tower"; G.add(pk); pickables.push(pk);
     OUT.walls && OUT.walls.push([X - 5.1 * TOWER_S, X + 5.1 * TOWER_S, Z - 5.5 * TOWER_S, Z + 3.0 * TOWER_S]); }
-  const FPOSTS = [[232, -10, 0], [110, -99, 0], [15, -160, 0]];
+  const FPOSTS = [[232, -10, 0], [110, -99, 0], [4, -160, 0]];   /* (the one by the ARTERA shops moved left, clear of 쿠모의 집 entrance) */
   const SIGN_LINKS = [   /* the fingerpost across from the archive: name, address, colour, which way the arrow points */
     { n: "금호건설", url: "https://www.kumhoenc.com/", c: "#1d2a5a", yaw: 0.35 },
     { n: "아테라", url: "https://www.artera.co.kr/", c: "#9a7b4f", c2: "#fff4d8", yaw: Math.PI - 0.3 },
@@ -12279,7 +12313,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   function mapSVG(mini) { const pc = (v, t) => (v / t * 100).toFixed(2) + "%";
     let h = `<div class="pm" style="position:relative;width:100%;height:100%"><img src="${R("assets/park-map.jpg")}?v=7" alt="아테라 타운 안내도" style="width:100%;height:100%;display:block;object-fit:cover" draggable="false">`;
     if (!mini) MAP_SPOTS().forEach((p) => { const [x0, y0, x1, y1] = p.r; h += `<div class="mk" data-k="${p.k}" style="position:absolute;left:${pc(x0, MAP_W)};top:${pc(y0, MAP_H)};width:${pc(x1 - x0, MAP_W)};height:${pc(y1 - y0, MAP_H)}"></div>`; });
-    if (!mini) h += `<div id="mapAra" style="position:absolute;width:15px;height:15px;margin:-7px 0 0 -7px;border-radius:50%;background:#ff5c9a;border:3px solid #fff;box-shadow:0 0 0 3px rgba(255,92,154,.35),0 2px 6px rgba(0,0,0,.4);pointer-events:none"><span style="position:absolute;left:50%;bottom:17px;transform:translateX(-50%);white-space:nowrap;font:800 12px/1 inherit;font-family:inherit;color:#fff;background:#ff5c9a;border-radius:999px;padding:3px 7px">아라</span></div>`;
+    if (false) h += `<div id="mapAra" style="position:absolute;width:15px;height:15px;margin:-7px 0 0 -7px;border-radius:50%;background:#ff5c9a;border:3px solid #fff;box-shadow:0 0 0 3px rgba(255,92,154,.35),0 2px 6px rgba(0,0,0,.4);pointer-events:none"><span style="position:absolute;left:50%;bottom:17px;transform:translateX(-50%);white-space:nowrap;font:800 12px/1 inherit;font-family:inherit;color:#fff;background:#ff5c9a;border-radius:999px;padding:3px 7px">아라</span></div>`;
     if (!mini) h += `<div id="mapMe" style="position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#f26a1f;border:3px solid #fff;box-shadow:0 0 0 3px rgba(242,106,31,.35),0 2px 6px rgba(0,0,0,.4);pointer-events:none"></div>`;
     return h + "</div>"; }
   function mapBtn() { let b = $("mapBtn"); if (b) return b; const st = document.createElement("style");
