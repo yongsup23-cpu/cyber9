@@ -7297,7 +7297,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       const pk = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.4, 0.4), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(0, 1.4, 0); pk.userData.idx = "treeSign"; G.add(pk); pickables.push(pk);
       OUT.treeSign = { x: SX, z: SZ, r: RY }; OUT.walls && OUT.walls.push([SX - 0.9, SX + 0.9, SZ - 0.35, SZ + 0.35]); }
     { /* 축하의 벽: on the archive's dark stone wall facing the street, visitors' congratulations in gold. Writing needs a Google sign-in (the sheet keeps who wrote what, so a rude note can be traced and hidden by the keeper); each note can be tapped to read it large */
-      const GB_API = "https://script.google.com/macros/s/AKfycbyJe78xwUn3QzRUxKnoxG8qlch7bZms4OIQduw9bGvQg3sKUzzgvlDAumdfYeLo_v3rDQ/exec", GB_CLIENT = window.KUMHO_GOOGLE_CLIENT_ID || "";
+      const GB_API = "https://script.google.com/macros/s/AKfycbyQdNTlzBbtx9UfzaVy4CBQ9ynxgE8YvBYkk437l0bMgGRsfWWXPCSdlJJCwFqS2MkMbQ/exec", GB_CLIENT = window.KUMHO_GOOGLE_CLIENT_ID || "";
       const X0 = 15.2, X1 = 30.6, Y0 = 0.7, Y1 = 5.7, Z = 13.86, WW = X1 - X0, HH = Y1 - Y0, COLS = 4, ROWS = 3, N = COLS * ROWS, TW = 2048, TH = Math.round(2048 * HH / WW);
       const GB = { list: [], tex: null, cv: null, slots: [] }; OUT.gb = GB;
       const cv = document.createElement("canvas"); cv.width = TW; cv.height = TH; GB.cv = cv; const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = ANISO; GB.tex = tx;
@@ -11903,7 +11903,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   const cgTaxi = () => cgFlag("kumhoTicket") || cgFlag("kumhoTaxiGot");
   function cgReq() { return [["헤리티지북", cgFlag("kumhoHeritageGot")], ["지도", mapGot || cgFlag("kumhoMapGot")], ["쉽게 읽는 책", cgFlag("kumhoEasyGot")], ["미니버스", cgFlag("kumhoBusGot")], ["미니택시", cgTaxi()],
     ["농구 3단계", cgFlag("kumhoHoopDone")], [`사진 퍼즐 ${PZ_SET.length}개`, pzDone().length >= PZ_SET.length], ["소원 동전 모으기", cgFlag("kumhoCoinDone")]]; }
-  const CG_API = "https://script.google.com/macros/s/AKfycbyJe78xwUn3QzRUxKnoxG8qlch7bZms4OIQduw9bGvQg3sKUzzgvlDAumdfYeLo_v3rDQ/exec";   /* the shared hall of fame: a Google Sheet behind an Apps Script web app (action=top for the best ten, action=add&n=&t= to enter a time); every visitor sees the same list */
+  const CG_API = "https://script.google.com/macros/s/AKfycbyQdNTlzBbtx9UfzaVy4CBQ9ynxgE8YvBYkk437l0bMgGRsfWWXPCSdlJJCwFqS2MkMbQ/exec";   /* the shared hall of fame: a Google Sheet behind an Apps Script web app (action=top for the best ten, action=add&n=&t= to enter a time); every visitor sees the same list */
   function cgLocal() { try { const r = JSON.parse(localStorage.getItem("kumhoCoinRankT") || "[]"); return Array.isArray(r) ? r.slice(0, 10) : []; } catch (e) { return []; } }
   function cgLocalSave(n, t) { const r = cgLocal(), me = { n, t, d: Date.now() }; r.push(me); r.sort((a, b) => a.t - b.t || a.d - b.d); const top = r.slice(0, 10); try { localStorage.setItem("kumhoCoinRankT", JSON.stringify(top)); } catch (e) {} return { top, rank: top.indexOf(me) }; }
   function cgRank() { return CG.top || cgLocal(); }
