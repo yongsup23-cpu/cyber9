@@ -3903,7 +3903,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
 (function () {
   const $ = (id) => document.getElementById(id), FONT = '"Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
   const API = "https://script.google.com/macros/s/AKfycbw6777msJb8edBZmP4jcZdVHNX66hhUOz2Tl9bKNwXFveiKg43RcOIFtVJybMtGTmi_Gg/exec", GOAL = 80, TMAX = 300;
-  const canvas = $("stage"), renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const canvas = $("stage"), renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); { const IOSP = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); if (IOSP) { window.addEventListener("unload", () => {}); window.addEventListener("pagehide", () => { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }); } }   /* iPhone/iPad: never keep this page in the back-forward cache, and free its 3D memory the moment it is left, so the next page (park ↔ game) has room */
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, innerWidth < 900 ? 1.5 : 1.75)); renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xffe6c4, 90, 260);
