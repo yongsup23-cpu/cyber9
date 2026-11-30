@@ -7300,7 +7300,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     }
     const bigTree = (SEAS) => {   // the same tree that stands by the lobby glass, here outside by the archive's right end, grown large
       if (OUT.bigTree) { world.remove(OUT.bigTree); OUT.bigTree.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); }
-      const T = SEASON_TREE.buildTreeMesh(SEAS, { wv: 2, seed: 5, leaves: 22000, ground: false, faceYaw: -2.4, bark: barkTex() });
+      const IOSL = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   /* iPhone and iPad: a lighter crown (fewer leaves), to spare their memory */
+      const T = SEASON_TREE.buildTreeMesh(SEAS, { wv: 2, seed: 5, leaves: IOSL ? 9000 : 22000, ground: false, faceYaw: -2.4, bark: barkTex() });
       T.traverse((o) => { const m = o.material; if (m && m.map && m.map !== BARK.tex) { m.map = m.map.clone(); m.map.needsUpdate = true; } });   // upload afresh: a texture freed earlier would draw the leaves black
       const SC = 3.1; T.scale.set(SC * 1.4, SC, SC * 1.4); T.updateMatrixWorld(true);
       const cw = T.userData.crown.clone().applyMatrix4(T.matrixWorld); T.position.set(44 - cw.x, 0, HZ - 2 - cw.z); world.add(T); OUT.bigTree = T; };
@@ -7341,7 +7342,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         for (let i = 0; i < 4; i++) { const x = 14 + r() * 100, y = 14 + r() * 58, s = 2 + r() * 1.6; g.fillStyle = "rgba(255,236,170,.95)"; g.beginPath(); g.moveTo(x, y - s * 1.8); g.lineTo(x + s * 0.35, y); g.lineTo(x, y + s * 1.8); g.lineTo(x - s * 0.35, y); g.closePath(); g.fill(); g.beginPath(); g.moveTo(x - s * 1.8, y); g.lineTo(x, y + s * 0.35); g.lineTo(x + s * 1.8, y); g.lineTo(x, y - s * 0.35); g.closePath(); g.fill(); }
         return c; })();
       /* the base layer over the whole front: a fine gold frame round each tile, flecks in the empty ones, the wall's title along the top */
-      const BW = 4096, BH = Math.round(4096 * 12 / 60), PX = BW / 60, bc = document.createElement("canvas"); bc.width = BW; bc.height = BH; const btx = new THREE.CanvasTexture(bc); btx.encoding = THREE.sRGBEncoding; btx.anisotropy = ANISO;
+      const LOWM = matchMedia("(hover: none)").matches || /iPad|iPhone|iPod|Android/.test(navigator.userAgent), BW = LOWM ? 2048 : 4096, BH = Math.round(BW * 12 / 60), PX = BW / 60, bc = document.createElement("canvas"); bc.width = BW; bc.height = BH; const btx = new THREE.CanvasTexture(bc); btx.encoding = THREE.sRGBEncoding; btx.anisotropy = ANISO;
       const toC = (x, y) => [(30 - x) * PX, (12 - y) * PX];
       GB.drawBase = () => { const g = bc.getContext("2d"); g.clearRect(0, 0, BW, BH);
         g.textAlign = "center"; g.textBaseline = "middle"; const gr = g.createLinearGradient(0, 0.15 * PX, 0, 1.05 * PX); gr.addColorStop(0, "#fff1b8"); gr.addColorStop(0.5, "#e9c25e"); gr.addColorStop(1, "#b9852c"); g.fillStyle = gr; g.font = `900 ${0.62 * PX}px ${FONT}`; g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 6;
@@ -7351,12 +7352,13 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         btx.needsUpdate = true; };
       const base = new THREE.Mesh(new THREE.PlaneGeometry(60, 12), new THREE.MeshBasicMaterial({ map: btx, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); base.position.set(0, 6, Z + 0.01); base.rotation.y = Math.PI; world.add(base);
       const wrap = (g, t, w) => { const out = []; let line = ""; for (const ch of t) { if (g.measureText(line + ch).width > w && line) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; };
-      const tileTex = (it) => canvasTex(192, 192, (g, w, h) => { const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "rgba(40,32,20,.94)"); bg.addColorStop(1, "rgba(22,18,12,.94)"); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = "#d9b25e"; g.lineWidth = 5; g.strokeRect(4, 4, w - 8, h - 8);
+      const TS = LOWM ? 128 : 192, TGEO = new THREE.PlaneGeometry(TWm * 0.94, THm * 0.94);   /* phones and tablets: a lighter wall (2048 px backdrop, 128 px notes, no mipmaps), so it fits beside the park in their memory */
+      const tileTex = (it) => { const t = canvasTex(TS, TS, (g, w0, h0) => { g.scale(TS / 192, TS / 192); const w = 192, h = 192; const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "rgba(40,32,20,.94)"); bg.addColorStop(1, "rgba(22,18,12,.94)"); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = "#d9b25e"; g.lineWidth = 5; g.strokeRect(4, 4, w - 8, h - 8);
         const gd = g.createLinearGradient(0, 14, 0, h - 30); gd.addColorStop(0, "#fff1b8"); gd.addColorStop(0.45, "#e9c25e"); gd.addColorStop(1, "#b9852c"); g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 20px ${FONT}`;
         let L = wrap(g, it.m, w * 0.84); if (L.length > 6) { L = L.slice(0, 6); L[5] = L[5].slice(0, -1) + "…"; } g.fillStyle = gd; L.forEach((ln, i) => g.fillText(ln, w / 2, h * 0.43 + (i - (L.length - 1) / 2) * 23));
-        g.font = `700 15px ${FONT}`; g.fillStyle = "#c8ad78"; g.fillText("— " + it.n, w / 2, h - 18); });
-      GB.draw = () => { Object.keys(GB.meshes).forEach((k) => { if (!GB.byK[k] || GB.meshes[k].userData.m !== GB.byK[k].m) { const o = GB.meshes[k]; world.remove(o); if (o.material.map) o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); delete GB.meshes[k]; } });
-        Object.keys(GB.byK).forEach((k) => { if (GB.meshes[k]) return; const t = TL[k], it = GB.byK[k]; const o = new THREE.Mesh(new THREE.PlaneGeometry(TWm * 0.94, THm * 0.94), new THREE.MeshBasicMaterial({ map: tileTex(it), transparent: true, toneMapped: false })); o.position.set(t.x, t.cy, Z - 0.005); o.rotation.y = Math.PI; o.userData.m = it.m; world.add(o); GB.meshes[k] = o; });
+        g.font = `700 15px ${FONT}`; g.fillStyle = "#c8ad78"; g.fillText("— " + it.n, w / 2, h - 18); }); if (LOWM) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } return t; };
+      GB.draw = () => { Object.keys(GB.meshes).forEach((k) => { if (!GB.byK[k] || GB.meshes[k].userData.m !== GB.byK[k].m) { const o = GB.meshes[k]; world.remove(o); if (o.material.map) o.material.map.dispose(); o.material.dispose(); delete GB.meshes[k]; } });
+        Object.keys(GB.byK).forEach((k) => { if (GB.meshes[k]) return; const t = TL[k], it = GB.byK[k]; const o = new THREE.Mesh(TGEO, new THREE.MeshBasicMaterial({ map: tileTex(it), transparent: true, toneMapped: false })); o.position.set(t.x, t.cy, Z - 0.005); o.rotation.y = Math.PI; o.userData.m = it.m; world.add(o); GB.meshes[k] = o; });
         GB.drawBase(); };
       GB.set = (list) => { GB.list = list || []; GB.byK = {}; GB.list.forEach((it) => { const k = +it.k; if (k >= 0 && k < N && !GB.byK[k]) GB.byK[k] = it; }); GB.draw(); };
       GB.draw();
