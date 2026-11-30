@@ -46,7 +46,7 @@
 <div class="pnl" id="start" hidden><div class="card"><div class="k">KUMHO TOWER</div><h1>금호 타워 쌓기</h1><p style="font-weight:800;color:#c2410c">60년을 쌓아올린 금호건설처럼<br>60층까지 쌓아 보세요!</p><p>크레인이 아테라 아파트를 한 층씩 들고 좌우로 움직여요.<br><b>화면을 누르면</b> 층을 내려놔요!</p>
 <div class="keys"><i>누르기 / 스페이스 = 내려놓기</i></div><p style="font-size:14px">아래층에서 삐져나온 부분은 잘려 나가요.<br>딱 맞추면 <b style="color:#1d7a4a">PERFECT!</b> · 3번 연속이면 층이 다시 넓어져요<br>20층마다 오는 <b style="color:#f28a3b">주황 ARTERA 층</b>을 딱 맞추면 원래 크기로!<br>5층마다 금호건설 이야기가 나와요<br><span id="bestStart" style="font-size:13px;color:#8a7a5a"></span></p>
 <button type="button" id="goBtn">▶ 시작하기</button><button type="button" class="g" id="exit2">나가기</button></div></div>
-<div class="pnl" id="over" hidden style="align-items:flex-end;padding-bottom:22px;background:rgba(20,40,70,.18)"><div class="card"><h1 class="t"></h1><div class="big"></div><p class="s"></p><button type="button" id="againBtn">↻ 다시 하기</button><button type="button" class="g" id="exit3">아테라 타운으로</button></div></div>
+<div class="pnl" id="over" hidden style="align-items:flex-end;padding-bottom:22px;background:rgba(20,40,70,.18)"><div class="card"><h1 class="t"></h1><div class="big"></div><p class="s"></p><div class="save" id="save" hidden><input id="ini" maxlength="3" placeholder="ABC" autocomplete="off"><button type="button" id="sv">등록</button></div><div class="hof">🏆 명예의 전당 · 높이 TOP 10</div><div class="tb" id="tb"></div><button type="button" id="againBtn">↻ 다시 하기</button><button type="button" class="g" id="exit3">아테라 타운으로</button></div></div>
 <div id="ld">금호 타워 쌓기 준비 중…</div><div id="fade"></div>
 <script>/**
  * @license
@@ -4013,13 +4013,23 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     el.querySelector(".t").textContent = G.n >= TOP ? "🎉 60층 완성! 60년을 쌓아올린 금호건설" : G.n >= 45 ? "거의 다 왔어요!" : G.n >= 20 ? "멋진 아테라 타워!" : "공사 끝!";
     el.querySelector(".big").textContent = `${G.n}층`;
     el.querySelector(".s").innerHTML = (nb ? '<span class="nb">🎉 내 최고 기록!</span><br>' : `내 최고 ${Math.max(b, G.n)}층<br>`) + `PERFECT ${G.perf}번` + (G.n >= 5 ? ` · ${YEARS[Math.min(YEARS.length - 1, Math.floor(G.n / 5) - 1)][0]}까지 쌓았어요` : "");
-    el.hidden = false; $("best").textContent = `최고 ${Math.max(b, G.n)}층`; }
+    $("save").hidden = G.n < 1; $("sv").disabled = false; $("sv").textContent = "등록"; $("ini").value = ""; G.saved = G.n; el.hidden = false; $("best").textContent = `최고 ${Math.max(b, G.n)}층`; hofPull(); }
+  /* the tower's own hall of fame (g=tower): the highest towers first */
+  const API = "https://script.google.com/macros/s/AKfycby6ZNaO1TzgjY0YkuQHrxYHVwXlmbkkA1NJaIQWdV_h4-N59cMJhWBwgycpjjPD30rF1g/exec";
+  const hofGet = (q) => fetch(API + "?g=tower&" + q + "&_=" + Date.now(), { cache: "no-store" }).then((r) => r.json());
+  const hofTable = (top, me) => !top || !top.length ? '<div class="no">아직 기록이 없어요 · 첫 번째 주인공이 되어 보세요!</div>' : `<table><tr><th>순위</th><th>이니셜</th><th>층수</th></tr>${top.map((r, i) => `<tr class="${i === me ? "me" : ""}"><td>${i + 1}</td><td>${String(r.n).replace(/[<>&]/g, "")}</td><td>${+r.t}층</td></tr>`).join("")}</table>`;
+  function hofPull() { $("tb").innerHTML = '<div class="no">순위를 불러오는 중…</div>'; hofGet("action=top").then((j) => { $("tb").innerHTML = hofTable(j && j.top, -1); }).catch(() => { $("tb").innerHTML = '<div class="no">순위를 불러오지 못했어요</div>'; }); }
+  $("ini").addEventListener("input", () => { $("ini").value = $("ini").value.toUpperCase().replace(/[^A-Z0-9가-힣]/g, "").slice(0, 3); });
+  ["pointerdown", "keydown"].forEach((ev) => $("over").addEventListener(ev, (e) => { if (e.target.closest && e.target.closest(".save")) e.stopPropagation(); }));
+  $("sv").onclick = () => { const v = $("ini").value.trim(), n = G.saved; if (!v) { $("ini").focus(); return; } $("sv").disabled = true; $("sv").textContent = "저장 중…";
+    hofGet("action=add&n=" + encodeURIComponent(v) + "&t=" + n).then((j) => { const top = (j && j.top) || []; let me = -1; top.forEach((r, i) => { if (me < 0 && r.n === v && +r.t === n) me = i; }); $("tb").innerHTML = hofTable(top, me) + (me < 0 ? '<div class="no">아쉽게도 TOP 10 밖이에요</div>' : ""); $("save").hidden = true; })
+      .catch(() => { $("sv").disabled = false; $("sv").textContent = "등록"; $("tb").innerHTML = '<div class="no">저장하지 못했어요 · 잠시 후 다시 눌러 주세요</div>'; }); };
   function reset() { G.stack.forEach((s) => scene.remove(s.o)); FALL.forEach((f) => scene.remove(f.o)); FALL.length = 0; if (G.cur) scene.remove(G.cur); G.stack = []; G.n = 0; G.perf = 0; G.combo = 0; G.w = W0; G.cur = null; G.over = 0; G.won = false; $("floors").textContent = "🏢 0층"; $("time").textContent = "0"; $("best").textContent = `최고 ${best()}층`; }
   function start() { reset(); $("start").hidden = true; $("over").hidden = true; spawn(); }
 
   // ---- input: a tap anywhere (not on a button), or space / enter ----
   canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); release(); });
-  addEventListener("keydown", (e) => { if (e.repeat) return; if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowDown") { e.preventDefault(); if (!$("start").hidden) start(); else if (!$("over").hidden) start(); else release(); } });
+  addEventListener("keydown", (e) => { if (e.repeat || (e.target && e.target.tagName === "INPUT")) return; if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowDown") { e.preventDefault(); if (!$("start").hidden) start(); else if (!$("over").hidden) start(); else release(); } });
   $("goBtn").addEventListener("click", start); $("againBtn").addEventListener("click", start);
   function leave() { try { sessionStorage.setItem("kumhoPageGo", JSON.stringify({ park: true, from: "tower", t: Date.now() })); } catch (e) {} if (window.kumhoHop) kumhoHop(); $("fade").classList.add("on"); setTimeout(() => location.replace("park.html"), 250); }
   if (innerWidth < 600) $("exitBtn").textContent = "← 나가기";

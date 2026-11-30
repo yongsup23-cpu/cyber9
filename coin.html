@@ -36,17 +36,18 @@
 @media (max-width:600px){#cele b{font-size:20px}#cele{padding:12px 16px}}
 #story.on{animation:sty 2.8s ease forwards}@keyframes sty{0%{opacity:0;transform:translate(-50%,-10px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 @media (max-width:600px){#story{top:112px}#story b{font-size:20px}#story span{font-size:13px}}
+#turbo{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:6;font:900 54px/1 inherit;font-family:inherit;color:#fff;text-shadow:0 0 18px #ff3b3b,0 4px 0 #b3121a;opacity:0;pointer-events:none;letter-spacing:.06em}#turbo.on{animation:tb 1.2s ease-out forwards}@keyframes tb{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}</style>
 </head>
 <body>
 <canvas id="stage"></canvas>
-<div id="top"><button type="button" id="exitBtn">← 아테라 타운으로 나가기</button><div id="stat"><span>🪙 <b id="n">0</b> / 80</span></div></div>
+<div id="top"><button type="button" id="exitBtn">← 아테라 타운으로 나가기</button><div id="stat"><span>🪙 <b id="n">0</b></span></div></div>
 <div id="bar"><div id="prog"></div></div>
 <div id="clock"><b id="tm">0.0</b><small>초</small><div id="popz"></div></div>
-<div id="pad"><button type="button" id="bl">◀</button><button type="button" id="br">▶</button></div>
-<div id="count" hidden><b>3</b><i>80주화를 모아라!</i></div>
-<div class="pnl" id="start" hidden><div class="card"><div class="k">80 COIN RACE</div><h1>80주화 레이스</h1><p style="font-weight:800;color:#c2410c">미니택시를 타고 아테라 타운을 달리며<br>80주화를 모아 보세요!</p><p>택시는 저절로 달려요. <b>◀ ▶</b>로 좌우만 움직여요.</p>
-<div class="keys"><i>🟡 금화 +1</i><i>⚪ 은화 +5</i><i>🔴 홍화 +10</i></div><p style="font-size:14px">🚧 콘에 부딪히면 속도가 줄어요<br>한 바퀴 돌면 동전이 다시 생겨요<br>80개를 가장 빨리 모으면 명예의 전당에!</p>
+<div id="story"></div><div id="turbo">⚡ TURBO</div><div id="pad"><button type="button" id="bl">◀</button><button type="button" id="br">▶</button></div>
+<div id="count" hidden><b>3</b><i>한 바퀴 타임어택!</i></div>
+<div class="pnl" id="start" hidden><div class="card"><div class="k">80 COIN RACE</div><h1>80주화 레이스</h1><p style="font-weight:800;color:#c2410c">미니버스를 타고 아테라 타운 트랙<br>한 바퀴를 가장 빨리 돌아 보세요!</p><p>버스는 저절로 달려요. <b>◀ ▶</b>로 좌우만 움직여요.</p>
+<div class="keys"><i>🟡 금화 +1</i><i>⚪ 은화 +5</i><i>🔴 빨간 주화 = ⚡터보(잠깐 속도 UP)</i></div><p style="font-size:14px">🚧 콘·좌우로 움직이는 바리케이드에 부딪히면 느려져요<br>💧 미끄러운 길에서는 버스가 미끄러져요<br>길가 표지판에 1946년부터 금호 이야기가 있어요<br>빨간 주화는 딱 3개, 길 끝 가장자리에 숨어 있어요 · 가장 빠른 기록은 명예의 전당에!</p>
 <div class="keys"><i>← → / A D</i><i>화면 왼쪽·오른쪽 누르기</i></div>
 <button type="button" id="goBtn">▶ 출발!</button><button type="button" class="g" id="exit2">나가기</button></div></div>
 <div class="pnl" id="over" hidden><div class="card"><h1 id="oT"></h1><div class="big" id="oBig"></div><p class="s" id="oS"></p>
@@ -3956,32 +3957,32 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   { const at2 = tex(512, 128, (c, w, h) => { c.fillStyle = "#26272b"; c.fillRect(0, 0, w, h); c.fillStyle = "#d8b878"; c.font = `800 56px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("금호아카이브", w / 2, h / 2); });   // the archive, long and dark, behind the start
     const dk = toon(null, 0x2f3035); add(new THREE.BoxGeometry(46, 9, 14), [dk, dk, toon(null, 0x3a3b40), dk, toon(at2), dk], 0, 4.5, 92); }
   { const fw = toon(null, 0xffffff), wa = toon(null, 0x67c3f3); add(new THREE.CylinderGeometry(7, 7.4, 1.0, 28), fw, -40, 0.5, -8); add(new THREE.CylinderGeometry(6.3, 6.3, 1.02, 28), wa, -40, 0.52, -8); add(new THREE.CylinderGeometry(2.4, 2.8, 2.4, 20), fw, -40, 1.4, -8); add(new THREE.CylinderGeometry(1.2, 1.2, 1.4, 16), fw, -40, 3.2, -8); }   // the wish fountain in the infield
-  { const ut = tex(512, 128, (c, w, h) => { c.fillStyle = "#e3343a"; c.fillRect(0, 0, w, h); c.fillStyle = "#fff"; c.font = `900 62px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("유·스퀘어", w / 2, h / 2); });   // U-square, red and white
+  { const ut = tex(512, 128, (c, w, h) => { c.fillStyle = "#e3343a"; c.fillRect(0, 0, w, h); c.fillStyle = "#fff"; for (let i = 0; i < 6; i++) c.fillRect(40 + i * 76, 30, 52, 68); });   // U-square, red and white, its windows (no name on it)
     const wh = toon(null, 0xf4f4f2), rd = toon(ut); const u = add(new THREE.BoxGeometry(34, 10, 18), [wh, wh, wh, wh, rd, rd], 150, 5, -40); u.rotation.y = -Math.PI / 2; }
   { const bt = tex(512, 128, (c, w, h) => { c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); c.fillStyle = "#e3343a"; c.fillRect(0, h * 0.55, w, h * 0.45); c.fillStyle = "#555"; for (let i = 0; i < 8; i++) c.fillRect(30 + i * 58, 18, 46, 40); c.fillStyle = "#e3343a"; c.font = `900 30px ${FONT}`; c.fillText("금호고속", 330, 98); });   // a coach parked in the infield
     const bm = toon(bt), wb = toon(null, 0xffffff); const b = add(new THREE.BoxGeometry(12, 3.4, 2.6), [wb, wb, wb, wb, bm, bm], 30, 1.9, 8); b.rotation.y = 0.4; }
   { const tl = tex(512, 512, (c, w, h) => { const T = 128; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const k = (i + j) % 3; c.fillStyle = ["#1d2a5a", "#e3343a", "#f28a3b"][k]; c.fillRect(i * T, j * T, T, T); c.fillStyle = "#fff6e6"; c.font = `900 30px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(k === 2 ? "60주년" : "80주년", i * T + T / 2, j * T + T / 2); } });
     tl.repeat.set(3, 3); const pz = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), toon(tl)); pz.rotation.x = -Math.PI / 2; pz.position.set(10, 0.01, 0); pz.receiveShadow = true; scene.add(pz); }   // the 80주년 plaza in the middle
 
-  // ---- the mini taxi and 쿠모 at its wheel ----
+  // ---- the mini bus and 쿠모 at its wheel ----
   const CAR = new THREE.Group(); scene.add(CAR);
   { const sT = tex(128, 128, (c, w, h) => { const gr = c.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, "rgba(0,0,0,.5)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 4.4), new THREE.MeshBasicMaterial({ map: sT, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.04; CAR.add(sh); }
-  const CARLEN = 4.0;
+  const CARLEN = 4.4;
   if (THREE.GLTFLoader) { const L = new THREE.GLTFLoader(); if (window.MeshoptDecoder && L.setMeshoptDecoder) L.setMeshoptDecoder(window.MeshoptDecoder);
-    L.load("assets/lite-taxi.glb", (g) => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), bs = bb.getSize(new THREE.Vector3()), bc = bb.getCenter(new THREE.Vector3());
-      const alongX = bs.x > bs.z, k = CARLEN / Math.max(bs.x, bs.z), H = bs.y, y0 = bb.min.y;
-      m.traverse((o) => { if (!o.isMesh) return; o.castShadow = true; const mt = o.material; if (mt.metalnessMap) mt.metalnessMap = null; mt.metalness = 0.15; mt.roughness = 0.55; mt.side = THREE.DoubleSide;
-        const yc = y0 + H * 0.82;   /* only the roof's top skin is opened, as in the park, so 쿠모 shows at the wheel */
+    L.load("assets/lite-bus.glb", (g) => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), bs = bb.getSize(new THREE.Vector3()), bc = bb.getCenter(new THREE.Vector3());
+      const alongX = bs.x >= bs.z, len = Math.max(bs.x, bs.z), wid = Math.min(bs.x, bs.z), k = CARLEN / len, H = bs.y * k * 1.44, Wd = wid * k * 2.3, y0 = bb.min.y;   /* the coach as a ride-on toy, as in the park: short, tall and wide */
+      m.traverse((o) => { if (!o.isMesh) return; o.castShadow = true; (Array.isArray(o.material) ? o.material : [o.material]).forEach((mt) => { if (mt.metalnessMap) mt.metalnessMap = null; mt.metalness = 0.1; mt.roughness = 0.6; mt.side = THREE.DoubleSide;
         mt.onBeforeCompile = (sh) => { sh.vertexShader = "varying vec3 vWP;\nvarying float vWN;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n  vWP = (modelMatrix * vec4(transformed,1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal).y;");
-          sh.fragmentShader = "uniform vec3 uC;\nuniform mat4 uInv;\nvarying vec3 vWP;\nvarying float vWN;\n" + sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n  vec3 cp = (uInv * vec4(vWP, 1.0)).xyz; if (cp.y > uC.x && abs(vWN) > 0.45 && abs(cp.x) < uC.y && abs(cp.z - 0.0) < uC.z) discard;");
+          sh.fragmentShader = "uniform vec3 uC;\nuniform mat4 uInv;\nvarying vec3 vWP;\nvarying float vWN;\n" + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  vec3 cp = (uInv * vec4(vWP, 1.0)).xyz; if (cp.y > uC.x && vWN > 0.5 && abs(cp.x) < uC.y && abs(cp.z) < uC.z && diffuseColor.r - max(diffuseColor.g, diffuseColor.b) < 0.16) discard;");   /* the roof's white top opened (its red stripes stay), so 쿠모 shows inside */
           sh.uniforms.uC = CUT; sh.uniforms.uInv = INV; };
-        mt.customProgramCacheKey = () => "coinTaxiCut"; mt.needsUpdate = true; });
-      const wrap = new THREE.Group(); m.position.set(-bc.x, -y0, -bc.z); wrap.add(m); wrap.scale.setScalar(k); if (alongX) wrap.rotation.y = -Math.PI / 2 * TAXI_DIR; CAR.add(wrap); CAR.userData.roofY = H * k * 0.82; }, undefined, () => {}); }
-  const TAXI_DIR = -1, CUT = { value: new THREE.Vector3(99, 0.55, 0.85) }, INV = { value: new THREE.Matrix4() };
+        mt.customProgramCacheKey = () => "raceBusCut"; mt.needsUpdate = true; }); });
+      const inner = new THREE.Group(); m.position.set(-bc.x, -y0, -bc.z); inner.add(m); if (alongX) inner.scale.set(k, k * 1.44, k * 2.3); else inner.scale.set(k * 2.3, k * 1.44, k);
+      const wrap = new THREE.Group(); wrap.add(inner); if (alongX) wrap.rotation.y = Math.PI / 2 * BUS_DIR; CAR.add(wrap); CAR.userData.roofY = H * 0.8; CUT.value.set(H * 0.8, Wd / 2 - 0.12, CARLEN / 2 - 0.25); }, undefined, () => {}); }
+  const BUS_DIR = 1, CUT = { value: new THREE.Vector3(99, 0.8, 1.9) }, INV = { value: new THREE.Matrix4() };
   const K = { obj: null, mix: null };
   if (THREE.GLTFLoader) { const L = new THREE.GLTFLoader(); if (window.MeshoptDecoder && L.setMeshoptDecoder) L.setMeshoptDecoder(window.MeshoptDecoder);
-    L.load("assets/character.glb?v=4", (g) => { const o = g.scene; o.scale.setScalar(1.15); o.position.set(0, 0.32, -0.2); o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; const mp = m.material && m.material.map; m.material = new THREE.MeshLambertMaterial({ map: mp, emissive: 0xffffff, emissiveMap: mp, emissiveIntensity: 0.3, skinning: true }); } }); CAR.add(o); K.obj = o;
+    L.load("assets/character.glb?v=4", (g) => { const o = g.scene; o.scale.setScalar(1.15); o.position.set(0, 0.62, -0.3); o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; const mp = m.material && m.material.map; m.material = new THREE.MeshLambertMaterial({ map: mp, emissive: 0xffffff, emissiveMap: mp, emissiveIntensity: 0.3, skinning: true }); } }); CAR.add(o); K.obj = o;
       K.mix = new THREE.AnimationMixer(o); const sit = g.animations.find((c) => /sit/i.test(c.name)) || g.animations.find((c) => /idle/i.test(c.name)); if (sit) K.mix.clipAction(sit).play(); }, undefined, () => {}); }
 
   // ---- 80주화 and cones along the course ----
@@ -3993,37 +3994,64 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   { let q = 11; const rr = () => (q = (q * 16807) % 2147483647) / 2147483647;
     for (let s = 30; s < LEN - 20; s += 26) { const lane = (Math.floor(rr() * 3) - 1) * 3.2, n = 4; for (let k = 0; k < n; k++) COINS.push({ s: s + k * 3.2, u: lane, v: 1 }); }   // rows of gold down the lanes
     for (let s = 60; s < LEN - 40; s += 95) COINS.push({ s, u: (rr() < 0.5 ? -1 : 1) * 4.1, v: 5 });   // silver ×5 near the kerbs
-    for (let s = 140; s < LEN - 40; s += 260) COINS.push({ s, u: 0, v: 10, cone: true });   // red ×10 behind a wall of cones
     for (let s = 45; s < LEN - 30; s += 70) { const u = (Math.floor(rr() * 3) - 1) * 3.2; CONES.push({ s: s + 10, u }); } }
-  COINS.filter((c) => c.cone).forEach((c) => { CONES.push({ s: c.s - 6, u: -2.4 }); CONES.push({ s: c.s - 6, u: 2.4 }); });
+  /* red ×10 = the turbo: only three, each hard to reach — hard against the kerb just past a sliding barricade, or at the far end of a slick, with cones guarding the way in */
+  [[258, 1], [478, -1], [326, 1]].forEach(([s0, sd]) => { const u = sd * (RW / 2 - 1.35); COINS.push({ s: s0, u, v: 10 }); CONES.push({ s: s0 - 5, u: sd * (RW / 2 - 2.4) }); CONES.push({ s: s0 - 9, u: sd * (RW / 2 - 1.3) }); });
   COINS.forEach((c) => { const f = at(c.s), g = new THREE.Group(); g.position.copy(f.p).addScaledVector(f.n, c.u); g.position.y = 1.4; const fc = new THREE.Mesh(cg, [rim[c.v], CM[c.v], CM[c.v]]); fc.castShadow = true; g.add(fc); if (c.v > 1) g.scale.setScalar(1.25); scene.add(g); c.g = g; c.got = false; c.back = 0; });
   { const cm = toon(null, 0xff6a1a), cw = toon(null, 0xffffff), cgeo = new THREE.ConeGeometry(0.42, 1.1, 14), band = new THREE.CylinderGeometry(0.26, 0.31, 0.2, 14), base = new THREE.BoxGeometry(0.9, 0.1, 0.9);
     CONES.forEach((c) => { const f = at(c.s), g = new THREE.Group(); g.position.copy(f.p).addScaledVector(f.n, c.u); scene.add(g); add(cgeo, cm, 0, 0.6, 0, g); add(band, cw, 0, 0.66, 0, g); add(base, cm, 0, 0.05, 0, g); c.g = g; c.hit = 0; }); }
 
+  // ---- barricades that slide from side to side, and slippery stretches ----
+  const SLIDERS = [], SLICK = [];
+  { const bt = tex(256, 64, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#e3343a"; c.beginPath(); c.moveTo(i * 32, h); c.lineTo(i * 32 + 32, h); c.lineTo(i * 32 + 64, 0); c.lineTo(i * 32 + 32, 0); c.fill(); } }), bm = toon(bt), lg = toon(null, 0x2a2f45);
+    [130, 250, 370, 470, 560].forEach((s0, i) => { if (s0 > LEN - 40) return; const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g);
+      const bar = new THREE.Group(); g.add(bar); add(new THREE.BoxGeometry(3.4, 0.7, 0.25), [bm, bm, lg, lg, bm, bm], 0, 0.9, 0, bar); [-1.4, 1.4].forEach((x) => add(new THREE.BoxGeometry(0.16, 0.9, 0.7), lg, x, 0.45, 0, bar));
+      SLIDERS.push({ s: s0, g, bar, ph: i * 1.7, sp: 1.3 + (i % 3) * 0.35, u: 0, hit: 0 }); });
+    const it = tex(256, 256, (c, w, h) => { c.clearRect(0, 0, w, h); const gr = c.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); gr.addColorStop(0, "rgba(120,200,255,.85)"); gr.addColorStop(0.7, "rgba(150,215,255,.55)"); gr.addColorStop(1, "rgba(150,215,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 4; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(40 + i * 28, 70 + (i % 2) * 40); c.lineTo(70 + i * 26, 110 + (i % 3) * 30); c.stroke(); } });
+    const sg = tex(256, 256, (c, w, h) => { c.fillStyle = "#ffd23f"; c.beginPath(); c.moveTo(w / 2, 12); c.lineTo(w - 12, h - 20); c.lineTo(12, h - 20); c.closePath(); c.fill(); c.strokeStyle = "#1d1d1d"; c.lineWidth = 10; c.stroke(); c.fillStyle = "#1d1d1d"; c.font = `900 60px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("미끄럼", w / 2, h * 0.64); });
+    [300, 515].forEach((s0) => { if (s0 > LEN - 60) return; const len = 26;
+      for (let k = 0; k < len; k += 6.5) { const f = at(s0 + k), p = new THREE.Mesh(new THREE.PlaneGeometry(RW * 0.95, 8), new THREE.MeshBasicMaterial({ map: it, transparent: true, depthWrite: false })); p.rotation.order = "YXZ"; p.rotation.y = Math.atan2(f.t.x, f.t.z); p.rotation.x = -Math.PI / 2; p.position.set(f.p.x, 0.06, f.p.z); scene.add(p); }
+      const f0 = at(s0 - 14), sgn = new THREE.Group(); sgn.position.copy(f0.p).addScaledVector(f0.n, RW / 2 + 2.2); sgn.rotation.y = Math.atan2(f0.t.x, f0.t.z) + Math.PI; scene.add(sgn); add(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 8), toon(null, 0x9aa3b5), 0, 1.3, 0, sgn);
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: sg, transparent: true })); pl.position.set(0, 2.9, 0.05); sgn.add(pl);
+      SLICK.push([s0 - 2, s0 + len + 2]); }); }
+  // ---- 금호 since 1946: boards along the road, read as you drive past ----
+  const HIST = [["1946", "광주택시 창업", "택시 두 대로 금호의 첫걸음"], ["1948", "광주여객 설립", "택시 다음은 버스! 목탄 버스로 달렸어요"], ["1956", "디젤엔진 버스", "국내 최초로 디젤엔진을 들여왔어요"], ["1960", "타이어 생산 시작", "금호가 타이어를 직접 만들기 시작"],
+    ["1970", "고속버스 출발", "서울–대전 고속버스 · 거북이 로고 등장"], ["1972", "광주고속", "광주여객이 광주고속으로"], ["1978", "금호건설 출범", "건설 사업을 시작했어요"], ["1988", "하늘길을 열다", "아시아나항공 · 첫 주거 브랜드 금호타운"],
+    ["1992", "금호고속 · 터미널", "광주종합버스터미널(지금의 유·스퀘어)"], ["2001", "인천국제공항", "금호건설이 지은 하늘의 관문"], ["2006", "창립 60주년", "60년을 달려온 금호"], ["2021", "금호건설", "금호산업이 금호건설로"],
+    ["2024", "아테라 탄생", "예술·대지·시대를 담은 새 주거 브랜드"], ["2026", "금호 80주년", "택시 두 대에서 시작한 80년"]];
+  const HS = HIST.map((h, i) => ({ s: 40 + i * (LEN - 70) / HIST.length, h, shown: false }));
+  HS.forEach((o, i) => { const f = at(o.s), side = i % 2 ? -1 : 1, g = new THREE.Group(); g.position.copy(f.p).addScaledVector(f.n, side * (RW / 2 + 2.6)); g.rotation.y = Math.atan2(f.t.x, f.t.z) + Math.PI - side * 0.45; scene.add(g);   /* turned toward the coming bus */
+    const t = tex(512, 320, (c, w, h) => { c.fillStyle = "#1d2a5a"; c.fillRect(0, 0, w, h); c.fillStyle = "#f28a3b"; c.fillRect(0, 0, w, 86); c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `900 70px ${FONT}`; c.fillText(o.h[0], w / 2, 46);
+      c.font = `900 52px ${FONT}`; c.fillText(o.h[1], w / 2, 150); c.fillStyle = "#dfe6ff"; c.font = `700 28px ${FONT}`; c.fillText(o.h[2], w / 2, 236); c.strokeStyle = "#ffd23f"; c.lineWidth = 8; c.strokeRect(4, 4, w - 8, h - 8); });
+    const pm = toon(null, 0x9aa3b5); [-1.3, 1.3].forEach((x) => add(new THREE.CylinderGeometry(0.09, 0.09, 4.2, 8), pm, x, 2.1, -0.06, g)); const bk = toon(null, 0x1d2a5a);
+    add(new THREE.BoxGeometry(3.4, 2.15, 0.12), [bk, bk, bk, bk, new THREE.MeshBasicMaterial({ map: t }), bk], 0, 3.2, 0, g); });
+  const story = (h) => { const el = $("story"); if (!el) return; el.innerHTML = `<b>${h[0]}</b><span>${h[1]} · ${h[2]}</span>`; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); };
   // ---- sound, haptics, pops ----
   let AC = null; const blip = (f0, f1, d, type = "sine", v = 0.12) => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} };
   const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
   const pop = (txt, good) => { const el = document.createElement("div"); el.className = "pop " + (good ? "g" : "b"); el.textContent = txt; $("popz").appendChild(el); setTimeout(() => el.remove(), 900); };
 
   // ---- the run ----
-  const G = { st: "idle", s: 0, u: 0, v: 0, got: 0, t: 0, t0: 0, cd: 0, slow: 0, steer: 0, lap: 0, ry: 0 };
-  const VMAX = 21, VSLOW = 7, STEER = 9;
+  const G = { st: "idle", s: 0, u: 0, v: 0, got: 0, t: 0, t0: 0, cd: 0, slow: 0, steer: 0, lap: 0, ry: 0, boost: 0, uv: 0, slick: false };
+  const VMAX = 20, VBOOST = 34, VSLOW = 7, STEER = 9;
+  const turbo = () => { const el = $("turbo"); if (el) { el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); } [600, 900, 1300].forEach((f, i) => setTimeout(() => blip(f, f * 2, 0.18, "sawtooth", 0.05), i * 70)); };
   const key = { l: false, r: false };
   addEventListener("keydown", (e) => { if (e.code === "ArrowLeft" || e.code === "KeyA") key.l = true; if (e.code === "ArrowRight" || e.code === "KeyD") key.r = true; if ((e.code === "Space" || e.code === "Enter") && !$("start").hidden) start(); });
   addEventListener("keyup", (e) => { if (e.code === "ArrowLeft" || e.code === "KeyA") key.l = false; if (e.code === "ArrowRight" || e.code === "KeyD") key.r = false; });
   const hold = (id, k) => { const b = $(id); const on = (e) => { e.preventDefault(); key[k] = true; buzz(8); }, off = (e) => { e.preventDefault(); key[k] = false; }; b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off); };
   hold("bl", "l"); hold("br", "r");
   canvas.addEventListener("pointerdown", (e) => { if (G.st !== "run" || e.pointerType === "mouse") return; const k = e.clientX < innerWidth / 2 ? "l" : "r"; key[k] = true; const up = () => { key[k] = false; removeEventListener("pointerup", up); }; addEventListener("pointerup", up); });
-  function reset() { G.s = 0; G.u = 0; G.v = 0; G.got = 0; G.t = 0; G.slow = 0; G.lap = 0; COINS.forEach((c) => { c.got = false; c.g.visible = true; c.g.scale.setScalar(c.v > 1 ? 1.25 : 1); }); CONES.forEach((c) => { c.hit = 0; c.g.rotation.set(0, 0, 0); }); hud(); }
+  function reset() { G.s = 0; G.u = 0; G.v = 0; G.got = 0; G.t = 0; G.slow = 0; G.lap = 0; G.boost = 0; G.uv = 0; HS.forEach((o) => { o.shown = false; }); SLIDERS.forEach((o) => { o.hit = 0; }); COINS.forEach((c) => { c.got = false; c.g.visible = true; c.g.scale.setScalar(c.v > 1 ? 1.25 : 1); }); CONES.forEach((c) => { c.hit = 0; c.g.rotation.set(0, 0, 0); }); hud(); }
   function start() { reset(); $("start").hidden = true; $("over").hidden = true; G.st = "count"; G.cd = performance.now(); }
-  function hud() { $("n").textContent = Math.min(G.got, GOAL); $("tm").textContent = G.t.toFixed(1); $("prog").style.width = Math.min(100, G.got / GOAL * 100) + "%"; }
+  function hud() { $("n").textContent = G.got; $("tm").textContent = G.t.toFixed(1); $("prog").style.width = Math.min(100, Math.max(0, G.s) / LEN * 100) + "%"; }
   function finish(win) { G.st = "end"; const tm = Math.round(Math.min(G.t, TMAX) * 100) / 100; if (win) { try { sessionStorage.setItem("kumhoCgGot", "1"); } catch (e) {} [880, 1100, 1320, 1760].forEach((f, i) => setTimeout(() => blip(f, f * 1.5, 0.22, "sine", 0.1), i * 130)); buzz([40, 30, 80]); }
-    $("oT").textContent = win ? "🎉 80주화를 모두 모았어요!" : "⏱ 시간이 다 됐어요"; $("oBig").textContent = win ? fmt(tm) : `${G.got} / ${GOAL}`; $("oS").innerHTML = win ? "이니셜을 남기면 명예의 전당(TOP 10)에 올라가요<br><b style='color:#c2410c'>🪙 80주화 아이템을 얻었어요!</b>" : "80개를 모아야 기록이 남아요 · 다시 도전해 보세요!";
+    $("oT").textContent = win ? "🏁 한 바퀴 완주!" : "⏱ 시간이 다 됐어요"; $("oBig").textContent = win ? fmt(tm) : "완주 실패"; $("oS").innerHTML = win ? `80주화 ${G.got}개분을 먹었어요 · 이니셜을 남기면 명예의 전당(TOP 10)에 올라가요<br><b style='color:#c2410c'>🪙 80주화 아이템을 얻었어요!</b>` : "한 바퀴를 돌아야 기록이 남아요 · 다시 도전해 보세요!";
     $("save").hidden = !win; $("over").hidden = false; G.time = tm; pull(); }
   const fmt = (t) => { const m = Math.floor(t / 60), r = t - m * 60; return m ? `${m}분 ${r.toFixed(2).padStart(5, "0")}초` : `${t.toFixed(2)}초`; };
-  // ---- hall of fame (the same sheet as the 80주화 challenge) ----
+  // ---- hall of fame: the race sheet of its own (g=race), fastest lap first ----
   const table = (top, me) => !top || !top.length ? '<div class="b">아직 기록이 없어요 · 첫 번째 주인공이 되어 보세요!</div>' : `<table><tr><th>순위</th><th>이니셜</th><th>기록</th></tr>${top.map((r, i) => `<tr class="${i === me ? "me" : ""}"><td>${i + 1}</td><td>${String(r.n).replace(/[<>&]/g, "")}</td><td>${fmt(+r.t)}</td></tr>`).join("")}</table>`;
-  const get = (q) => fetch(API + "?" + q + "&_=" + Date.now(), { cache: "no-store" }).then((r) => r.json());
+  const get = (q) => fetch(API + "?g=race&" + q + "&_=" + Date.now(), { cache: "no-store" }).then((r) => r.json());
   function pull() { $("tb").innerHTML = '<div class="b">순위를 불러오는 중…</div>'; get("action=top").then((j) => { $("tb").innerHTML = table(j && j.top, -1); }).catch(() => { $("tb").innerHTML = '<div class="b">순위를 불러오지 못했어요</div>'; }); }
   $("sv").onclick = () => { const v = $("ini").value.trim(); if (!v) { $("ini").focus(); return; } $("sv").disabled = true; $("sv").textContent = "저장 중…";
     get("action=add&n=" + encodeURIComponent(v) + "&t=" + G.time).then((j) => { const top = (j && j.top) || []; let me = -1; top.forEach((r, i) => { if (r.n === v && Math.abs(+r.t - G.time) < 0.006) me = i; }); $("tb").innerHTML = table(top, me) + (me < 0 ? '<div class="b">아쉽게도 TOP 10 밖이에요</div>' : ""); $("save").hidden = true; })
@@ -4035,23 +4063,30 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
 
   // ---- every frame ----
   const ck = new THREE.Clock(); const tmpV = new THREE.Vector3();
-  function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 0.8 ? 72 : 58; camera.updateProjectionMatrix(); }
+  let FOV0 = 58; function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; FOV0 = w / h < 0.8 ? 72 : 58; camera.fov = FOV0; camera.updateProjectionMatrix(); }
   addEventListener("resize", resize); resize();
   function frame() { requestAnimationFrame(frame); const dt = Math.min(0.05, ck.getDelta()); if (document.hidden) return; const now = performance.now();
-    if (G.st === "count") { const left = 3 - (now - G.cd) / 1000, k = Math.ceil(left), el = $("count"); el.hidden = false; const txt = k > 0 ? String(k) : "GO!"; if (el.dataset.k !== txt) { el.dataset.k = txt; el.querySelector("b").textContent = txt; blip(k > 0 ? 660 : 990, k > 0 ? 660 : 1480, 0.15, "sine", 0.1); } if (left < -0.5) { el.hidden = true; G.st = "run"; G.t0 = now; } }
-    if (G.st === "run") { G.t = (now - G.t0) / 1000; const want = G.slow > 0 ? VSLOW : VMAX; G.v += (want - G.v) * Math.min(1, dt * (G.slow > 0 ? 6 : 1.4)); G.slow -= dt;
-      const sd = (key.r ? 1 : 0) - (key.l ? 1 : 0); G.steer += (sd - G.steer) * Math.min(1, dt * 10); G.u = Math.max(-RW / 2 + 1.3, Math.min(RW / 2 - 1.3, G.u + G.steer * STEER * dt));
-      const ps = G.s; G.s += G.v * dt; if (Math.floor(G.s / LEN) > Math.floor(ps / LEN)) { G.lap++; COINS.forEach((c) => { if (c.got) { c.got = false; c.g.visible = true; c.g.scale.setScalar(c.v > 1 ? 1.25 : 1); } }); CONES.forEach((c) => { c.hit = 0; c.g.rotation.set(0, 0, 0); }); pop(`${G.lap + 1}바퀴째 · 동전이 다시 생겼어요!`, true); }
-      const sm = ((G.s % LEN) + LEN) % LEN;
-      COINS.forEach((c) => { if (c.got) return; let d = c.s - sm; if (d > LEN / 2) d -= LEN; if (d < -LEN / 2) d += LEN; if (Math.abs(d) < 1.6 && Math.abs(c.u - G.u) < (c.v > 1 ? 1.9 : 1.6)) { c.got = true; c.back = 0.35; G.got += c.v; blip(c.v > 1 ? 1320 : 1180, c.v > 1 ? 1980 : 1760, 0.12, "triangle", 0.09); if (c.v > 1) { setTimeout(() => blip(1760, 2400, 0.1, "triangle", 0.08), 90); pop(c.v === 10 ? "❤️ ×10! +10" : "🤍 ×5! +5", true); buzz(25); } hud(); } });
-      CONES.forEach((c) => { if (c.hit) return; let d = c.s - sm; if (d > LEN / 2) d -= LEN; if (d < -LEN / 2) d += LEN; if (Math.abs(d) < 1.4 && Math.abs(c.u - G.u) < 1.3) { c.hit = 1; G.slow = 1.1; G.v *= 0.5; blip(240, 120, 0.2, "square", 0.06); buzz([40, 30, 40]); pop("안전 제일 ! 감속", false); } });
-      hud(); if (G.got >= GOAL) finish(true); else if (G.t >= TMAX) finish(false); }
+    if (G.st === "count") { const left = 3 - (now - G.cd) / 1000, k = Math.ceil(left), el = $("count"); el.hidden = false; const txt = k > 0 ? String(k) : "GO!"; if (el.dataset.k !== txt) { el.dataset.k = txt; el.querySelector("b").textContent = txt; blip(k > 0 ? 660 : 990, k > 0 ? 660 : 1480, 0.15, "sine", 0.1); } if (left < -0.5) { el.hidden = true; G.st = "run"; G.t0 = now; G.t = 0; } }
+    SLIDERS.forEach((o) => { o.u = Math.sin(now / 1000 * o.sp + o.ph) * (RW / 2 - 2.0); o.bar.position.x = -o.u; });   /* the bar's local x runs opposite to the road's right-hand u */
+    if (G.st === "run") { G.t += dt; G.boost -= dt; G.slow -= dt; const want = G.slow > 0 ? VSLOW : G.boost > 0 ? VBOOST : VMAX; G.v += (want - G.v) * Math.min(1, dt * (G.slow > 0 ? 6 : G.boost > 0 ? 3 : 1.4));
+      const sm = Math.max(0, G.s); G.slick = SLICK.some(([a, b]) => sm > a && sm < b);
+      const sd = (key.r ? 1 : 0) - (key.l ? 1 : 0); G.steer += (sd - G.steer) * Math.min(1, dt * (G.slick ? 2 : 10));
+      if (G.slick) { G.uv += (G.steer * STEER * 0.6 - G.uv) * Math.min(1, dt * 0.9) + Math.sin(now / 260) * dt * 6; } else G.uv = G.steer * STEER;   /* on the slick the bus slides: steering bites late and it drifts */
+      G.u += G.uv * dt; if (Math.abs(G.u) > RW / 2 - 1.3) { G.u = Math.sign(G.u) * (RW / 2 - 1.3); G.uv *= -0.3; }
+      G.s += G.v * dt; const s2 = G.s;
+      COINS.forEach((c) => { if (c.got) return; const d = c.s - s2; if (Math.abs(d) < 1.8 && Math.abs(c.u - G.u) < (c.v === 10 ? 1.3 : c.v > 1 ? 1.9 : 1.6)) { c.got = true; c.back = 0.35; G.got += c.v; if (c.v === 10) { G.boost = 3.2; turbo(); } blip(c.v > 1 ? 1320 : 1180, c.v > 1 ? 1980 : 1760, 0.12, "triangle", 0.09); if (c.v > 1) { setTimeout(() => blip(1760, 2400, 0.1, "triangle", 0.08), 90); pop(c.v === 10 ? "⚡ 터보! 잠시 속도 UP" : "🤍 ×5 +5", true); buzz(25); } hud(); } });
+      CONES.forEach((c) => { if (c.hit) return; const d = c.s - s2; if (Math.abs(d) < 1.4 && Math.abs(c.u - G.u) < 1.3) { c.hit = 1; G.slow = 1.0; G.boost = 0; G.v *= 0.5; blip(240, 120, 0.2, "square", 0.06); buzz([40, 30, 40]); pop("안전 제일 ! 감속", false); } });
+      SLIDERS.forEach((o) => { if (o.hit > 0) { o.hit -= dt; return; } const d = o.s - s2; if (Math.abs(d) < 1.3 && Math.abs(o.u - G.u) < 2.6) { o.hit = 1.5; G.slow = 1.2; G.boost = 0; G.v *= 0.4; blip(200, 90, 0.25, "square", 0.07); buzz([60, 30, 60]); pop("쿵! 바리케이드", false); } });
+      HS.forEach((o) => { if (!o.shown && s2 > o.s - 6) { o.shown = true; story(o.h); } });
+      if (G.slick && !G.slickSaid) { G.slickSaid = true; pop("미끄러워요!", false); } if (!G.slick) G.slickSaid = false;
+      hud(); if (G.s >= LEN) { G.s = LEN; finish(true); } else if (G.t >= TMAX) finish(false); }
     COINS.forEach((c) => { if (c.got) { if (c.back > 0) { c.back -= dt; c.g.visible = true; c.g.position.y += dt * 8; c.g.scale.multiplyScalar(0.9); } else c.g.visible = false; } else { c.g.rotation.y += dt * 3; c.g.position.y = 1.4 + Math.sin(now / 300 + c.s) * 0.15; } });
     CONES.forEach((c) => { if (c.hit && c.g.rotation.x < 1.4) c.g.rotation.x += dt * 8; });
     // place the car on the road, leaning into the steer; the camera follows behind and above
-    const f = at(G.s); CAR.position.copy(f.p).addScaledVector(f.n, G.u); CAR.position.y = 0; const yaw = Math.atan2(f.t.x, f.t.z) + G.steer * 0.18; CAR.rotation.set(0, yaw, -G.steer * 0.06); if (CAR.userData.roofY) { CAR.updateMatrixWorld(); INV.value.copy(CAR.matrixWorld).invert(); CUT.value.x = CAR.userData.roofY - 0.05; }
+    const f = at(Math.min(G.s, LEN - 0.01)); CAR.position.copy(f.p).addScaledVector(f.n, G.u); CAR.position.y = 0; const yaw = Math.atan2(f.t.x, f.t.z) + G.steer * 0.18 + (G.slick ? Math.sin(now / 200) * 0.12 : 0); CAR.rotation.set(0, yaw, -G.steer * 0.06); if (CAR.userData.roofY) { CAR.updateMatrixWorld(); INV.value.copy(CAR.matrixWorld).invert(); }
     const f2 = at(G.s - 9); tmpV.copy(f2.p).addScaledVector(f2.n, G.u * 0.6); camera.position.lerp(new THREE.Vector3(tmpV.x, 5.2, tmpV.z), Math.min(1, dt * 6)); const f3 = at(G.s + 8); camera.lookAt(f3.p.x + f3.n.x * G.u * 0.5, 1.4, f3.p.z + f3.n.z * G.u * 0.5);
     sun.position.set(CAR.position.x - 20, 40, CAR.position.z + 25); sun.target.position.copy(CAR.position); scene.userData.sky.position.copy(camera.position);
+    { const fv = FOV0 + (G.st === "run" && G.boost > 0 ? 12 : 0); if (Math.abs(camera.fov - fv) > 0.05) { camera.fov += (fv - camera.fov) * Math.min(1, dt * 5); camera.updateProjectionMatrix(); } }
     if (K.mix) K.mix.update(dt); renderer.render(scene, camera); }
   { const f = at(-9); camera.position.set(f.p.x, 5.2, f.p.z); }
   frame(); hud();
