@@ -49,7 +49,7 @@
 <div id="story"></div><div id="turbo">⚡ TURBO</div><div id="speedfx"></div><div id="pad"><button type="button" id="bl">◀</button><button type="button" id="bj">⇧<small>점프</small></button><button type="button" id="br">▶</button></div>
 <div id="count" hidden><b>3</b><i>한 바퀴 타임어택!</i></div>
 <div class="pnl" id="start" hidden><div class="card"><div class="k">KUMHO EXPRESS RACE</div><h1>금호고속 레이스</h1><p style="font-weight:800;color:#c2410c">미니버스를 타고 아테라 타운 트랙<br>한 바퀴를 가장 빨리 돌아 보세요!</p><p>버스는 저절로 달려요. <b>◀ ▶</b>로 좌우만 움직여요.</p>
-<div class="keys"><i>🟡 금화 −0.1초</i><i>⚪ 은화 −0.5초</i><i>🔴 빨간 주화 −1초 + ⚡터보</i></div><p style="font-size:14px">🟨 점프대 3곳 — 끝에서 <b>Shift</b>(휴대폰은 ⇧ 버튼)를 누르고 있으면 슈퍼 점프!<br>💨 드리프트 — 커브에서 한쪽 방향키를 누르고 있다가, 반대쪽 키를 한 번 톡! 누르면 드리프트 후 부스터<br>🛹 파이프 구간에서 벽을 타면 더 빨라져요<br>⚽⭐ 길을 가로지르는 공과 별을 피하세요<br>🏁 커브길은 바깥쪽이 높게 기울어져 있어요<br>🚧 콘·움직이는 바리케이드에 부딪히면 버스가 한 바퀴 빙글 돌아요<br>💧 미끄러운 길에서는 버스가 미끄러져요<br>길가 표지판에 1946년부터 금호 이야기가 있어요<br>빨간 주화는 딱 3개, 길 가장자리에 있어요 · 가장 빠른 기록은 명예의 전당에!</p>
+<div class="keys"><i>🟡 금화 −0.1초</i><i>⚪ 은화 −0.5초</i><i>🔴 빨간 주화 −1초 + ⚡터보</i></div><p style="font-size:14px">🟨 점프대 3곳 — 끝에서 <b>Shift</b>(휴대폰은 ⇧ 버튼)를 누르고 있으면 슈퍼 점프!<br>💨 드리프트 — 커브에서 한쪽 방향키를 누르고 있다가, 반대쪽 키를 한 번 톡! 누르면 드리프트 후 부스터<br>🛹 파이프 구간에서 벽을 타면 더 빨라져요<br>⚽⭐ 길을 가로지르는 공과 별을 피하세요<br>🏁 커브길은 바깥쪽이 높게 기울어져 있어요 · 좌우로 꺾이는 지그재그 길 3곳<br>🚧 콘·움직이는 바리케이드에 부딪히면 버스가 한 바퀴 빙글 돌아요<br>💧 미끄러운 길에서는 버스가 미끄러져요<br>길가 표지판에 1946년부터 금호 이야기가 있어요<br>빨간 주화는 딱 3개, 길 가장자리에 있어요 · 가장 빠른 기록은 명예의 전당에!</p>
 <div class="keys"><i>← → / A D</i><i>화면 왼쪽·오른쪽 누르기</i></div>
 <button type="button" id="goBtn">▶ 출발!</button><button type="button" class="g" id="exit2">나가기</button></div></div>
 <div class="pnl" id="over" hidden><div class="card"><h1 id="oT"></h1><div class="big" id="oBig"></div><p class="s" id="oS"></p>
@@ -3924,14 +3924,23 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
 
   // ---- the loop: a rounded course through the toy town ----
   const SC = 1.8, CP = [[0, 70], [70, 66], [110, 30], [104, -30], [70, -62], [10, -58], [-28, -86], [-90, -70], [-112, -20], [-96, 34], [-50, 62]].map(([x, z]) => new THREE.Vector3(x * SC, 0, z * SC));   /* the loop, 80 % longer than the first one */
-  const curve = new THREE.CatmullRomCurve3(CP, true, "centripetal", 0.5), LEN = curve.getLength(), RW = 11;   // the road's width
+  /* three left–right zigzags (chicanes) cut into the loop: the old line is offset sideways in each window, and every feature placed
+     on the old line (given in its old distances) is moved to the same spot on the new one through M() */
+  const curve0 = new THREE.CatmullRomCurve3(CP, true, "centripetal", 0.5); curve0.arcLengthDivisions = 4000; const L0 = curve0.getLength();
+  const CHI = [[30, 115, -9], [168, 296, 12], [404, 488, -10]];   /* old start, old end, sideways swing (m; < 0 = left first) */
+  const N0 = 1500, CPN = [], OS = [], NSD = [0];
+  for (let i = 0; i < N0; i++) { const so = (i / N0) * L0, uu = so / L0, p = curve0.getPointAt(uu), t = curve0.getTangentAt(uu), n = new THREE.Vector3(-t.z, 0, t.x).normalize(); let w = 0;
+    CHI.forEach(([a, b, A]) => { if (so > a && so < b) { const x = (so - a) / (b - a); w += A * Math.sin(2 * Math.PI * x) * (1 - Math.cos(2 * Math.PI * x)) / 2 * 1.54; } });
+    CPN.push(p.clone().addScaledVector(n, w)); OS.push(so); if (i) NSD.push(NSD[i - 1] + CPN[i].distanceTo(CPN[i - 1])); }
+  const curve = new THREE.CatmullRomCurve3(CPN, true, "centripetal", 0.5); curve.arcLengthDivisions = 6000; const LEN = curve.getLength(), RW = 11;   // the road's width
+  const NTOT = NSD[N0 - 1] + CPN[N0 - 1].distanceTo(CPN[0]), M = (so) => { const x = ((((so % L0) + L0) % L0) / L0) * N0, i = Math.floor(x) % N0, f = x - Math.floor(x), a = NSD[i], b = i + 1 < N0 ? NSD[i + 1] : NTOT; return (a + (b - a) * f) * LEN / NTOT; };
   const NS = 900, FR = curve.computeFrenetFrames(NS, true), PTS = curve.getSpacedPoints(NS);
   /* banked bends, as on a real circuit: through a left bend the road's left edge stays low and its right edge rises (and the other way round);
      flat at the start arch, the jump ramps, the pipe, the barricades and the slick patches */
   const BK = new Float32Array(NS); { const hd = []; for (let i = 0; i < NS; i++) { const t = curve.getTangentAt(i / NS); hd.push(Math.atan2(t.x, t.z)); } const ds = LEN / NS, raw = [];
     for (let i = 0; i < NS; i++) { const a = hd[(i + 8) % NS], b = hd[(i - 8 + NS) % NS]; raw.push(Math.atan2(Math.sin(a - b), Math.cos(a - b)) / (16 * ds)); }   /* > 0: bending left */
-    const flat = [[-18, 18], [LEN - 18, LEN + 18], [302, 350], [702, 750], [1049, 1097], [736, 836], [222, 246], [438, 462], [654, 678], [834, 858], [996, 1020], [526, 580], [913, 967]];
-    const m = raw.map((c) => Math.max(-0.7, Math.min(0.7, c * 48)));   /* the sharpest bends: the outer edge some 10 m above the inner one */
+    const flat = [[-18, 18], [LEN - 18, LEN + 18]].concat([[302, 350], [702, 750], [1049, 1097], [736, 836], [654, 678], [834, 858], [996, 1020], [526, 580], [913, 967]].map(([a, b]) => [M(a), M(b)]));
+    const CHN = CHI.map(([a, b]) => [M(a) - 10, M(b) + 10]), m = raw.map((c, i) => { const cap = CHN.some(([a, b]) => i * ds > a && i * ds < b) ? 0.38 : 0.7; return Math.max(-cap, Math.min(cap, c * 48)); });   /* in the zigzags a gentler lean, as it flips side to side */   /* the sharpest bends: the outer edge some 10 m above the inner one */
     for (let i = 0; i < NS; i++) { let t = 0; for (let k = -14; k <= 14; k++) t += m[(i + k + NS) % NS]; const sm = i * ds; let w = 1; flat.forEach(([a, b]) => { const d = sm < a ? a - sm : sm > b ? sm - b : 0; w = Math.min(w, Math.min(1, d / 30)); }); w = w * w * (3 - 2 * w); BK[i] = (t / 29) * w; } }   /* eased flat around each feature */
   const bankAt = (s) => { const x = ((((s % LEN) + LEN) % LEN) / LEN) * NS, i = Math.floor(x) % NS, f = x - Math.floor(x); return BK[i] * (1 - f) + BK[(i + 1) % NS] * f; };
   const hAt = (s, u) => { const b = bankAt(s); return Math.max(0, (u * Math.sign(b) + RW / 2 + 1) * Math.tan(Math.abs(b))); };   /* the road's height at distance s, u to the right */
@@ -4013,7 +4022,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     for (let s = 60; s < LEN - 40; s += 95) COINS.push({ s, u: (rr() < 0.5 ? -1 : 1) * 4.1, v: 5 });   // silver ×5 near the kerbs
     for (let s = 45; s < LEN - 30; s += 70) { const u = (Math.floor(rr() * 3) - 1) * 3.2; CONES.push({ s: s + 10, u }); } }
   /* red ×10 = the turbo: only three, each on an open stretch by the kerb, cones guarding the way in */
-  [[392, 1], [612, -1], [888, 1]].forEach(([s0, sd]) => { const u = sd * 3.9; COINS.push({ s: s0, u, v: 10 }); CONES.push({ s: s0 - 8, u: sd * 2.4 }); CONES.push({ s: s0 - 14, u: sd * 4.0 }); });   /* out in the open (nothing in front to hide them): a cone on the kerb, then one just inside it, so the bus must cut in late */
+  [[392, 1], [612, -1], [888, 1]].map(([a, sd]) => [M(a), sd]).forEach(([s0, sd]) => { const u = sd * 3.9; COINS.push({ s: s0, u, v: 10 }); CONES.push({ s: s0 - 8, u: sd * 2.4 }); CONES.push({ s: s0 - 14, u: sd * 4.0 }); });   /* out in the open (nothing in front to hide them): a cone on the kerb, then one just inside it, so the bus must cut in late */
   const mkCoin = (c) => { c.y = c.y || 0.95; const f = at(c.s), g = new THREE.Group(); g.position.copy(f.p).addScaledVector(f.n, c.u); c.h = hAt(c.s, c.u); g.position.y = c.y + c.h; const fc = new THREE.Mesh(cg, [rim[c.v], CM[c.v], CM[c.v]]); fc.castShadow = true; g.add(fc); g.scale.setScalar(c.v > 1 ? 0.85 : 0.68); scene.add(g); c.g = g; c.got = false; c.back = 0; }; COINS.forEach(mkCoin);
   { const cm = toon(null, 0xff6a1a), cw = toon(null, 0xffffff), cgeo = new THREE.ConeGeometry(0.42, 1.1, 14), band = new THREE.CylinderGeometry(0.26, 0.31, 0.2, 14), base = new THREE.BoxGeometry(0.9, 0.1, 0.9);
     CONES.forEach((c) => { const f = at(c.s), g = new THREE.Group(); g.position.copy(f.p).addScaledVector(f.n, c.u); g.position.y = hAt(c.s, c.u); g.rotation.z = 0; scene.add(g); add(cgeo, cm, 0, 0.6, 0, g); add(band, cw, 0, 0.66, 0, g); add(base, cm, 0, 0.05, 0, g); c.g = g; c.hit = 0; }); }
@@ -4021,19 +4030,19 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   // ---- barricades that slide from side to side, and slippery stretches ----
   const SLIDERS = [], SLICK = [];
   { const bt = tex(256, 64, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#e3343a"; c.beginPath(); c.moveTo(i * 32, h); c.lineTo(i * 32 + 32, h); c.lineTo(i * 32 + 64, 0); c.lineTo(i * 32 + 32, 0); c.fill(); } }), bm = toon(bt), lg = toon(null, 0x2a2f45);
-    [234, 450, 666, 846, 1008].forEach((s0, i) => { if (s0 > LEN - 40) return; const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g);
+    [666, 846, 1008].map(M).forEach((s0, i) => { if (s0 > LEN - 40) return; const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g);
       const bar = new THREE.Group(); g.add(bar); add(new THREE.BoxGeometry(3.4, 0.7, 0.25), [bm, bm, lg, lg, bm, bm], 0, 0.9, 0, bar); [-1.4, 1.4].forEach((x) => add(new THREE.BoxGeometry(0.16, 0.9, 0.7), lg, x, 0.45, 0, bar));
       SLIDERS.push({ s: s0, g, bar, ph: i * 1.7, sp: 1.3 + (i % 3) * 0.35, u: 0, hit: 0 }); });
     const it = tex(256, 256, (c, w, h) => { c.clearRect(0, 0, w, h); const gr = c.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); gr.addColorStop(0, "rgba(120,200,255,.85)"); gr.addColorStop(0.7, "rgba(150,215,255,.55)"); gr.addColorStop(1, "rgba(150,215,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
       c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 4; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(40 + i * 28, 70 + (i % 2) * 40); c.lineTo(70 + i * 26, 110 + (i % 3) * 30); c.stroke(); } });
     const sg = tex(256, 256, (c, w, h) => { c.fillStyle = "#ffd23f"; c.beginPath(); c.moveTo(w / 2, 12); c.lineTo(w - 12, h - 20); c.lineTo(12, h - 20); c.closePath(); c.fill(); c.strokeStyle = "#1d1d1d"; c.lineWidth = 10; c.stroke(); c.fillStyle = "#1d1d1d"; c.font = `900 60px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("미끄럼", w / 2, h * 0.64); });
-    [540, 927].forEach((s0) => { if (s0 > LEN - 60) return; const len = 26;
+    [540, 927].map(M).forEach((s0) => { if (s0 > LEN - 60) return; const len = 26;
       for (let k = 0; k < len; k += 6.5) { const f = at(s0 + k), p = new THREE.Mesh(new THREE.PlaneGeometry(RW * 0.95, 8), new THREE.MeshBasicMaterial({ map: it, transparent: true, depthWrite: false })); p.rotation.order = "YXZ"; p.rotation.y = Math.atan2(f.t.x, f.t.z); p.rotation.x = -Math.PI / 2; p.position.set(f.p.x, 0.06, f.p.z); scene.add(p); }
       const f0 = at(s0 - 14), sgn = new THREE.Group(); sgn.position.copy(f0.p).addScaledVector(f0.n, RW / 2 + 2.2); sgn.rotation.y = Math.atan2(f0.t.x, f0.t.z) + Math.PI; scene.add(sgn); add(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 8), toon(null, 0x9aa3b5), 0, 1.3, 0, sgn);
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: sg, transparent: true })); pl.position.set(0, 2.9, 0.05); sgn.add(pl);
       SLICK.push([s0 - 2, s0 + len + 2]); }); }
   // ---- jump ramps on the middle of the road, and a half-pipe whose walls the bus can ride up ----
-  const RAMPS = [320, 720, 1067].map((s0) => ({ s: s0, done: false })), PIPE = [752, 823], PR = 3.6, PE = RW / 2 - 0.4, XCOINS = [];   /* PE: where the pipe wall starts to curve up, PR its radius */
+  const RAMPS = [320, 720, 1067].map((s0) => ({ s: M(s0), done: false })), PIPE = [M(752), M(823)], PR = 3.6, PE = RW / 2 - 0.4, XCOINS = [];   /* PE: where the pipe wall starts to curve up, PR its radius */
   { const rt = tex(256, 128, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#1d1d1d" : "#ffd23f"; c.beginPath(); c.moveTo(i * 32 - 32, h); c.lineTo(i * 32, h); c.lineTo(i * 32 + 64, 0); c.lineTo(i * 32 + 32, 0); c.fill(); } }), rm = toon(rt), sm = toon(null, 0x3a3f48);
     RAMPS.forEach((r) => { const f = at(r.s), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g);
       const L = 5, Hh = 1.1, W = 5.2, geo = new THREE.BufferGeometry(), v = [-W / 2, 0, -L, W / 2, 0, -L, W / 2, Hh, 0, -W / 2, Hh, 0, -W / 2, 0, 0, W / 2, 0, 0];   /* a wedge rising to its lip at s */
@@ -4054,7 +4063,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const CROSS = []; { const bt = tex(256, 128, (c, w, h) => { ["#e3343a", "#ffffff", "#1f6fd1", "#ffffff", "#ffd23f", "#ffffff"].forEach((col, i) => { c.fillStyle = col; c.fillRect(i * w / 6, 0, w / 6 + 1, h); }); }), bm = toon(bt);
     const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.42 : 1, a = Math.PI / 2 + i * Math.PI / 5; if (i) sh.lineTo(Math.cos(a) * r, Math.sin(a) * r); else sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } sh.closePath();
     const sgeo = new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 2 }); sgeo.center(); const sm = toon(null, 0xffc928), bg = new THREE.SphereGeometry(0.95, 20, 14);
-    [150, 280, 500, 975].forEach((s0, i) => { const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g); const star = i % 2 === 1, m = new THREE.Mesh(star ? sgeo : bg, star ? sm : bm); m.castShadow = true; g.add(m);
+    [150, 1102, 500, 975].map(M).forEach((s0, i) => { const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g); const star = i % 2 === 1, m = new THREE.Mesh(star ? sgeo : bg, star ? sm : bm); m.castShadow = true; g.add(m);
       CROSS.push({ s: s0, g, m, star, ph: i * 2.1, sp: star ? 0.9 : 0.7 + i * 0.1, u: 0, hit: 0 }); }); }
   // ---- 금호 since 1946: boards along the road, read as you drive past ----
   const HIST = [["1946", "광주택시 창업", "택시 두 대로 금호의 첫걸음"], ["1948", "광주여객 설립", "택시 다음은 버스! 목탄 버스로 달렸어요"], ["1956", "디젤엔진 버스", "국내 최초로 디젤엔진을 들여왔어요"], ["1960", "타이어 생산 시작", "금호가 타이어를 직접 만들기 시작"],
