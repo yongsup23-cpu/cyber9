@@ -43,8 +43,8 @@
 <div id="top"><button type="button" id="exitBtn">← 아테라 타운으로 나가기</button><div id="stat"><span id="floors" hidden>🏢 0층</span><span id="best">최고 0층</span></div></div>
 <div id="clock"><small>높이</small><b id="time">0</b><small>층</small><div id="popz"></div></div>
 <div id="story"></div><div id="cele"><b>🎉 금호건설 60주년 축하~!</b><span>1967 → 2027</span></div>
-<div class="pnl" id="start" hidden><div class="card"><div class="k">KUMHO TOWER</div><h1>금호 타워 쌓기</h1><p style="font-weight:800;color:#c2410c">60년을 쌓아올린 금호건설처럼<br>60층까지 쌓아 보세요!</p><p>크레인이 아테라 아파트를 한 층씩 들고 좌우로 움직여요.<br><b>화면을 누르면</b> 층을 내려놔요!</p>
-<div class="keys"><i>누르기 / 스페이스 = 내려놓기</i></div><p style="font-size:14px">아래층에서 삐져나온 부분은 잘려 나가요.<br>딱 맞추면 <b style="color:#1d7a4a">PERFECT!</b> · 3번 연속이면 층이 다시 넓어져요<br>10층마다 오는 <b style="color:#f28a3b">주황 ARTERA 층</b>을 딱 맞추면 원래 크기로!<br>5층마다 금호건설 이야기가 나와요<br><span id="bestStart" style="font-size:13px;color:#8a7a5a"></span></p>
+<div class="pnl" id="start" hidden><div class="card"><div class="k">KUMHO TOWER</div><h1>금호 타워 쌓기</h1><p style="font-weight:800;color:#c2410c">60년을 쌓아올린 금호건설처럼<br>높이 높이, 100층 우주까지 쌓아 보세요!</p><p>크레인이 아테라 아파트를 한 층씩 들고 좌우로 움직여요.<br><b>화면을 누르면</b> 층을 내려놔요!</p>
+<div class="keys"><i>누르기 / 스페이스 = 내려놓기</i></div><p style="font-size:14px">아래층에서 삐져나온 부분은 잘려 나가요.<br>딱 맞추면 <b style="color:#1d7a4a">PERFECT!</b> · 3번 연속이면 층이 다시 넓어져요<br>10층마다 오는 <b style="color:#f28a3b">주황 ARTERA 층</b>을 딱 맞추면 폭이 2배로! (최대 원래 크기)<br>5층마다 금호건설 이야기 · 60층엔 60주년 축하!<br>60층부터는 크레인이 갑자기 느려지거나 빨라져요<br><span id="bestStart" style="font-size:13px;color:#8a7a5a"></span></p>
 <button type="button" id="goBtn">▶ 시작하기</button><button type="button" class="g" id="exit2">나가기</button></div></div>
 <div class="pnl" id="over" hidden style="align-items:flex-end;padding-bottom:22px;background:rgba(20,40,70,.18)"><div class="card"><h1 class="t"></h1><div class="big"></div><p class="s"></p><div class="save" id="save" hidden><input id="ini" maxlength="3" placeholder="ABC" autocomplete="off"><button type="button" id="sv">등록</button></div><div class="hof">🏆 명예의 전당 · 높이 TOP 10</div><div class="tb" id="tb"></div><button type="button" id="againBtn">↻ 다시 하기</button><button type="button" class="g" id="exit3">아테라 타운으로</button></div></div>
 <div id="ld">금호 타워 쌓기 준비 중…</div><div id="fade"></div>
@@ -3911,8 +3911,12 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     const d = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 12), new THREE.MeshBasicMaterial({ map: sk, side: THREE.BackSide, fog: false, depthWrite: false })); d.renderOrder = -10; d.frustumCulled = false; scene.add(d); scene.userData.sky = d;
     const ct = tex(256, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = "rgba(255,255,255,.55)"; [[70, 80, 40], [120, 60, 52], [175, 78, 40], [110, 90, 44]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); });
     const CL = new THREE.Group(); scene.add(CL); scene.userData.clouds = CL;
-    for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ct, fog: false, depthWrite: false, transparent: true })); const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 60; s.position.set(Math.cos(a) * r, 33 + i * 2.6 + Math.random() * 4, -20 + Math.sin(a) * r * 0.6 - 30); s.material.opacity = 0.6;   /* clouds only from about the 30th floor up, and see-through so they never hide the tower */ const k = 14 + Math.random() * 12; s.scale.set(k, k / 2, 1); CL.add(s); } }
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xa89878, 0.6));
+    for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ct, fog: false, depthWrite: false, transparent: true })); const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 60; s.position.set(Math.cos(a) * r, 43 + i * 1.9 + Math.random() * 4, -20 + Math.sin(a) * r * 0.6 - 30); s.material.opacity = 0.6;   /* clouds only from about the 40th floor up (to about the 90th), and see-through so they never hide the tower */ const k = 14 + Math.random() * 12; s.scale.set(k, k / 2, 1); CL.add(s); } }
+  /* from the 70th floor the sky darkens; at 100 it is space: a deep navy with stars */
+  const STARS = (() => { const n = 500, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = 260, q = Math.sqrt(1 - u * u); pos.set([Math.cos(a) * q * r, Math.abs(u) * r * 0.9 + 10, Math.sin(a) * q * r], i * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); const m = new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }); const p = new THREE.Points(g, m); p.frustumCulled = false; p.renderOrder = -9; scene.add(p); return p; })();
+  const SKYC = new THREE.Color(), SPACE = new THREE.Color(0x0b1033), FOG0 = new THREE.Color(0xffe6c4), FOGS = new THREE.Color(0x1a2050);
+  const HEMI = new THREE.HemisphereLight(0xffffff, 0xa89878, 0.6); scene.add(HEMI);
   const sun = new THREE.DirectionalLight(0xfff1dc, 0.72); sun.position.set(-8, 16, 10); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 60 }); sun.shadow.bias = -0.0006; scene.add(sun); scene.add(sun.target);
 
@@ -3937,7 +3941,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     for (let i = 0; i < 11; i++) { const x = -90 + i * 18 + (i % 2) * 5, z = -85 - (i % 3) * 12, hh = 14 + (i % 4) * 5; const t = ft.clone(); t.needsUpdate = true; t.repeat.set(1, hh / 8); const b = add(new THREE.BoxGeometry(7, hh, 7), new THREE.MeshLambertMaterial({ map: t }), x, hh / 2, z); b.castShadow = false; b.receiveShadow = false; } }
 
   // ---- the floors: an ARTERA apartment storey, white walls with navy window bands; every fifth floor wears the orange band ----
-  const FH = 1.0, W0 = 6.55, D = 4.2, TOP = 60;   /* the footing 20 % wider again, so 60 floors are within reach; 60 floors for 금호건설 60 years */   /* storey height, starting width (left-right) and the fixed depth */
+  const FH = 1.0, W0 = 6.55, D = 4.2, TOP = 100;   /* 100 floors now: the 60th still celebrates 금호건설 60주년 */   /* the footing 20 % wider again, so 60 floors are within reach; 60 floors for 금호건설 60 years */   /* storey height, starting width (left-right) and the fixed depth */
   const wallT = (band) => tex(256, 128, (g, w, h) => { g.fillStyle = "#f8f5ee"; g.fillRect(0, 0, w, h); g.fillStyle = band ? "#f28a3b" : "#d9dde6"; g.fillRect(0, h - 14, w, 14);
       g.fillStyle = "#1d2a5a"; for (let i = 0; i < 2; i++) { const x = 18 + i * 128; g.fillRect(x, 22, 92, 66); g.fillStyle = "#8fc3ff"; g.fillRect(x + 6, 28, 38, 54); g.fillRect(x + 48, 28, 38, 54); g.fillStyle = "#1d2a5a"; }
       g.fillStyle = "rgba(255,255,255,.35)"; for (let i = 0; i < 2; i++) g.fillRect(24 + i * 128, 30, 10, 50); g.fillStyle = "#c9ced8"; g.fillRect(0, 96, w, 4); });
@@ -3983,6 +3987,10 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   let AC = null; const blip = (f0, f1, d, type = "sine", v = 0.12) => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} };
   const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
   const pop = (txt, good) => { const el = document.createElement("div"); el.className = "pop " + (good ? "g" : "b"); el.textContent = txt; $("popz").appendChild(el); setTimeout(() => el.remove(), 900); };
+  /* confetti: paper bits in the house colours raining round the top of the tower */
+  const CONF = []; const confetti = () => { const cols = [0xe3343a, 0xffc21a, 0x1d2a5a, 0xf28a3b, 0x5fbf4a, 0xffffff, 0x8fc3ff], pg = new THREE.PlaneGeometry(0.22, 0.14);
+    for (let i = 0; i < 220; i++) { const m = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: cols[i % cols.length], side: THREE.DoubleSide, transparent: true })); m.position.set((Math.random() - 0.5) * 14, yTop() + 4 + Math.random() * 8, (Math.random() - 0.5) * 8 + 2); m.rotation.set(Math.random() * 6, Math.random() * 6, 0); scene.add(m);
+      CONF.push({ m, vy: -1 - Math.random() * 1.5, vx: (Math.random() - 0.5) * 1.2, sp: 2 + Math.random() * 6, t: 5 + Math.random() * 2.5 }); } };
   const story = (y, t) => { const el = $("story"); el.innerHTML = `<b>${y}</b><span>${t}</span>`; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); blip(660, 990, 0.18, "sine", 0.08); };
 
   // ---- the game ----
@@ -3990,19 +3998,20 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const best = () => { try { return +(localStorage.getItem("kumhoTowerBest") || 0); } catch (e) { return 0; } };
   const yTop = () => 1.2 + G.n * FH;   /* the roof of the building so far */
   function spawn() { const band = (G.n + 1) % 10 === 0 ? "art" : (G.n + 1) % 5 === 0;   /* every 10th floor is the orange ARTERA floor */ const o = slab(G.w, band); scene.add(o); G.cur = o; G.t = Math.random() * Math.PI * 2; G.st = "swing"; G.band = band; place(0); }
-  const swingSpeed = () => G.n < 20 ? 0.85 : G.n < 30 ? 0.935 : 0.935 * Math.pow(1.1, Math.floor((G.n - 30) / 10) + 1);   /* 10 % quicker at 20, then from 30 another 10 % every 10 floors (30, 40, 50) */   /* slow for the first few floors, then faster the higher it goes */
+  const swingSpeed = () => G.n < 60 ? 0.85 * Math.pow(1.1, Math.floor(G.n / 10)) : 0.85 * Math.pow(1.1, 6) * (G.rnd || 1);   /* 10 % quicker every 10 floors up to 60; past 60 the pace holds, but now and then it suddenly goes slow or fast */
   let AMP = 5.0;
-  function place(dt) { G.t += dt * swingSpeed(); G.x = Math.sin(G.t) * AMP; const hy = yTop() + 2.6; G.cur.position.set(G.x, hy, 0); G.cur.rotation.z = Math.cos(G.t) * 0.03; }
+  function place(dt) { if (G.n >= 60) { G.rt = (G.rt || 0) - dt; if (G.rt <= 0) { const r = Math.random(); G.rnd = r < 0.3 ? 0.55 : r < 0.6 ? 1.6 : 1; G.rt = G.rnd === 1 ? 1 + Math.random() * 1.5 : 0.5 + Math.random() * 0.9; } } else G.rnd = 1;
+    G.t += dt * swingSpeed(); G.x = Math.sin(G.t) * AMP; const hy = yTop() + 2.6; G.cur.position.set(G.x, hy, 0); G.cur.rotation.z = Math.cos(G.t) * 0.03; }
   function release() { if (G.st !== "swing") return; G.st = "drop"; G.vy = 0; G.cur.rotation.z = 0; blip(420, 300, 0.08, "triangle", 0.08); }
   function land() { const prev = G.stack.length ? G.stack[G.stack.length - 1] : { x: 0, w: W0 }, dx = G.x - prev.x, ov = G.w - Math.abs(dx);
     if (ov <= 0.05) { lose(); return; }
     const y = yTop() + FH / 2; let nx = G.x, nw = ov;
-    if (Math.abs(dx) < 0.14) { nx = prev.x; nw = G.w; G.combo++; G.perf++; if (G.band === "art") nw = W0; else if (G.combo >= 3 && nw < W0) { nw = Math.min(W0, nw + 0.25); } pop(G.band === "art" ? "ARTERA PERFECT! 원래 크기로!" : G.combo >= 2 ? `PERFECT ×${G.combo}` : "PERFECT!", true);   /* a perfect ARTERA floor brings the building back to full width */ sparkle(nx, y - FH / 2, nw); blip(880, 1320, 0.16, "sine", 0.12); setTimeout(() => blip(1320, 1760, 0.12, "sine", 0.08), 90); buzz(25); if (K.obj) K.hop = 0.5; }
+    if (Math.abs(dx) < 0.14) { nx = prev.x; nw = G.w; G.combo++; G.perf++; if (G.band === "art") nw = Math.min(W0, G.w * 2); else if (G.combo >= 3 && nw < W0) { nw = Math.min(W0, nw + 0.25); } pop(G.band === "art" ? (G.w * 2 >= W0 ? "ARTERA PERFECT! 최대 크기!" : "ARTERA PERFECT! 2배로!") : G.combo >= 2 ? `PERFECT ×${G.combo}` : "PERFECT!", true);   /* a perfect ARTERA floor doubles the width, up to the full footing */ sparkle(nx, y - FH / 2, nw); blip(880, 1320, 0.16, "sine", 0.12); setTimeout(() => blip(1320, 1760, 0.12, "sine", 0.08), 90); buzz(25); if (K.obj) K.hop = 0.5; }
     else { G.combo = 0; nx = (G.x + prev.x) / 2 + (dx > 0 ? 0 : 0); const cutW = Math.abs(dx), sgn = Math.sign(dx); nx = prev.x + dx / 2; const cut = slab(cutW, G.band); cut.position.set(nx + sgn * (ov / 2 + cutW / 2), y, 0); scene.add(cut); FALL.push({ o: cut, vy: 0, vx: sgn * 1.2, r: sgn * -1.6, t: 2.2 }); blip(260, 140, 0.18, "square", 0.06); buzz(12); }
     scene.remove(G.cur); G.cur.geometry.dispose(); const o = slab(nw, G.band); o.position.set(nx, y, 0); scene.add(o); G.stack.push({ x: nx, w: nw, o }); G.w = nw; G.n++;
     $("floors").textContent = `🏢 ${G.n}층`; $("time").textContent = G.n; if (G.n > best()) $("best").textContent = `최고 ${G.n}층`;
-    if (G.n % 5 === 0) { const Y = YEARS[Math.min(YEARS.length - 1, G.n / 5 - 1)]; story(Y[0], Y[1]); }
-    if (G.n === 6) { const el = $("cele"); el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); sparkle(nx, y, nw); sparkle(nx, y + 1, nw); blip(990, 1480, 0.25, "sine", 0.1); setTimeout(() => blip(1320, 1980, 0.25, "sine", 0.08), 160); }   /* 6 floors: 금호건설 60주년 축하 */
+    if (G.n % 5 === 0 && G.n <= 60) { const Y = YEARS[Math.min(YEARS.length - 1, G.n / 5 - 1)]; story(Y[0], Y[1]); }
+    if (G.n === 60) { confetti(); const el = $("cele"); el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); sparkle(nx, y, nw); sparkle(nx, y + 1, nw); blip(990, 1480, 0.25, "sine", 0.1); setTimeout(() => blip(1320, 1980, 0.25, "sine", 0.08), 160); }   /* 60 floors: 금호건설 60주년 축하, with confetti */
     if (G.n % 10 === 0 && G.n < TOP) { pop(`${G.n}층 돌파!`, true); }
     if (G.n >= TOP) { win(); return; }
     G.st = "wait"; setTimeout(() => { if (G.st === "wait") spawn(); }, 260); }
@@ -4010,7 +4019,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   function lose() { G.st = "fall"; G.vy = 0; FALL.push({ o: G.cur, vy: 0, vx: Math.sign(G.x || 1) * 1.5, r: -Math.sign(G.x || 1) * 1.2, t: 3 }); G.cur = null; blip(300, 80, 0.5, "sawtooth", 0.08); buzz([60, 40, 120]);
     setTimeout(() => { G.st = "end"; G.over = 0; }, 700); setTimeout(showOver, 2600); }
   function showOver() { const el = $("over"), b = best(), nb = G.n > b; if (nb) { try { localStorage.setItem("kumhoTowerBest", String(G.n)); } catch (e) {} }
-    el.querySelector(".t").textContent = G.n >= TOP ? "🎉 60층 완성! 60년을 쌓아올린 금호건설" : G.n >= 45 ? "거의 다 왔어요!" : G.n >= 20 ? "멋진 아테라 타워!" : "공사 끝!";
+    el.querySelector(".t").textContent = G.n >= TOP ? "🚀 100층 완성! 우주까지 닿은 금호 타워" : G.n >= 90 ? "우주가 코앞이에요!" : G.n >= 60 ? "🎉 60층 돌파! 금호건설 60주년" : G.n >= 20 ? "멋진 아테라 타워!" : "공사 끝!";
     el.querySelector(".big").textContent = `${G.n}층`;
     el.querySelector(".s").innerHTML = (nb ? '<span class="nb">🎉 내 최고 기록!</span><br>' : `내 최고 ${Math.max(b, G.n)}층<br>`) + `PERFECT ${G.perf}번` + (G.n >= 5 ? ` · ${YEARS[Math.min(YEARS.length - 1, Math.floor(G.n / 5) - 1)][0]}까지 쌓았어요` : "");
     $("save").hidden = G.n < 1; $("sv").disabled = false; $("sv").textContent = "등록"; $("ini").value = ""; G.saved = G.n; el.hidden = false; $("best").textContent = `최고 ${Math.max(b, G.n)}층`; hofPull(); }
@@ -4045,6 +4054,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     else if (G.st === "fall" && G.cur) { }
     for (let i = FALL.length - 1; i >= 0; i--) { const f = FALL[i]; f.t -= dt; f.vy -= 22 * dt; f.o.position.y += f.vy * dt; f.o.position.x += f.vx * dt; f.o.rotation.z += f.r * dt; if (f.o.position.y < FH / 2) { f.o.position.y = FH / 2; f.vy *= -0.25; f.vx *= 0.6; f.r *= 0.5; } if (f.t <= 0) { scene.remove(f.o); FALL.splice(i, 1); } }
     for (let i = SPK.length - 1; i >= 0; i--) { const p = SPK[i]; p.t -= dt; p.vy -= 4 * dt; p.s.position.x += p.vx * dt; p.s.position.y += p.vy * dt; p.s.position.z += p.vz * dt; p.s.material.opacity = Math.max(0, p.t / 0.9); if (p.t <= 0) { scene.remove(p.s); SPK.splice(i, 1); } }
+    for (let i = CONF.length - 1; i >= 0; i--) { const c = CONF[i]; c.t -= dt; c.m.position.y += c.vy * dt; c.m.position.x += (c.vx + Math.sin(c.t * 3 + i) * 0.6) * dt; c.m.rotation.x += c.sp * dt; c.m.rotation.y += c.sp * 0.6 * dt; if (c.t < 1) c.m.material.opacity = Math.max(0, c.t); if (c.t <= 0) { scene.remove(c.m); c.m.material.dispose(); CONF.splice(i, 1); } }
     // the crane rides up with the building: jib above the swinging floor, the trolley over it, the cable down to the hook
     const hy = yTop() + 2.6, jy = hy + 3.2; CR.position.y += (jy - 6 - CR.position.y) * Math.min(1, dt * 3);
     const fx = G.cur && (G.st === "swing") ? G.x : TROL.position.x; TROL.position.x += (fx - TROL.position.x) * Math.min(1, dt * 12);
@@ -4053,7 +4063,11 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     let ty = yTop() + 1.8, r = G.camR; if (G.st === "end") { G.over = Math.min(1, G.over + dt * 0.7); const e = G.over * G.over * (3 - 2 * G.over); ty = THREE.MathUtils.lerp(ty, yTop() / 2 + 1, e); r = THREE.MathUtils.lerp(r, Math.max(G.camR, yTop() * 1.25 + 8), e); }
     G.camY += (ty - G.camY) * Math.min(1, dt * 2.5); camera.position.set(r * 0.2, G.camY + r * 0.16, r); camera.lookAt(0, G.camY, 0);
     sun.position.set(-8, G.camY + 16, 10); sun.target.position.set(0, G.camY - 2, 0);
-    scene.userData.sky.position.copy(camera.position);
+    scene.userData.sky.position.copy(camera.position); STARS.position.copy(camera.position);
+    { const hY = G.st === "end" ? yTop() : G.camY, k = Math.max(0, Math.min(1, (hY - 70) / 30)), e = k * k * (3 - 2 * k);   /* 0 below the 70th floor, 1 at the 100th */
+      scene.userData.sky.material.color.copy(SKYC.setRGB(1, 1, 1).lerp(SPACE, e * 0.96)); STARS.material.opacity = Math.max(0, (e - 0.25) / 0.75);
+      scene.fog.color.copy(FOG0).lerp(FOGS, e); scene.fog.far = Math.max(140, (G.st === "end" ? Math.max(G.camR, yTop() * 1.25 + 8) : 0) + 80); scene.fog.near = 60 + e * 40;
+      HEMI.intensity = 0.6 - e * 0.15; sun.intensity = 0.72 - e * 0.1; scene.userData.clouds.children.forEach((c) => { c.material.opacity = 0.6 * (1 - e); }); }
     if (K.mix) { K.mix.update(dt); if (K.hop > 0) { K.hop = Math.max(0, K.hop - dt); K.obj.position.y = Math.sin((0.5 - K.hop) / 0.5 * Math.PI) * 0.5; } }
     renderer.render(scene, camera); }
   frame();
