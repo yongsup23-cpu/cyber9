@@ -4097,7 +4097,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   function ready() { $("ld").hidden = true; $("start").hidden = false; RK.pull().then((top) => RK.draw($("tbStart"), top, -1)); }
 
   // ---- the hall of fame: the best ten times with initials, shared through the archive's Google Sheet (its own sheet, "바운스"); kept in this browser when the sheet cannot be reached ----
-  const RK = (() => { const API = "https://script.google.com/macros/s/AKfycbyQdNTlzBbtx9UfzaVy4CBQ9ynxgE8YvBYkk437l0bMgGRsfWWXPCSdlJJCwFqS2MkMbQ/exec";
+  const RK = (() => { const API = "https://script.google.com/macros/s/AKfycbxP08ljOaSwLZ3owsqKiH7GZEUlpBOaAjW9qa79nP4FeUgd3zUrumWD6T3vibnSpGaOKA/exec";
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     const local = () => { try { const r = JSON.parse(localStorage.getItem("kumhoBounceRank") || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; } };
     const localAdd = (n, t) => { const r = local(), me = { n, t, d: Date.now() }; r.push(me); r.sort((a, b) => a.t - b.t || a.d - b.d); const top = r.slice(0, 10); try { localStorage.setItem("kumhoBounceRank", JSON.stringify(top)); } catch (e) {} return top; };
