@@ -7187,7 +7187,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     const NBELT = trees.length;
     // the park is laid out as ARTSIS (Kumho's landscape brand). Each space is drawn at its authored place and moved by ZOFF:
     // the play and court spaces at the front, the gardens behind. Spaces and walks stay clear of the scattered trees.
-    const ZOFF = { enjoy: [0, 50], stella: [31, -23], nature: [0, -16] };
+    const ZOFF = { enjoy: [0, 50], stella: [31, -23], nature: [0, -16] }; OUT.courtC = [119 + ZOFF.enjoy[0], -114.5 + ZOFF.enjoy[1]];   /* the basketball court's centre, for the hint on stepping onto it */
     const AZ0 = { stella: [9, 35, -33, -51], nature: [-34, -10, -36, -58], enjoy: [92, 146, -94, -142] };
     const AZ = Object.keys(AZ0).map((k) => { const [x0, x1, z0, z1] = AZ0[k], [ox, oz] = ZOFF[k]; return [x0 + ox, x1 + ox, z0 + oz, z1 + oz]; }).concat([[2, 11, -18, -23], [-44, 148, -95, -160]]);   // the last: the 아테라 타운 lettering walks
     const AP = [[[13, -17], [14, -40], [26, -60], [39, -64]], [[-42, -86], [-20, -84], [0, -83], [22, -80], [40, -74]], [[46, -17], [45, -40], [47, -54]], [[67, -64], [78, -72], [86, -88]], [[2, -82.5], [2, -97.4]], [[85, -17], [84, -50], [86, -88]]];
@@ -8551,7 +8551,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
           for (let x = FX0; x <= FX1; x += 1.25) for (const z of [FZ0, FZ1]) if (z === FZ0 || x < 117.3 || x > 120.7) rb(x, 0.46, z, 0.04, 0.92, 0.08, "#b8946a");
           for (const x of [FX0, FX1]) { netPanel(x, 2.05, (FZ0 + FZ1) / 2, FZ1 - FZ0, 2.3, Math.PI / 2, 1.4); for (let z = FZ0; z <= FZ1 + 0.01; z += 2.5) rc(x, 1.6, z, 0.05, 0.05, 3.2, "#3a3d42", 8); }
           for (const [x, d] of [[FX0 + 0.6, 1], [FX1 - 0.6, -1]]) { const pb = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.6, 2.4), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pb.position.set(x + d * 0.5, 2.6, -114.5); ZG.add(pb);   // a click on the hoop starts the shooting game
-            pb.userData.idx = "hoop"; pb.userData.hoop = { x: x + d * 0.62 + ZA.ox, y: 2.68, z: -114.5 + ZA.oz, d, bx: x + d * 0.36 + ZA.ox, cx: 119 + ZA.ox }; pickables.push(pb); }
+            OUT.courtC = [119 + ZA.ox, -114.5 + ZA.oz]; pb.userData.idx = "hoop"; pb.userData.hoop = { x: x + d * 0.62 + ZA.ox, y: 2.68, z: -114.5 + ZA.oz, d, bx: x + d * 0.36 + ZA.ox, cx: 119 + ZA.ox }; pickables.push(pb); }
           for (const [x, d] of [[FX0 + 0.6, 1], [FX1 - 0.6, -1]]) { rc(x, 1.6, -114.5, 0.07, 0.07, 3.2, "#3a3d42", 8); rb(x + d * 0.35, 3.0, -114.5, 0.06, 1.0, 1.6, "#f4f2ec"); rb(x + d * 0.38, 2.85, -114.5, 0.02, 0.35, 0.55, "#e8833a"); tor(x + d * 0.62, 2.68, -114.5, 0.23, 0.025, Math.PI * 2, "#e8622a", 0, Math.PI / 2, 0, 16); }
           for (const x of [110, 114.5, 123.5, 128]) { rb(x, 0.42, -105.6, 2.2, 0.06, 0.45, "#c69a68"); rb(x, 0.2, -105.6, 0.1, 0.4, 0.4, "#55585c"); }
           { const px = 137, pz = -127.5; for (const [a, b] of [[-1.6, -1.4], [1.6, -1.4], [-1.6, 1.4], [1.6, 1.4]]) rb(px + a, 1.35, pz + b, 0.18, 2.7, 0.18, "#5a4636");
@@ -10514,7 +10514,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     setInterval(() => { if (mode !== "outside" || busy || RIDE.on || AIR.on || AIR.out || document.hidden || document.querySelector(".tutBox")) return;
       for (const [k, x, z, rad, t, x0, x1] of HINT) { if (seenH(k) || (k === "apt" && (OUT.fromHome || (() => { try { return sessionStorage.getItem("kumhoGuideGot") === "1"; } catch (e) { return false; } })()))) continue; const near = x0 != null ? cam.x > x0 - 3 && cam.x < x1 + 3 && Math.abs(cam.z - z) < 7 : Math.hypot(cam.x - x, cam.z - z) < rad;
         if (near) { try { sessionStorage.setItem("kumhoHint_" + k, "1"); } catch (e) {} taxiCSS(); taxiToast(t, 6000); break; } } }, 700);
-    let onCourt = false; setInterval(() => { if (mode !== "outside" || AIR.on || AIR.out || document.hidden) return; const inC = cam.x > 103 && cam.x < 135 && cam.z > -124 && cam.z < -104;   /* each time 쿠모 steps onto the basketball court */
+    let onCourt = false; setInterval(() => { if (mode !== "outside" || AIR.on || AIR.out || document.hidden) return; const CC = OUT.courtC || [119, -114.5], inC = Math.abs(cam.x - CC[0]) < 16 && Math.abs(cam.z - CC[1]) < 10;   /* the court where it really stands (its zone may be moved) */   /* each time 쿠모 steps onto the basketball court */
       if (inC && !onCourt && !HOOP && !busy && !document.querySelector(".tutBox")) { taxiCSS(); taxiToast("🏀 농구 백보드를 클릭하면 농구게임을 할 수 있어!", 6000); } onCourt = inC; }, 500); }
   function pageGo(to) {
     window.__pageLeaving = true; busy = true;
