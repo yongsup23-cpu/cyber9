@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>축하 글 남기기 · 금호 아카이브</title>
+<meta name="robots" content="noindex">
+<style>
+/* 축하의 벽: the light writing page for iPhone and iPad. Sign-in, writing and saving all happen here, away from the heavy 3D park, which only reloads its wall when this closes */
+:root{--bg:#0e0c0a;--card:#1c1814;--line:#5a4a30;--gold:#e9c25e;--txt:#f3e6c4;--dim:#bfae86}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:520px;margin:0 auto;padding:24px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+h1{margin:0 0 6px;font-size:21px;color:var(--gold)}
+.tl{font-size:14px;color:var(--dim);margin:4px 0 16px}
+.me{min-height:20px;font-size:14px;color:#ffd27a;margin:10px 0;text-align:center}
+.glog{display:flex;align-items:center;gap:10px;margin:6px auto 4px;padding:12px 24px;border-radius:999px;border:0;background:#fff;color:#202124;font:700 16px inherit;font-family:inherit}
+.glog span{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#4285f4;color:#fff;font-weight:900;font-size:14px}
+input,textarea{width:100%;display:block;margin:10px 0 0;padding:12px;border-radius:12px;border:1px solid var(--line);background:#120f0c;color:var(--txt);font:16px inherit;font-family:inherit}
+textarea{height:110px;resize:none}
+.cnt{text-align:right;font-size:12px;color:var(--dim);margin-top:4px}
+.row{display:flex;gap:10px;margin-top:14px}
+.row button{flex:1;padding:13px;border-radius:12px;border:0;font:800 16px inherit;font-family:inherit}
+.p{background:linear-gradient(#f0cf73,#c99a35);color:#2a1d05}.p:disabled{opacity:.6}
+.cc{background:#2c2620;color:var(--txt)}
+.note{font-size:12.5px;color:var(--dim);line-height:1.6;margin-top:16px}
+.note b{color:var(--gold)}
+.done{text-align:center;padding:20px 0}.done .big{font-size:44px}.done p{line-height:1.7}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <div id="form">
+    <h1>✍ 금호 80주년 축하 글 남기기</h1>
+    <div class="tl">📍 축하글 위치선정(아카이브 외벽)<span id="lab"></span></div>
+    <div id="login"><button type="button" class="glog" id="glog"><span>G</span>Google 계정으로 로그인</button></div>
+    <div class="me" id="me"></div>
+    <input id="nk" maxlength="10" placeholder="이름(닉네임, 10자 이내)" autocomplete="nickname">
+    <textarea id="ms" maxlength="60" placeholder="축하의 말을 남겨 주세요 (60자 이내)"></textarea>
+    <div class="cnt" id="cnt">0 / 60</div>
+    <div class="row"><button type="button" class="p" id="sv">황금 글씨로 새기기</button><button type="button" class="cc" id="cc">닫기</button></div>
+    <div class="note"><b>구글 계정당 한 개의 축하글만 가능</b>해요.<br>욕설·비방·광고 등 부적절한 글이나 축하의 벽 목적에 맞지 않는 글은 관리자에 의해 예고 없이 삭제될 수 있습니다.</div>
+  </div>
+  <div id="done" class="done" hidden><div class="big">✨</div><p><b style="color:var(--gold)">축하 글이 아카이브관 외벽에<br>황금 글씨로 새겨졌어요!</b></p><p id="back" style="font-size:14px;color:var(--dim)">이 창을 닫고 공원으로 돌아가면 외벽에서 볼 수 있어요.</p><div class="row"><button type="button" class="p" id="cl">공원으로 돌아가기</button></div></div>
+</div></div>
+<script>
+(function () {
+  var API = "https://script.google.com/macros/s/AKfycbw6777msJb8edBZmP4jcZdVHNX66hhUOz2Tl9bKNwXFveiKg43RcOIFtVJybMtGTmi_Gg/exec";
+  var CLIENT = "978618658579-bqgb4fs00j4e1cms6oe01j8v926kg98d.apps.googleusercontent.com";
+  var $ = function (id) { return document.getElementById(id); };
+  var ss = { get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
+
+  /* the spot chosen on the wall comes in the address (?k=…&lab=…) and is kept through the trip to Google's page */
+  var q = new URLSearchParams(location.search);
+  if (q.has("k")) { ss.set("gbwK", q.get("k")); ss.set("gbwLab", q.get("lab") || ""); }
+  var K = ss.get("gbwK"), lab = ss.get("gbwLab") || "";
+  if (lab) $("lab").textContent = " · " + lab;
+
+  /* back from Google's page: #id_token=… */
+  var cred = ss.get("gbwCred");
+  if (/[#&](id_token|error)=/.test(location.hash)) {
+    var h = {}; location.hash.slice(1).split("&").forEach(function (x) { var i = x.indexOf("="); if (i > 0) h[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1)); });
+    var ok = false; if (h.id_token) { try { var p = JSON.parse(decodeURIComponent(escape(atob(h.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); ok = p.nonce && p.nonce === ss.get("gbwNonce"); } catch (e) {} }
+    if (ok) { cred = h.id_token; ss.set("gbwCred", cred); } else $("me").textContent = "로그인이 완료되지 않았어요. 다시 눌러 주세요";
+    history.replaceState(null, "", location.pathname + (K != null ? "?k=" + encodeURIComponent(K) + "&lab=" + encodeURIComponent(lab) : ""));
+  }
+  var payload = function (c) { try { return JSON.parse(decodeURIComponent(escape(atob(c.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { return null; } };
+  if (cred) { var pl = payload(cred); if (!pl || pl.exp * 1000 < Date.now() + 60000) { cred = null; ss.del("gbwCred"); } }
+
+  /* the draft survives the trip too */
+  $("nk").value = ss.get("gbwN") || ""; $("ms").value = ss.get("gbwM") || "";
+  var cnt = function () { $("cnt").textContent = $("ms").value.length + " / 60"; ss.set("gbwN", $("nk").value); ss.set("gbwM", $("ms").value); };
+  $("ms").oninput = cnt; $("nk").oninput = cnt; cnt();
+
+  var signed = function () { var p = payload(cred) || {}; $("login").hidden = true; $("me").textContent = "✅ " + (p.given_name || p.name || "구글 계정") + "님으로 로그인됨"; };
+  if (cred) signed();
+  $("glog").onclick = function () {
+    var nonce = Math.random().toString(36).slice(2) + Date.now().toString(36); ss.set("gbwNonce", nonce); cnt();
+    location.href = "https://accounts.google.com/o/oauth2/v2/auth?client_id=" + encodeURIComponent(CLIENT) + "&redirect_uri=" + encodeURIComponent(location.origin + location.pathname) + "&response_type=id_token&scope=" + encodeURIComponent("openid email profile") + "&nonce=" + nonce + "&prompt=select_account";
+  };
+
+  /* tell the park (still open in the other tab) to fetch the wall again */
+  var tellPark = function () { try { new BroadcastChannel("kumhoGB").postMessage("saved"); } catch (e) {} try { localStorage.setItem("kumhoGBsaved", String(Date.now())); } catch (e) {} };
+  var leave = function () { try { window.close(); } catch (e) {} setTimeout(function () { var t = "이 탭을 닫고, 공원 탭으로 돌아가 주세요."; if ($("done").hidden) $("me").textContent = t; else $("back").textContent = t + " 외벽에서 글을 볼 수 있어요."; }, 400); };   /* a tab the browser will not let a page close: say so, and leave the park in its own tab */
+  $("cc").onclick = leave; $("cl").onclick = leave;
+
+  $("sv").onclick = function () {
+    var m = $("ms").value.trim(), n = $("nk").value.trim();
+    if (!cred) { $("me").textContent = "먼저 구글 계정으로 로그인해 주세요"; return; }
+    if (!n) { $("nk").focus(); return; } if (m.length < 2) { $("ms").focus(); return; }
+    var sv = $("sv"); sv.disabled = true; sv.textContent = "새기는 중…";
+    var send = function (k) {
+      fetch(API + "?g=gb&action=add&k=" + encodeURIComponent(k) + "&cred=" + encodeURIComponent(cred) + "&n=" + encodeURIComponent(n) + "&m=" + encodeURIComponent(m)).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.ok) { ["gbwN", "gbwM", "gbwK", "gbwLab", "gbwCred", "gbwNonce"].forEach(ss.del); tellPark(); $("form").hidden = true; $("done").hidden = false; return; }
+        if (j && /다른 분이 그 칸/.test(j.msg || "") && k !== -1) { send(-1); return; }   /* the spot was just taken: carve it in the next free one */
+        sv.disabled = false; sv.textContent = "황금 글씨로 새기기"; $("me").textContent = (j && j.msg) || "저장하지 못했어요. 잠시 후 다시 해 주세요";
+        if (j && j.relogin) { cred = null; ss.del("gbwCred"); $("login").hidden = false; }
+      }).catch(function () { sv.disabled = false; sv.textContent = "황금 글씨로 새기기"; $("me").textContent = "저장하지 못했어요. 잠시 후 다시 해 주세요"; });
+    };
+    send(K != null && K !== "" ? K : -1);
+  };
+})();
+</script>
+</body>
+</html>

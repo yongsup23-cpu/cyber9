@@ -4024,7 +4024,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     el.querySelector(".s").innerHTML = (nb ? '<span class="nb">🎉 내 최고 기록!</span><br>' : `내 최고 ${Math.max(b, G.n)}층<br>`) + `PERFECT ${G.perf}번` + (G.n >= 5 ? ` · ${YEARS[Math.min(YEARS.length - 1, Math.floor(G.n / 5) - 1)][0]}까지 쌓았어요` : "");
     $("save").hidden = G.n < 1; $("sv").disabled = false; $("sv").textContent = "등록"; $("ini").value = ""; G.saved = G.n; el.hidden = false; $("best").textContent = `최고 ${Math.max(b, G.n)}층`; hofPull(); }
   /* the tower's own hall of fame (g=tower): the highest towers first */
-  const API = "https://script.google.com/macros/s/AKfycbz9gVrCchmloCxdfQlzeXrzaIozTQzXfzzKwsgblhls0gt0T_yRp4WgmIZ-T49IeLgTLQ/exec";
+  const API = "https://script.google.com/macros/s/AKfycbw6777msJb8edBZmP4jcZdVHNX66hhUOz2Tl9bKNwXFveiKg43RcOIFtVJybMtGTmi_Gg/exec";
   const hofGet = (q) => fetch(API + "?g=tower&" + q + "&_=" + Date.now(), { cache: "no-store" }).then((r) => r.json());
   const hofTable = (top, me) => !top || !top.length ? '<div class="no">아직 기록이 없어요 · 첫 번째 주인공이 되어 보세요!</div>' : `<table><tr><th>순위</th><th>이니셜</th><th>층수</th></tr>${top.map((r, i) => `<tr class="${i === me ? "me" : ""}"><td>${i + 1}</td><td>${String(r.n).replace(/[<>&]/g, "")}</td><td>${+r.t}층</td></tr>`).join("")}</table>`;
   function hofPull() { $("tb").innerHTML = '<div class="no">순위를 불러오는 중…</div>'; hofGet("action=top").then((j) => { $("tb").innerHTML = hofTable(j && j.top, -1); }).catch(() => { $("tb").innerHTML = '<div class="no">순위를 불러오지 못했어요</div>'; }); }

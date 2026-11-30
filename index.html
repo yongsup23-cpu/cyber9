@@ -7318,7 +7318,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     { /* 축하의 벽: the archive's whole street front is the wall of congratulations. It is laid out in equal tiles, 1.8 × 1.2 m (half a stone panel, so the grid falls on the brass joints).
          An empty tile is flecked with gold. Tap it to walk up to it, then tap again to write there (Google sign-in, so a rude note can be traced and hidden by the keeper).
          A written tile carries its words in gold and opens large. Tiles stay clear of the door and the name board. The writing sign is on the bus stop's back glass too, and 아라 at the crossing explains it */
-      const GB_API = "https://script.google.com/macros/s/AKfycbz9gVrCchmloCxdfQlzeXrzaIozTQzXfzzKwsgblhls0gt0T_yRp4WgmIZ-T49IeLgTLQ/exec", GB_CLIENT = window.KUMHO_GOOGLE_CLIENT_ID || "";
+      const GB_API = "https://script.google.com/macros/s/AKfycbw6777msJb8edBZmP4jcZdVHNX66hhUOz2Tl9bKNwXFveiKg43RcOIFtVJybMtGTmi_Gg/exec", GB_CLIENT = window.KUMHO_GOOGLE_CLIENT_ID || "";
       const Z = HZ - 0.03, TWm = 0.6, THm = 0.6, NC = 99, ROWY = Array.from({ length: 16 }, (_, i) => +(1.2 + i * 0.6).toFixed(1));   /* each 1.8 × 1.2 m panel split in six: 0.6 m squares; columns from x = 30 leftward (as seen from the street, left to right); row bottoms */
       const colX = (c) => 30 - TWm * (c + 0.5), bigC = (c) => Math.floor(c / 3), bigY = (y) => +(1.2 + Math.floor((y - 1.2 + 0.01) / 1.2) * 1.2).toFixed(1), skip = (c, y) => bigC(c) === 0 || (bigC(c) >= 14 && bigC(c) <= 18 && y < 7.2);   /* the end pilaster; the door and the name board above it */
       const TL = []; ROWY.forEach((y) => { for (let c = 0; c < NC; c++) if (!skip(c, y)) TL.push({ c, y, x: colX(c), cy: y + THm / 2, C: bigC(c), Y: bigY(y) }); });
@@ -7358,6 +7358,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       pick(0, 6.0, 60, 9.6, { gbGrid: true });   /* one invisible sheet over the whole grid (not 1386 of them): where it is hit says which square */
       GB.fromUV = (uv) => { if (!uv) return -1; const c = Math.floor(uv.x * 100), r = Math.floor(uv.y * 16), k = GB.at[c + "," + ROWY[r]]; return k == null ? -1 : k; };
       GB.front = { x: 10, z: Z - 9.5, yaw: Math.PI, pitch: 0.18 };
+      { const re = () => { GB.load(); }; try { new BroadcastChannel("kumhoGB").onmessage = re; } catch (e) {} window.addEventListener("storage", (e) => { if (e.key === "kumhoGBsaved") re(); });
+        document.addEventListener("visibilitychange", () => { if (!document.hidden && GB.winOpen) { GB.winOpen = false; setTimeout(re, 300); } }); }   /* a note saved in the writing page: fetch the wall again */
       GB.load = () => { try { fetch(GB_API + "?g=gb&_=" + Date.now()).then((r) => r.json()).then((j) => { if (j && j.ok && Array.isArray(j.list)) GB.set(j.list); }).catch(() => {}); } catch (e) {} };
       GB.load();
       GB.css = () => { if ($("gbCSS")) return; const st = document.createElement("style"); st.id = "gbCSS"; st.textContent = `#gbBox{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}#gbBox[hidden]{display:none}
@@ -7458,10 +7460,14 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       GB.free = () => { for (let k = 0; k < N; k++) if (!GB.byK[k]) return k; return -1; };
       GB.write = (k0, pre) => { let K = k0 != null && !GB.byK[k0] ? k0 : GB.free();
         if (K < 0) { GB.box(`<h3>🎉 축하의 벽이 가득 찼어요!</h3><div class="note" style="font-size:14px">많은 축하 고맙습니다. 곧 새 칸을 열어 둘게요.</div>`); return; }
+        if (GB.ios && !GB.cred) {   /* iPhone/iPad: sign-in, writing and saving happen in a light page of their own (gb.html), so the park never reloads; the wall refreshes when it closes */
+          const t = TL[K], url = "gb.html?k=" + K + "&lab=" + encodeURIComponent(`아래에서 ${ROWY.indexOf(t.y) + 1}번째 줄 · 왼쪽에서 ${t.c + 1}번째`); GB.winOpen = true; let w = null; try { w = window.open(url, "kumhoGBwrite"); } catch (e) {}
+          if (!w) { const b = GB.box(`<h3>✍ 금호 80주년 축하 글 남기기</h3><div class="note" style="font-size:14px;margin:6px 0 14px">축하 글은 새 창에서 로그인하고 남겨요.<br>남긴 뒤 이 화면으로 돌아오면 외벽에 보여요.</div><div class="row"><a class="p" href="${url}" target="kumhoGBwrite" style="flex:1;text-align:center;text-decoration:none;padding:12px;border-radius:12px">글쓰기 창 열기</a><button type="button" class="cc">닫기</button></div>`); b.querySelector("a").onclick = () => { b.hidden = true; }; b.querySelector(".cc").onclick = () => { b.hidden = true; }; }
+          return; }
         const el = GB.box(`<h3>✍ 금호 80주년 축하 글 남기기</h3><div class="gsi"></div><div class="me"></div><input class="nk" maxlength="10" placeholder="이름(닉네임, 10자 이내)"><textarea class="ms" maxlength="60" placeholder="축하의 말을 남겨 주세요 (60자 이내)"></textarea><div class="cnt">0 / 60</div>
 <div class="row"><button type="button" class="p sv">황금 글씨로 새기기</button><button type="button" class="cc">취소</button></div>
 <div class="tl">📍 축하글 위치선정(아카이브 외벽)<b class="kn" hidden></b></div><div class="grid">${(() => { const has = {}, full = {}; TL.forEach((t, k) => { const id = t.C + "," + t.Y; has[id] = 1; if (!GB.byK[k]) full[id] = full[id] || 0; else if (full[id] == null) full[id] = 1; }); let h = ""; BIGY.slice().reverse().forEach((y) => { for (let c = 0; c < 33; c++) { const id = c + "," + y; h += !has[id] ? "<i></i>" : `<b data-b="${id}" class="${full[id] === 1 ? "t" : ""}"></b>`; } }); return h; })()}</div>
-<div class="note"><b style="color:#e9c25e">구글 계정당 한 개의 축하글만 가능</b>해요.<br>욕설·비방·광고 등 부적절한 글은 관리자에 의해 예고 없이 삭제될 수 있습니다.</div>`);
+<div class="note"><b style="color:#e9c25e">구글 계정당 한 개의 축하글만 가능</b>해요.<br>욕설·비방·광고 등 부적절한 글이나 축하의 벽 목적에 맞지 않는 글은 관리자에 의해 예고 없이 삭제될 수 있습니다.</div>`);
         const ms = el.querySelector(".ms"), nk = el.querySelector(".nk"), me = el.querySelector(".me"), sv = el.querySelector(".sv"), kn = el.querySelector(".kn");
         const mark = () => { const t = TL[K]; el.querySelectorAll(".grid b").forEach((b) => b.classList.toggle("on", b.dataset.b === t.C + "," + t.Y)); kn.textContent = `아래에서 ${ROWY.indexOf(t.y) + 1}번째 줄 · 왼쪽에서 ${t.c + 1}번째`; }; mark();
         el.querySelector(".grid").onclick = (e) => { const b = e.target.closest("b"); if (!b || b.classList.contains("t")) return; const k2 = TL.findIndex((t, k) => t.C + "," + t.Y === b.dataset.b && !GB.byK[k]); if (k2 >= 0) { K = k2; mark(); } };
@@ -12052,7 +12058,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   const cgFlag = (k) => { try { return sessionStorage.getItem(k) === "1"; } catch (e) { return false; } };
   const cgTaxi = () => cgFlag("kumhoTicket") || cgFlag("kumhoTaxiGot");
   function cgReq() { return [["미니버스 또는 미니택시", cgFlag("kumhoBusGot") || cgTaxi()]]; }   /* the race needs one of the two rides */
-  const CG_API = "https://script.google.com/macros/s/AKfycbz9gVrCchmloCxdfQlzeXrzaIozTQzXfzzKwsgblhls0gt0T_yRp4WgmIZ-T49IeLgTLQ/exec";   /* the shared hall of fame: a Google Sheet behind an Apps Script web app (action=top for the best ten, action=add&n=&t= to enter a time); every visitor sees the same list */
+  const CG_API = "https://script.google.com/macros/s/AKfycbw6777msJb8edBZmP4jcZdVHNX66hhUOz2Tl9bKNwXFveiKg43RcOIFtVJybMtGTmi_Gg/exec";   /* the shared hall of fame: a Google Sheet behind an Apps Script web app (action=top for the best ten, action=add&n=&t= to enter a time); every visitor sees the same list */
   function cgLocal() { try { const r = JSON.parse(localStorage.getItem("kumhoCoinRankT") || "[]"); return Array.isArray(r) ? r.slice(0, 10) : []; } catch (e) { return []; } }
   function cgLocalSave(n, t) { const r = cgLocal(), me = { n, t, d: Date.now() }; r.push(me); r.sort((a, b) => a.t - b.t || a.d - b.d); const top = r.slice(0, 10); try { localStorage.setItem("kumhoCoinRankT", JSON.stringify(top)); } catch (e) {} return { top, rank: top.indexOf(me) }; }
   function cgRank() { return CG.top || cgLocal(); }
