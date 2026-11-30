@@ -8,7 +8,7 @@
   if (carry && Date.now() - carry.t < 120000) (carry.k || []).forEach(function (k) { sessionStorage.setItem(k, "1"); }); } catch (e) {}   /* items handed over by the page just left are always kept, whatever the browser says about where we came from */
   window.kumhoHop = function () { try { sessionStorage.setItem("kumhoHop", String(Date.now())); var got = ["kumhoHeritageGot", "kumhoEasyGot", "kumhoMapGot", "kumhoGuideGot", "kumhoTicket", "kumhoBusGot", "kumhoTaxiGot", "kumhoHoopDone", "kumhoCoinDone", "kumhoAirGot", "kumhoCgGot"].filter(function (k) { return sessionStorage.getItem(k) === "1"; }); sessionStorage.setItem("kumhoItemsCarry", JSON.stringify({ t: Date.now(), k: got })); } catch (e) {} }; })();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>80주화 레이스 · 아테라 타운</title>
+<title>금호고속 레이스 · 아테라 타운</title>
 <style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#9fd8ff;font-family:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #top{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:12px 14px;z-index:5;pointer-events:none}
@@ -36,6 +36,8 @@
 @media (max-width:600px){#cele b{font-size:20px}#cele{padding:12px 16px}}
 #story.on{animation:sty 2.8s ease forwards}@keyframes sty{0%{opacity:0;transform:translate(-50%,-10px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 @media (max-width:600px){#story{top:112px}#story b{font-size:20px}#story span{font-size:13px}}
+#speedfx{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .25s;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,255,255,.0) 0deg 4deg,rgba(255,255,255,.35) 4.5deg 5deg,rgba(255,255,255,0) 5.5deg 11deg);-webkit-mask:radial-gradient(circle at 50% 55%,transparent 32%,#000 70%);mask:radial-gradient(circle at 50% 55%,transparent 32%,#000 70%);box-shadow:inset 0 0 120px rgba(255,140,40,.55)}#speedfx.on{opacity:1;animation:sfx .18s linear infinite}@keyframes sfx{0%{transform:rotate(0)}100%{transform:rotate(3deg)}}
+#pad #bj{width:76px;height:76px;font-size:26px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(227,52,58,.5)}#pad #bj small{font-size:11px;font-weight:800}
 #turbo{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:6;font:900 54px/1 inherit;font-family:inherit;color:#fff;text-shadow:0 0 18px #ff3b3b,0 4px 0 #b3121a;opacity:0;pointer-events:none;letter-spacing:.06em}#turbo.on{animation:tb 1.2s ease-out forwards}@keyframes tb{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}</style>
 </head>
@@ -44,17 +46,17 @@
 <div id="top"><button type="button" id="exitBtn">← 아테라 타운으로 나가기</button><div id="stat"><span>🪙 <b id="n">0</b></span></div></div>
 <div id="bar"><div id="prog"></div></div>
 <div id="clock"><b id="tm">0.0</b><small>초</small><div id="popz"></div></div>
-<div id="story"></div><div id="turbo">⚡ TURBO</div><div id="pad"><button type="button" id="bl">◀</button><button type="button" id="br">▶</button></div>
+<div id="story"></div><div id="turbo">⚡ TURBO</div><div id="speedfx"></div><div id="pad"><button type="button" id="bl">◀</button><button type="button" id="bj">⇧<small>점프</small></button><button type="button" id="br">▶</button></div>
 <div id="count" hidden><b>3</b><i>한 바퀴 타임어택!</i></div>
-<div class="pnl" id="start" hidden><div class="card"><div class="k">80 COIN RACE</div><h1>80주화 레이스</h1><p style="font-weight:800;color:#c2410c">미니버스를 타고 아테라 타운 트랙<br>한 바퀴를 가장 빨리 돌아 보세요!</p><p>버스는 저절로 달려요. <b>◀ ▶</b>로 좌우만 움직여요.</p>
-<div class="keys"><i>🟡 금화 −0.1초</i><i>⚪ 은화 −0.5초</i><i>🔴 빨간 주화 −1초 + ⚡터보</i></div><p style="font-size:14px">🟨 점프대로 뛰어올라 공중 동전을 먹고, 🛹 파이프 구간에서는 벽을 타고 올라가요<br>🚧 콘·좌우로 움직이는 바리케이드에 부딪히면 느려져요<br>💧 미끄러운 길에서는 버스가 미끄러져요<br>길가 표지판에 1946년부터 금호 이야기가 있어요<br>빨간 주화는 딱 3개, 길 끝 가장자리에 숨어 있어요 · 가장 빠른 기록은 명예의 전당에!</p>
+<div class="pnl" id="start" hidden><div class="card"><div class="k">KUMHO EXPRESS RACE</div><h1>금호고속 레이스</h1><p style="font-weight:800;color:#c2410c">미니버스를 타고 아테라 타운 트랙<br>한 바퀴를 가장 빨리 돌아 보세요!</p><p>버스는 저절로 달려요. <b>◀ ▶</b>로 좌우만 움직여요.</p>
+<div class="keys"><i>🟡 금화 −0.1초</i><i>⚪ 은화 −0.5초</i><i>🔴 빨간 주화 −1초 + ⚡터보</i></div><p style="font-size:14px">🟨 점프대 3곳 — 끝에서 <b>Shift</b>(휴대폰은 ⇧ 버튼)를 누르고 있으면 슈퍼 점프!<br>🛹 파이프 구간에서 벽을 타면 더 빨라져요<br>🚧 콘·움직이는 바리케이드에 부딪히면 버스가 한 바퀴 빙글 돌아요<br>💧 미끄러운 길에서는 버스가 미끄러져요<br>길가 표지판에 1946년부터 금호 이야기가 있어요<br>빨간 주화는 딱 3개, 길 끝 가장자리에 숨어 있어요 · 가장 빠른 기록은 명예의 전당에!</p>
 <div class="keys"><i>← → / A D</i><i>화면 왼쪽·오른쪽 누르기</i></div>
 <button type="button" id="goBtn">▶ 출발!</button><button type="button" class="g" id="exit2">나가기</button></div></div>
 <div class="pnl" id="over" hidden><div class="card"><h1 id="oT"></h1><div class="big" id="oBig"></div><p class="s" id="oS"></p>
 <div class="save" id="save" hidden><input id="ini" maxlength="3" placeholder="ABC" autocomplete="off"><button type="button" id="sv">등록</button></div>
 <div class="hof">🏆 명예의 전당 TOP 10</div><div class="tb" id="tb"></div>
 <button type="button" id="againBtn">↻ 다시 하기</button><button type="button" class="g" id="exit3">아테라 타운으로</button></div></div>
-<div id="ld">80주화 레이스 준비 중…</div><div id="fade"></div>
+<div id="ld">금호고속 레이스 준비 중…</div><div id="fade"></div>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -3896,7 +3898,7 @@ else (typeof self !== 'undefined' ? self : this).MeshoptDecoder = MeshoptDecoder
 
 window.MeshoptDecoder=MeshoptDecoder;</script>
 <script>
-/* 80주화 레이스 — 쿠모 drives the mini taxi round a toy-town loop of 아테라 타운 (the archive, the fountain, the ARTERA towers, U-square),
+/* 금호고속 레이스 (the 80주화 race) — 쿠모 drives the mini bus round a toy-town loop of 아테라 타운 (the archive, the fountain, the ARTERA towers, U-square),
    in the cartoon look of 금호 바운스 and 금호 타워. Steer left and right to sweep up 80주화: gold ×1, silver ×5, red ×10. Gather 80 as fast as you can;
    cones on the road slow you down. The time goes to the same hall of fame as before (TOP 10, initials). */
 (function () {
@@ -3921,7 +3923,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const sun = new THREE.DirectionalLight(0xfff1dc, 0.75); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 }); sun.shadow.bias = -0.0006; scene.add(sun); scene.add(sun.target);
 
   // ---- the loop: a rounded course through the toy town ----
-  const SC = 1.4, CP = [[0, 70], [70, 66], [110, 30], [104, -30], [70, -62], [10, -58], [-28, -86], [-90, -70], [-112, -20], [-96, 34], [-50, 62]].map(([x, z]) => new THREE.Vector3(x * SC, 0, z * SC));   /* the loop, 40 % longer */
+  const SC = 1.8, CP = [[0, 70], [70, 66], [110, 30], [104, -30], [70, -62], [10, -58], [-28, -86], [-90, -70], [-112, -20], [-96, 34], [-50, 62]].map(([x, z]) => new THREE.Vector3(x * SC, 0, z * SC));   /* the loop, 80 % longer than the first one */
   const curve = new THREE.CatmullRomCurve3(CP, true, "centripetal", 0.5), LEN = curve.getLength(), RW = 11;   // the road's width
   const NS = 900, FR = curve.computeFrenetFrames(NS, true), PTS = curve.getSpacedPoints(NS);
   const at = (s) => { s = ((s % LEN) + LEN) % LEN; const u = s / LEN, p = curve.getPointAt(u), t = curve.getTangentAt(u), n = new THREE.Vector3(-t.z, 0, t.x).normalize(); return { p, t, n }; };   // n: to the driver's right
@@ -3942,7 +3944,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     const ch = tex(256, 64, (c, w, h) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? "#111" : "#fff"; c.fillRect(i * 16, j * 16, 16, 16); } });
     const sl = new THREE.Mesh(new THREE.PlaneGeometry(RW, 2), new THREE.MeshBasicMaterial({ map: ch })); sl.rotation.x = -Math.PI / 2; sl.position.y = 0.04; G.add(sl);
     const red = toon(null, 0xe3343a); [-1, 1].forEach((sd) => add(new THREE.BoxGeometry(0.8, 7, 0.8), red, sd * (RW / 2 + 1.2), 3.5, 0, G));
-    const bt = tex(1024, 192, (c, w, h) => { c.fillStyle = "#e3343a"; c.fillRect(0, 0, w, h); c.fillStyle = "#ffd23f"; c.fillRect(0, h - 14, w, 14); c.fillStyle = "#fff"; c.font = `900 108px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("🪙 80주화 레이스", w / 2, h / 2); });
+    const bt = tex(1024, 192, (c, w, h) => { c.fillStyle = "#e3343a"; c.fillRect(0, 0, w, h); c.fillStyle = "#ffd23f"; c.fillRect(0, h - 14, w, 14); c.fillStyle = "#fff"; c.font = `900 108px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("🚌 금호고속 레이스", w / 2, h / 2); });
     const bm = toon(bt); add(new THREE.BoxGeometry(RW + 3.2, 2.2, 0.6), [red, red, red, red, bm, bm], 0, 7.4, 0, G); }
 
   // ---- the town along the course ----
@@ -3970,7 +3972,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 4.4), new THREE.MeshBasicMaterial({ map: sT, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.04; CAR.add(sh); }
   const CARLEN = 3.52;   /* the bus at 80 % of before */
   if (THREE.GLTFLoader) { const L = new THREE.GLTFLoader(); if (window.MeshoptDecoder && L.setMeshoptDecoder) L.setMeshoptDecoder(window.MeshoptDecoder);
-    L.load("assets/lite-bus.glb", (g) => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), bs = bb.getSize(new THREE.Vector3()), bc = bb.getCenter(new THREE.Vector3());
+    L.load("assets/outside-bus.glb", (g) => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), bs = bb.getSize(new THREE.Vector3()), bc = bb.getCenter(new THREE.Vector3());
       const alongX = bs.x >= bs.z, len = Math.max(bs.x, bs.z), wid = Math.min(bs.x, bs.z), k = CARLEN / len, H = bs.y * k * 1.44, Wd = wid * k * 2.3, y0 = bb.min.y;   /* the coach as a ride-on toy, as in the park: short, tall and wide */
       m.traverse((o) => { if (!o.isMesh) return; o.castShadow = true; (Array.isArray(o.material) ? o.material : [o.material]).forEach((mt) => { if (mt.metalnessMap) mt.metalnessMap = null; mt.metalness = 0.1; mt.roughness = 0.6; mt.side = THREE.DoubleSide;
         mt.onBeforeCompile = (sh) => { sh.vertexShader = "varying vec3 vWP;\nvarying float vWN;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n  vWP = (modelMatrix * vec4(transformed,1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal).y;");
@@ -3980,6 +3982,9 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       const inner = new THREE.Group(); m.position.set(-bc.x, -y0, -bc.z); inner.add(m); if (alongX) inner.scale.set(k, k * 1.44, k * 2.3); else inner.scale.set(k * 2.3, k * 1.44, k);
       const wrap = new THREE.Group(); wrap.add(inner); if (alongX) wrap.rotation.y = Math.PI / 2 * BUS_DIR; CAR.add(wrap); CAR.userData.roofY = H * 0.8; CUT.value.set(H * 0.8, Wd / 2 - 0.12, CARLEN / 2 - 0.25); }, undefined, () => {}); }
   const BUS_DIR = 1, CUT = { value: new THREE.Vector3(99, 0.8, 1.9) }, INV = { value: new THREE.Matrix4() };
+  /* booster flames out of the back of the bus */
+  const FL = []; { const ft = tex(64, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h * 0.25, 2, w / 2, h * 0.35, h * 0.6); g.addColorStop(0, "rgba(255,255,220,1)"); g.addColorStop(0.3, "rgba(255,200,60,.95)"); g.addColorStop(0.7, "rgba(255,80,20,.6)"); g.addColorStop(1, "rgba(255,40,0,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+    [-0.45, 0.45].forEach((x) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sp.position.set(x, 0.55, -CARLEN / 2 - 0.5); sp.visible = false; CAR.add(sp); FL.push(sp); }); }
   const K = { obj: null, mix: null };
   if (THREE.GLTFLoader) { const L = new THREE.GLTFLoader(); if (window.MeshoptDecoder && L.setMeshoptDecoder) L.setMeshoptDecoder(window.MeshoptDecoder);
     L.load("assets/character.glb?v=4", (g) => { const o = g.scene; o.scale.setScalar(0.92); o.position.set(0, 0.5, -0.24); o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; const mp = m.material && m.material.map; m.material = new THREE.MeshLambertMaterial({ map: mp, emissive: 0xffffff, emissiveMap: mp, emissiveIntensity: 0.3, skinning: true }); } }); CAR.add(o); K.obj = o;
@@ -3996,7 +4001,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     for (let s = 60; s < LEN - 40; s += 95) COINS.push({ s, u: (rr() < 0.5 ? -1 : 1) * 4.1, v: 5 });   // silver ×5 near the kerbs
     for (let s = 45; s < LEN - 30; s += 70) { const u = (Math.floor(rr() * 3) - 1) * 3.2; CONES.push({ s: s + 10, u }); } }
   /* red ×10 = the turbo: only three, each hard to reach — hard against the kerb just past a sliding barricade, or at the far end of a slick, with cones guarding the way in */
-  [[358, 1], [666, -1], [452, 1]].forEach(([s0, sd]) => { const u = sd * (RW / 2 - 1.35); COINS.push({ s: s0, u, v: 10 }); CONES.push({ s: s0 - 5, u: sd * (RW / 2 - 2.4) }); CONES.push({ s: s0 - 9, u: sd * (RW / 2 - 1.3) }); });
+  [[460, 1], [856, -1], [581, 1]].forEach(([s0, sd]) => { const u = sd * (RW / 2 - 1.35); COINS.push({ s: s0, u, v: 10 }); CONES.push({ s: s0 - 5, u: sd * (RW / 2 - 2.4) }); CONES.push({ s: s0 - 9, u: sd * (RW / 2 - 1.3) }); });
   const mkCoin = (c) => { c.y = c.y || 1.4; const f = at(c.s), g = new THREE.Group(); g.position.copy(f.p).addScaledVector(f.n, c.u); g.position.y = c.y; const fc = new THREE.Mesh(cg, [rim[c.v], CM[c.v], CM[c.v]]); fc.castShadow = true; g.add(fc); if (c.v > 1) g.scale.setScalar(1.25); scene.add(g); c.g = g; c.got = false; c.back = 0; }; COINS.forEach(mkCoin);
   { const cm = toon(null, 0xff6a1a), cw = toon(null, 0xffffff), cgeo = new THREE.ConeGeometry(0.42, 1.1, 14), band = new THREE.CylinderGeometry(0.26, 0.31, 0.2, 14), base = new THREE.BoxGeometry(0.9, 0.1, 0.9);
     CONES.forEach((c) => { const f = at(c.s), g = new THREE.Group(); g.position.copy(f.p).addScaledVector(f.n, c.u); scene.add(g); add(cgeo, cm, 0, 0.6, 0, g); add(band, cw, 0, 0.66, 0, g); add(base, cm, 0, 0.05, 0, g); c.g = g; c.hit = 0; }); }
@@ -4004,19 +4009,19 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   // ---- barricades that slide from side to side, and slippery stretches ----
   const SLIDERS = [], SLICK = [];
   { const bt = tex(256, 64, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#e3343a"; c.beginPath(); c.moveTo(i * 32, h); c.lineTo(i * 32 + 32, h); c.lineTo(i * 32 + 64, 0); c.lineTo(i * 32 + 32, 0); c.fill(); } }), bm = toon(bt), lg = toon(null, 0x2a2f45);
-    [182, 350, 518, 658, 784].forEach((s0, i) => { if (s0 > LEN - 40) return; const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g);
+    [234, 450, 666, 846, 1008].forEach((s0, i) => { if (s0 > LEN - 40) return; const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g);
       const bar = new THREE.Group(); g.add(bar); add(new THREE.BoxGeometry(3.4, 0.7, 0.25), [bm, bm, lg, lg, bm, bm], 0, 0.9, 0, bar); [-1.4, 1.4].forEach((x) => add(new THREE.BoxGeometry(0.16, 0.9, 0.7), lg, x, 0.45, 0, bar));
       SLIDERS.push({ s: s0, g, bar, ph: i * 1.7, sp: 1.3 + (i % 3) * 0.35, u: 0, hit: 0 }); });
     const it = tex(256, 256, (c, w, h) => { c.clearRect(0, 0, w, h); const gr = c.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); gr.addColorStop(0, "rgba(120,200,255,.85)"); gr.addColorStop(0.7, "rgba(150,215,255,.55)"); gr.addColorStop(1, "rgba(150,215,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
       c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 4; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(40 + i * 28, 70 + (i % 2) * 40); c.lineTo(70 + i * 26, 110 + (i % 3) * 30); c.stroke(); } });
     const sg = tex(256, 256, (c, w, h) => { c.fillStyle = "#ffd23f"; c.beginPath(); c.moveTo(w / 2, 12); c.lineTo(w - 12, h - 20); c.lineTo(12, h - 20); c.closePath(); c.fill(); c.strokeStyle = "#1d1d1d"; c.lineWidth = 10; c.stroke(); c.fillStyle = "#1d1d1d"; c.font = `900 60px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("미끄럼", w / 2, h * 0.64); });
-    [420, 721].forEach((s0) => { if (s0 > LEN - 60) return; const len = 26;
+    [540, 927].forEach((s0) => { if (s0 > LEN - 60) return; const len = 26;
       for (let k = 0; k < len; k += 6.5) { const f = at(s0 + k), p = new THREE.Mesh(new THREE.PlaneGeometry(RW * 0.95, 8), new THREE.MeshBasicMaterial({ map: it, transparent: true, depthWrite: false })); p.rotation.order = "YXZ"; p.rotation.y = Math.atan2(f.t.x, f.t.z); p.rotation.x = -Math.PI / 2; p.position.set(f.p.x, 0.06, f.p.z); scene.add(p); }
       const f0 = at(s0 - 14), sgn = new THREE.Group(); sgn.position.copy(f0.p).addScaledVector(f0.n, RW / 2 + 2.2); sgn.rotation.y = Math.atan2(f0.t.x, f0.t.z) + Math.PI; scene.add(sgn); add(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 8), toon(null, 0x9aa3b5), 0, 1.3, 0, sgn);
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: sg, transparent: true })); pl.position.set(0, 2.9, 0.05); sgn.add(pl);
       SLICK.push([s0 - 2, s0 + len + 2]); }); }
   // ---- jump ramps on the middle of the road, and a half-pipe whose walls the bus can ride up ----
-  const RAMPS = [250, 560, 830].map((s0) => ({ s: s0, done: false })), PIPE = [585, 640], PR = 3.6, PE = RW / 2 - 0.4, XCOINS = [];   /* PE: where the pipe wall starts to curve up, PR its radius */
+  const RAMPS = [320, 720, 1067].map((s0) => ({ s: s0, done: false })), PIPE = [752, 823], PR = 3.6, PE = RW / 2 - 0.4, XCOINS = [];   /* PE: where the pipe wall starts to curve up, PR its radius */
   { const rt = tex(256, 128, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#1d1d1d" : "#ffd23f"; c.beginPath(); c.moveTo(i * 32 - 32, h); c.lineTo(i * 32, h); c.lineTo(i * 32 + 64, 0); c.lineTo(i * 32 + 32, 0); c.fill(); } }), rm = toon(rt), sm = toon(null, 0x3a3f48);
     RAMPS.forEach((r) => { const f = at(r.s), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g);
       const L = 5, Hh = 1.1, W = 5.2, geo = new THREE.BufferGeometry(), v = [-W / 2, 0, -L, W / 2, 0, -L, W / 2, Hh, 0, -W / 2, Hh, 0, -W / 2, 0, 0, W / 2, 0, 0];   /* a wedge rising to its lip at s */
@@ -4051,16 +4056,16 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const pop = (txt, good) => { const el = document.createElement("div"); el.className = "pop " + (good ? "g" : "b"); el.textContent = txt; $("popz").appendChild(el); setTimeout(() => el.remove(), 900); };
 
   // ---- the run ----
-  const G = { st: "idle", s: 0, u: 0, v: 0, got: 0, t: 0, t0: 0, cd: 0, slow: 0, steer: 0, lap: 0, ry: 0, boost: 0, uv: 0, slick: false, y: 0, vy: 0, bonus: 0, ph: 0, pitch: 0, roll: 0 };
+  const G = { st: "idle", s: 0, u: 0, v: 0, got: 0, t: 0, t0: 0, cd: 0, slow: 0, steer: 0, lap: 0, ry: 0, boost: 0, uv: 0, slick: false, y: 0, vy: 0, bonus: 0, ph: 0, pitch: 0, roll: 0, spin: 0, spinV: 0, wallT: 0 };
   const VMAX = 20, VBOOST = 33, VSLOW = 7, STEER = 7.2;
   const turbo = () => { const el = $("turbo"); if (el) { el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); } [600, 900, 1300].forEach((f, i) => setTimeout(() => blip(f, f * 2, 0.18, "sawtooth", 0.05), i * 70)); };
-  const key = { l: false, r: false };
-  addEventListener("keydown", (e) => { if (e.code === "ArrowLeft" || e.code === "KeyA") key.l = true; if (e.code === "ArrowRight" || e.code === "KeyD") key.r = true; if ((e.code === "Space" || e.code === "Enter") && !$("start").hidden) start(); });
-  addEventListener("keyup", (e) => { if (e.code === "ArrowLeft" || e.code === "KeyA") key.l = false; if (e.code === "ArrowRight" || e.code === "KeyD") key.r = false; });
+  const key = { l: false, r: false, j: false };
+  addEventListener("keydown", (e) => { if (e.code === "ArrowLeft" || e.code === "KeyA") key.l = true; if (e.code === "ArrowRight" || e.code === "KeyD") key.r = true; if (e.key === "Shift" || e.code === "ArrowUp" || e.code === "KeyW") key.j = true; if ((e.code === "Space" || e.code === "Enter") && !$("start").hidden) start(); });
+  addEventListener("keyup", (e) => { if (e.code === "ArrowLeft" || e.code === "KeyA") key.l = false; if (e.code === "ArrowRight" || e.code === "KeyD") key.r = false; if (e.key === "Shift" || e.code === "ArrowUp" || e.code === "KeyW") key.j = false; });
   const hold = (id, k) => { const b = $(id); const on = (e) => { e.preventDefault(); key[k] = true; buzz(8); }, off = (e) => { e.preventDefault(); key[k] = false; }; b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off); };
-  hold("bl", "l"); hold("br", "r");
+  hold("bl", "l"); hold("br", "r"); if ($("bj")) hold("bj", "j");
   canvas.addEventListener("pointerdown", (e) => { if (G.st !== "run" || e.pointerType === "mouse") return; const k = e.clientX < innerWidth / 2 ? "l" : "r"; key[k] = true; const up = () => { key[k] = false; removeEventListener("pointerup", up); }; addEventListener("pointerup", up); });
-  function reset() { G.s = 0; G.u = 0; G.v = 0; G.got = 0; G.t = 0; G.slow = 0; G.lap = 0; G.boost = 0; G.uv = 0; G.y = 0; G.vy = 0; G.bonus = 0; G.ph = 0; G.pitch = 0; G.roll = 0; RAMPS.forEach((r) => { r.done = false; }); HS.forEach((o) => { o.shown = false; }); SLIDERS.forEach((o) => { o.hit = 0; }); COINS.forEach((c) => { c.got = false; c.g.visible = true; c.g.scale.setScalar(c.v > 1 ? 1.25 : 1); }); CONES.forEach((c) => { c.hit = 0; c.g.rotation.set(0, 0, 0); }); hud(); }
+  function reset() { G.s = 0; G.u = 0; G.v = 0; G.got = 0; G.t = 0; G.slow = 0; G.lap = 0; G.boost = 0; G.uv = 0; G.y = 0; G.vy = 0; G.bonus = 0; G.ph = 0; G.pitch = 0; G.roll = 0; G.spin = 0; G.spinV = 0; G.wallT = 0; RAMPS.forEach((r) => { r.done = false; }); HS.forEach((o) => { o.shown = false; }); SLIDERS.forEach((o) => { o.hit = 0; }); COINS.forEach((c) => { c.got = false; c.g.visible = true; c.g.scale.setScalar(c.v > 1 ? 1.25 : 1); }); CONES.forEach((c) => { c.hit = 0; c.g.rotation.set(0, 0, 0); }); hud(); }
   function start() { reset(); $("start").hidden = true; $("over").hidden = true; G.st = "count"; G.cd = performance.now(); }
   function hud() { $("n").textContent = G.got; $("tm").textContent = Math.max(0, G.t - G.bonus).toFixed(1); $("prog").style.width = Math.min(100, Math.max(0, G.s) / LEN * 100) + "%"; }
   function finish(win) { G.st = "end"; const tm = Math.round(Math.max(5, Math.min(G.t, TMAX) - G.bonus) * 100) / 100;   /* the coins' seconds come off the lap time */ if (win) { try { sessionStorage.setItem("kumhoCgGot", "1"); } catch (e) {} [880, 1100, 1320, 1760].forEach((f, i) => setTimeout(() => blip(f, f * 1.5, 0.22, "sine", 0.1), i * 130)); buzz([40, 30, 80]); }
@@ -4086,7 +4091,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   function frame() { requestAnimationFrame(frame); const dt = Math.min(0.05, ck.getDelta()); if (document.hidden) return; const now = performance.now();
     if (G.st === "count") { const left = 3 - (now - G.cd) / 1000, k = Math.ceil(left), el = $("count"); el.hidden = false; const txt = k > 0 ? String(k) : "GO!"; if (el.dataset.k !== txt) { el.dataset.k = txt; el.querySelector("b").textContent = txt; blip(k > 0 ? 660 : 990, k > 0 ? 660 : 1480, 0.15, "sine", 0.1); } if (left < -0.5) { el.hidden = true; G.st = "run"; G.t0 = now; G.t = 0; } }
     SLIDERS.forEach((o) => { o.u = Math.sin(now / 1000 * o.sp + o.ph) * (RW / 2 - 2.0); o.bar.position.x = -o.u; });   /* the bar's local x runs opposite to the road's right-hand u */
-    if (G.st === "run") { G.t += dt; G.boost -= dt; G.slow -= dt; const want = G.slow > 0 ? VSLOW : G.boost > 0 ? VBOOST : VMAX; G.v += (want - G.v) * Math.min(1, dt * (G.slow > 0 ? 5 : G.boost > 0 ? 2.2 : 0.9));   /* heavier: it takes longer to get going */
+    if (G.st === "run") { G.t += dt; G.boost -= dt; G.slow -= dt; const onWall = G.ph > 0.6, want = (G.slow > 0 ? VSLOW : G.boost > 0 ? VBOOST : VMAX) + (onWall ? Math.min(9, G.ph * 4) : 0);   /* up the pipe wall the bus picks up speed */ G.v += (want - G.v) * Math.min(1, dt * (G.slow > 0 ? 5 : G.boost > 0 ? 2.2 : 0.9));   /* heavier: it takes longer to get going */
       const sm = Math.max(0, G.s), air = G.y > 0.05, inPipe = sm > PIPE[0] - 4 && sm < PIPE[1] + 4; G.slick = !air && SLICK.some(([a, b]) => sm > a && sm < b);
       const sd = (key.r ? 1 : 0) - (key.l ? 1 : 0); G.steer += (sd - G.steer) * Math.min(1, dt * (G.slick ? 1.6 : 4));
       const target = G.steer * STEER * (air ? 0.35 : 1);
@@ -4098,23 +4103,27 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       if (inPipe) { if (Math.abs(G.u) > wallMax) { G.u = Math.sign(G.u) * wallMax; G.uv *= -0.2; } } else if (Math.abs(G.u) > lim) { G.u += (Math.sign(G.u) * lim - G.u) * Math.min(1, dt * 6); if (Math.abs(G.u) > lim + 0.05) G.uv *= 0.9; else { G.u = Math.sign(G.u) * lim; G.uv *= -0.3; } }
       { const ee = Math.max(0, Math.abs(G.u) - PE), th = inPipe ? Math.asin(Math.min(0.97, ee / PR)) : 0; G.ph = inPipe ? PR * (1 - Math.cos(th)) : G.ph * Math.max(0, 1 - dt * 6); G.roll = -Math.sign(G.u) * th; }
       const ps = G.s; G.s += G.v * dt; const s2 = G.s;
-      RAMPS.forEach((r) => { if (!r.done && ps < r.s && s2 >= r.s && Math.abs(G.u) < 2.7 && !air) { r.done = true; G.vy = 6.2 + G.v * 0.12; blip(300, 900, 0.3, "triangle", 0.08); pop("점프!", true); } });
-      if (G.y > 0 || G.vy > 0) { G.y += G.vy * dt; G.vy -= 19 * dt; G.pitch = Math.max(-0.25, Math.min(0.2, -G.vy * 0.03)); if (G.y <= 0) { G.y = 0; G.vy = 0; G.pitch = 0; blip(160, 80, 0.18, "square", 0.07); buzz(30); } } else G.pitch *= Math.max(0, 1 - dt * 8);
+      RAMPS.forEach((r) => { if (!r.done && ps < r.s && s2 >= r.s && Math.abs(G.u) < 2.7 && !air) { r.done = true; if (key.j) { G.vy = 13 + G.v * 0.15; G.boost = Math.max(G.boost, 2.5); G.v = Math.max(G.v, VBOOST); turbo(); pop("🚀 슈퍼 점프!", true); buzz([30, 30, 80]); } else { G.vy = 6.2 + G.v * 0.12; pop("점프! (끝에서 Shift = 슈퍼 점프)", true); } blip(300, 900, 0.3, "triangle", 0.08); } });   /* Shift held over the lip: a huge, long jump */
+      if (G.y > 0 || G.vy > 0) { G.y += G.vy * dt; G.vy -= (G.vy < 0 && G.y > 3 ? 12 : 19) * dt; G.pitch = Math.max(-0.25, Math.min(0.2, -G.vy * 0.03)); if (G.y <= 0) { G.y = 0; G.vy = 0; G.pitch = 0; blip(160, 80, 0.18, "square", 0.07); buzz(30); } } else G.pitch *= Math.max(0, 1 - dt * 8);
       const bodyY = G.y + G.ph;
       const BON = { 1: 0.1, 5: 0.5, 10: 1.0 };
       COINS.forEach((c) => { if (c.got) return; const d = c.s - s2; if (Math.abs(d) < 1.8 && Math.abs(c.u - G.u) < (c.v === 10 ? 1.2 : c.v > 1 ? 1.7 : 1.45) && Math.abs(c.y - (bodyY + 1.4)) < 1.5) { c.got = true; c.back = 0.35; G.got += c.v; G.bonus += BON[c.v]; if (c.v === 10) { G.boost = 3.2; turbo(); } blip(c.v > 1 ? 1320 : 1180, c.v > 1 ? 1980 : 1760, 0.12, "triangle", 0.09); pop(c.v === 10 ? "⚡ 터보! −1초" : c.v === 5 ? "🤍 −0.5초" : "−0.1초", true); if (c.v > 1) { setTimeout(() => blip(1760, 2400, 0.1, "triangle", 0.08), 90); buzz(25); } hud(); } });   /* every coin takes seconds off the lap */
-      if (bodyY < 0.8) CONES.forEach((c) => { if (c.hit) return; const d = c.s - s2; if (Math.abs(d) < 1.3 && Math.abs(c.u - G.u) < 1.15) { c.hit = 1; G.slow = 1.0; G.boost = 0; G.v *= 0.5; blip(240, 120, 0.2, "square", 0.06); buzz([40, 30, 40]); pop("안전 제일 ! 감속", false); } });
-      if (bodyY < 0.9) SLIDERS.forEach((o) => { if (o.hit > 0) { o.hit -= dt; return; } const d = o.s - s2; if (Math.abs(d) < 1.2 && Math.abs(o.u - G.u) < 2.4) { o.hit = 1.5; G.slow = 1.2; G.boost = 0; G.v *= 0.4; blip(200, 90, 0.25, "square", 0.07); buzz([60, 30, 60]); pop("쿵! 바리케이드", false); } });
+      if (bodyY < 0.8) CONES.forEach((c) => { if (c.hit) return; const d = c.s - s2; if (Math.abs(d) < 1.3 && Math.abs(c.u - G.u) < 1.15) { c.hit = 1; G.slow = 1.0; G.boost = 0; G.v *= 0.5; G.spinV = Math.PI * 2 / 0.9; G.spin = Math.PI * 2; blip(240, 120, 0.2, "square", 0.06); buzz([40, 30, 40]); pop("빙글! 안전 제일", false); } });
+      if (bodyY < 0.9) SLIDERS.forEach((o) => { if (o.hit > 0) { o.hit -= dt; return; } const d = o.s - s2; if (Math.abs(d) < 1.2 && Math.abs(o.u - G.u) < 2.4) { o.hit = 1.5; G.slow = 1.2; G.boost = 0; G.v *= 0.4; G.spinV = Math.PI * 2 / 0.9; G.spin = Math.PI * 2; blip(200, 90, 0.25, "square", 0.07); buzz([60, 30, 60]); pop("쿵! 한 바퀴 빙글", false); } });
       HS.forEach((o) => { if (!o.shown && s2 > o.s - 6) { o.shown = true; story(o.h); } });
       if (G.slick && !G.slickSaid) { G.slickSaid = true; pop("미끄러워요!", false); } if (!G.slick) G.slickSaid = false;
       hud(); if (G.s >= LEN) { G.s = LEN; finish(true); } else if (G.t >= TMAX) finish(false); }
     COINS.forEach((c) => { if (c.got) { if (c.back > 0) { c.back -= dt; c.g.visible = true; c.g.position.y += dt * 8; c.g.scale.multiplyScalar(0.9); } else c.g.visible = false; } else { c.g.rotation.y += dt * 3; c.g.position.y = c.y + Math.sin(now / 300 + c.s) * 0.15; } });
     CONES.forEach((c) => { if (c.hit && c.g.rotation.x < 1.4) c.g.rotation.x += dt * 8; });
     // place the car on the road, leaning into the steer; the camera follows behind and above
-    const f = at(Math.min(G.s, LEN - 0.01)); CAR.position.copy(f.p).addScaledVector(f.n, G.u); CAR.position.y = G.y + G.ph; const yaw = Math.atan2(f.t.x, f.t.z) + G.steer * 0.12 + (G.slick ? Math.sin(now / 200) * 0.12 : 0); CAR.rotation.set(G.pitch, yaw, -G.steer * 0.08 + G.roll);   /* heavier: a slower turn, a deeper lean; up the pipe wall it banks with it */ if (CAR.userData.roofY) { CAR.updateMatrixWorld(); INV.value.copy(CAR.matrixWorld).invert(); }
+    const f = at(Math.min(G.s, LEN - 0.01)); CAR.position.copy(f.p).addScaledVector(f.n, G.u); CAR.position.y = G.y + G.ph; if (G.spin > 0) { G.spin = Math.max(0, G.spin - G.spinV * dt); }
+    const fA = at(Math.min(G.s, LEN - 0.01) + 6), dpsi = Math.atan2(Math.sin(Math.atan2(fA.t.x, fA.t.z) - Math.atan2(f.t.x, f.t.z)), Math.cos(Math.atan2(fA.t.x, fA.t.z) - Math.atan2(f.t.x, f.t.z)));   /* > 0: the road bends left */
+    const bank = Math.max(-0.28, Math.min(0.28, -dpsi * 2.4 * Math.min(1, G.v / 18))) + G.steer * 0.14;   /* turning left: the right side rises, the bus leans into the bend */
+    const yaw = Math.atan2(f.t.x, f.t.z) + G.steer * 0.12 + (G.slick ? Math.sin(now / 200) * 0.12 : 0) + G.spin; CAR.rotation.set(G.pitch, yaw, bank + G.roll);   /* heavier: a slower turn, a deeper lean; up the pipe wall it banks with it */ if (CAR.userData.roofY) { CAR.updateMatrixWorld(); INV.value.copy(CAR.matrixWorld).invert(); }
     const f2 = at(G.s - 9); tmpV.copy(f2.p).addScaledVector(f2.n, G.u * 0.6); camera.position.lerp(new THREE.Vector3(tmpV.x, 5.2 + (G.y + G.ph) * 0.6, tmpV.z), Math.min(1, dt * 5)); const f3 = at(G.s + 8); camera.lookAt(f3.p.x + f3.n.x * G.u * 0.5, 1.4 + (G.y + G.ph) * 0.8, f3.p.z + f3.n.z * G.u * 0.5);
     sun.position.set(CAR.position.x - 20, 40, CAR.position.z + 25); sun.target.position.copy(CAR.position); scene.userData.sky.position.copy(camera.position);
-    { const fv = FOV0 + (G.st === "run" && G.boost > 0 ? 12 : 0); if (Math.abs(camera.fov - fv) > 0.05) { camera.fov += (fv - camera.fov) * Math.min(1, dt * 5); camera.updateProjectionMatrix(); } }
+    { const on = G.st === "run" && G.boost > 0, sf = $("speedfx"); if (sf) sf.classList.toggle("on", on); FL.forEach((fl, i) => { fl.visible = on; if (on) { const k = 0.8 + Math.random() * 0.6; fl.scale.set(k * 0.9, k * 1.6, 1); fl.material.opacity = 0.7 + Math.random() * 0.3; } }); if (on) { camera.position.x += (Math.random() - 0.5) * 0.08; camera.position.y += (Math.random() - 0.5) * 0.06; } }
+    { const fv = FOV0 + (G.st === "run" && G.boost > 0 ? 16 : 0); if (Math.abs(camera.fov - fv) > 0.05) { camera.fov += (fv - camera.fov) * Math.min(1, dt * 5); camera.updateProjectionMatrix(); } }
     if (K.mix) K.mix.update(dt); renderer.render(scene, camera); }
   { const f = at(-9); camera.position.set(f.p.x, 5.2, f.p.z); }
   frame(); hud();
