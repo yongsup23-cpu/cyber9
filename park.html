@@ -4793,7 +4793,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     for (const v of [OUT.bus, OUT.taxi]) { if (!v || !v.visible || !v.parent) continue;
       if (!v.userData.half) { const bb = new THREE.Box3().setFromObject(v), p = v.getWorldPosition(new THREE.Vector3()); v.userData.half = [bb.min.x - p.x, bb.max.x - p.x, bb.min.z - p.z, bb.max.z - p.z]; }
       const h = v.userData.half, p = v.position; if (a > p.x + h[0] - 0.35 && a < p.x + h[1] + 0.35 && b > p.z + h[2] - 0.35 && b < p.z + h[3] + 0.35) return true; }
-    for (const G of [NPC.g, GIRL.g, STAFF.g]) if (G && G.parent === world && Math.hypot(a - G.position.x, b - G.position.z) < 0.6) return true;   /* the characters are solid too */
+    for (const G of [NPC.g, GIRL.g, GIRL2.g, STAFF.g]) if (G && G.parent === world && Math.hypot(a - G.position.x, b - G.position.z) < 0.6) return true;   /* the characters are solid too */
     if (!RIDE.on) for (const v of [COIN.mini, RIDE.taxi]) { if (!v || !v.visible || v.parent !== world || Math.hypot(a - v.position.x, b - v.position.z) > 4) continue;   /* the parked mini bus and mini taxi, measured where and how they stand now */
       const bb = VEHB.setFromObject(v); if (a > bb.min.x - 0.25 && a < bb.max.x + 0.25 && b > bb.min.z - 0.25 && b < bb.max.z + 0.25) return true; }
     return false;
@@ -7331,7 +7331,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       const toC = (x, y) => [(30 - x) * PX, (12 - y) * PX];
       GB.drawBase = () => { const g = bc.getContext("2d"); g.clearRect(0, 0, BW, BH);
         g.textAlign = "center"; g.textBaseline = "middle"; const gr = g.createLinearGradient(0, 0.15 * PX, 0, 1.05 * PX); gr.addColorStop(0, "#fff1b8"); gr.addColorStop(0.5, "#e9c25e"); gr.addColorStop(1, "#b9852c"); g.fillStyle = gr; g.font = `900 ${0.62 * PX}px ${FONT}`; g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 6;
-        g.font = `800 ${0.5 * PX}px ${FONT}`; g.fillText("80년의 길 위에, 당신의 축하를 새기다", BW / 2, 0.42 * PX); g.shadowBlur = 0; g.font = `600 ${0.2 * PX}px "Helvetica Neue", Arial, ${FONT}`; g.fillStyle = "#d8bf88"; if ("letterSpacing" in g) g.letterSpacing = "8px"; g.fillText("KUMHO 80TH ANNIVERSARY  ·  WALL OF CELEBRATION", BW / 2, 0.9 * PX); if ("letterSpacing" in g) g.letterSpacing = "0px";
+        g.font = `800 ${0.6 * PX}px ${FONT}`; g.fillText("80년의 길 위에, 축하를 새기다", BW / 2, 0.6 * PX); g.shadowBlur = 0;
         TL.forEach((t, k) => { const [u, v] = toC(t.x + TWm / 2, t.y + THm), w = TWm * PX, h = THm * PX, m = 0.04 * PX; if (GB.byK[k]) return;
           g.fillStyle = "rgba(16,14,12,.35)"; g.fillRect(u + m, v + m, w - m * 2, h - m * 2); g.strokeStyle = "rgba(214,178,100,.6)"; g.lineWidth = 1.5; g.strokeRect(u + m, v + m, w - m * 2, h - m * 2); g.drawImage(fleck, u + m * 2, v + m * 2, w - m * 4, h - m * 4); });
         btx.needsUpdate = true; };
@@ -7372,6 +7372,49 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       GB.panel = (k0) => { const t0 = TL[k0]; if (!t0) return; const ks = TL.map((t, k) => k).filter((k) => TL[k].C === t0.C && TL[k].Y === t0.Y).sort((a, b) => (TL[b].y - TL[a].y) || (TL[a].c - TL[b].c));   /* top row first, left to right as seen */
         const el = GB.box(`<h3>🎉 축하의 벽 · 한 판 6칸</h3><div class="pn">${ks.map((k) => `<img data-k="${k}" alt="" src="${cellImg(k)}">`).join("")}</div><div class="who">칸을 누르면 그 글을 자세히 볼 수 있어요 · 빈 칸을 누르면 그 칸에 글을 남겨요</div>`);
         el.querySelector(".bx").classList.add("wide"); el.querySelector(".pn").onclick = (e) => { const im = e.target.closest("img"); if (im) GB.show(+im.dataset.k, k0); }; };
+      /* the whole wall, seen square on: every square of it on one flat picture that can be zoomed (wheel, pinch, + −) and dragged; a tap on a square opens its words */
+      GB.wall = (k0) => { GB.css(); let el = $("gbWallV");
+        if (!el) { el = document.createElement("div"); el.id = "gbWallV"; el.innerHTML = '<div class="hd"><b>🎉 축하의 벽</b><span>두 손가락·휠로 확대, 끌어서 이동 · 칸을 누르면 글이 보여요</span><button type="button" class="x" aria-label="닫기">×</button></div><canvas></canvas><div class="zm"><button type="button" data-z="1">＋</button><button type="button" data-z="-1">－</button><button type="button" data-z="0">전체</button></div>';
+          document.body.appendChild(el); ["pointerdown", "pointerup", "pointermove", "wheel", "touchstart", "touchmove", "keydown", "keyup", "click"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: ev !== "wheel" && ev !== "touchmove" }));
+          const st = document.createElement("style"); st.textContent = "#gbWallV{position:fixed;inset:0;z-index:100400;background:#0b0a09;display:flex;flex-direction:column;touch-action:none}#gbWallV[hidden]{display:none}#gbWallV .hd{display:flex;align-items:center;gap:12px;padding:10px 14px;color:#e9c25e;font-family:inherit;border-bottom:1px solid rgba(201,163,90,.4)}#gbWallV .hd b{font-size:18px;white-space:nowrap}#gbWallV .hd span{font-size:12.5px;color:#c8ad78;flex:1}#gbWallV .hd .x{background:none;border:1px solid #c9a35a;color:#e9c25e;border-radius:999px;font-size:20px;width:38px;height:38px;cursor:pointer}#gbWallV canvas{flex:1;width:100%;min-height:0;display:block;cursor:grab}#gbWallV .zm{position:absolute;right:14px;bottom:16px;display:flex;flex-direction:column;gap:8px}#gbWallV .zm button{min-width:46px;height:42px;border-radius:12px;border:1px solid #c9a35a;background:rgba(20,18,15,.85);color:#e9c25e;font:800 16px/1 inherit;font-family:inherit;cursor:pointer}@media (max-width:600px){#gbWallV .hd span{display:none}}";
+          document.head.appendChild(st);
+          const cv = el.querySelector("canvas"), V = GB.WV = { s: 1, ox: 0, oy: 0, fit: 1, hi: -1, hiT: 0 }, M0 = { x0: -30, x1: 30, y0: 0, y1: 12 };
+          const size = () => { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); V.dpr = dpr; V.W = r.width; V.H = r.height; V.fit = Math.min(r.width / 60, r.height / 12) * 0.98; };
+          const toS = (x, y) => [V.ox + (30 - x) * V.s, V.oy + (12 - y) * V.s];   /* wall metres -> screen (x runs right to left on the wall as seen) */
+          V.home = () => { size(); V.s = V.fit; V.ox = (V.W - 60 * V.s) / 2; V.oy = (V.H - 12 * V.s) / 2; };
+          const clamp = () => { const w = 60 * V.s, h = 12 * V.s; V.ox = w < V.W ? (V.W - w) / 2 : Math.min(0, Math.max(V.W - w, V.ox)); V.oy = h < V.H ? (V.H - h) / 2 : Math.min(0, Math.max(V.H - h, V.oy)); };
+          V.draw = () => { const g = cv.getContext("2d"); g.setTransform(V.dpr, 0, 0, V.dpr, 0, 0); g.fillStyle = "#0b0a09"; g.fillRect(0, 0, V.W, V.H);
+            const [wx, wy] = toS(30, 12), s = V.s; g.fillStyle = "#1b1915"; g.fillRect(wx, wy, 60 * s, 12 * s); g.strokeStyle = "rgba(157,135,94,.35)"; g.lineWidth = 1;
+            for (let x = 0; x <= 60; x += 3.6) { const [a] = toS(30 - x, 0); g.beginPath(); g.moveTo(a, wy); g.lineTo(a, wy + 12 * s); g.stroke(); } for (let y = 0; y <= 12; y += 3.6) { const [, b] = toS(0, y); g.beginPath(); g.moveTo(wx, b); g.lineTo(wx + 60 * s, b); g.stroke(); }
+            g.textAlign = "center"; g.textBaseline = "middle"; const gd = (y0, y1) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, "#fff1b8"); q.addColorStop(0.5, "#e9c25e"); q.addColorStop(1, "#b9852c"); return q; };
+            { const [cx, cy] = toS(0, 11.55); g.fillStyle = gd(cy - 0.3 * s, cy + 0.3 * s); g.font = `800 ${0.6 * s}px ${FONT}`; g.fillText("80년의 길 위에, 축하를 새기다", cx, cy + 0.15 * s); }
+            { const [a, b] = toS(3.2, 6.7); g.fillStyle = "#2a2620"; g.fillRect(a, b, 6.4 * s, 1.2 * s); g.strokeStyle = "#a88c5c"; g.lineWidth = Math.max(1, 0.06 * s); g.strokeRect(a, b, 6.4 * s, 1.2 * s); g.fillStyle = "#ead39f"; g.font = `800 ${0.42 * s}px ${FONT}`; g.fillText("KUMHO ARCHIVES", a + 3.2 * s, b + 0.6 * s);
+              const [c, d] = toS(1.3, 3.6); g.fillStyle = "#d8cdb9"; g.fillRect(c, d, 2.6 * s, 3.6 * s); g.fillStyle = "#3a3630"; g.fillRect(c + 0.15 * s, d + 0.15 * s, 2.3 * s, 3.45 * s); }
+            const cs = TWm * s, big = cs > 70, mid = cs > 26;
+            TL.forEach((t, k) => { const [a, b] = toS(t.x + TWm / 2, t.y + THm); if (a > V.W || b > V.H || a + cs < 0 || b + cs < 0) return; const m = Math.max(0.5, cs * 0.05), it = GB.byK[k];
+              if (it) { const q = g.createLinearGradient(0, b, 0, b + cs); q.addColorStop(0, "#3a2c16"); q.addColorStop(1, "#21190d"); g.fillStyle = q; g.fillRect(a + m, b + m, cs - 2 * m, cs - 2 * m); g.strokeStyle = "#e3bd66"; g.lineWidth = Math.max(1, cs * 0.04); g.strokeRect(a + m, b + m, cs - 2 * m, cs - 2 * m);
+                if (big) { g.font = `800 ${cs * 0.1}px ${FONT}`; let L = wrap(g, it.m, cs * 0.84); if (L.length > 6) { L = L.slice(0, 6); L[5] = L[5].slice(0, -1) + "…"; } g.fillStyle = gd(b, b + cs); L.forEach((ln, i) => g.fillText(ln, a + cs / 2, b + cs * 0.44 + (i - (L.length - 1) / 2) * cs * 0.12)); g.font = `700 ${cs * 0.075}px ${FONT}`; g.fillStyle = "#c8ad78"; g.fillText("— " + it.n, a + cs / 2, b + cs * 0.88); }
+                else { g.fillStyle = "rgba(255,226,140,.85)"; const n = mid ? 3 : 1; for (let i = 0; i < n; i++) g.fillRect(a + cs * 0.22, b + cs * (0.32 + i * 0.16), cs * (0.56 - (i === n - 1 ? 0.2 : 0)), Math.max(1, cs * 0.06)); } }
+              else { g.fillStyle = "rgba(16,14,12,.6)"; g.fillRect(a + m, b + m, cs - 2 * m, cs - 2 * m); g.strokeStyle = "rgba(214,178,100,.55)"; g.lineWidth = 1; g.strokeRect(a + m, b + m, cs - 2 * m, cs - 2 * m); if (mid) g.drawImage(fleck, a + 2 * m, b + 2 * m, cs - 4 * m, cs - 4 * m); else { g.fillStyle = "rgba(233,194,94,.7)"; g.fillRect(a + cs * 0.45, b + cs * 0.45, Math.max(1, cs * 0.12), Math.max(1, cs * 0.12)); } }
+              if (k === V.hi && performance.now() - V.hiT < 2500) { g.strokeStyle = "#fff6c8"; g.lineWidth = Math.max(2, cs * 0.08); g.strokeRect(a - 1, b - 1, cs + 2, cs + 2); } }); };
+          const zoomAt = (f, px, py) => { const ns = Math.max(V.fit, Math.min(V.fit * 14, V.s * f)), k = ns / V.s; V.ox = px - (px - V.ox) * k; V.oy = py - (py - V.oy) * k; V.s = ns; clamp(); V.draw(); };
+          const P = new Map(); let drag = null, moved = 0, pinch = null;
+          cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.offsetX, e.offsetY]); moved = 0; if (P.size === 1) drag = [e.offsetX, e.offsetY, V.ox, V.oy]; else if (P.size === 2) { const [p1, p2] = [...P.values()]; pinch = { d: Math.hypot(p1[0] - p2[0], p1[1] - p2[1]), s: V.s }; drag = null; } });
+          cv.addEventListener("pointermove", (e) => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, [e.offsetX, e.offsetY]);
+            if (pinch && P.size === 2) { const [p1, p2] = [...P.values()], d = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]); zoomAt(pinch.s * d / pinch.d / V.s, (p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2); moved = 99; return; }
+            if (drag) { const dx = e.offsetX - drag[0], dy = e.offsetY - drag[1]; moved = Math.max(moved, Math.hypot(dx, dy)); V.ox = drag[2] + dx; V.oy = drag[3] + dy; clamp(); V.draw(); } });
+          const up = (e) => { const was = P.has(e.pointerId); P.delete(e.pointerId); if (P.size < 2) pinch = null; if (!was) return;
+            if (P.size === 0 && drag && moved < 8) { const x = 30 - (e.offsetX - V.ox) / V.s, y = 12 - (e.offsetY - V.oy) / V.s, c = Math.floor((30 - x) / TWm), r = ROWY.findIndex((y0) => y >= y0 && y < y0 + THm), k = r >= 0 ? GB.at[c + "," + ROWY[r]] : null; if (k != null) GB.show(k, "wall"); }
+            if (P.size === 0) drag = null; };
+          cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+          cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.18 : 1 / 1.18, e.offsetX, e.offsetY); }, { passive: false });
+          el.querySelector(".zm").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const z = +b.dataset.z; if (!z) { V.home(); V.draw(); } else zoomAt(z > 0 ? 1.5 : 1 / 1.5, V.W / 2, V.H / 2); };
+          el.querySelector(".x").onclick = () => { el.hidden = true; };
+          addEventListener("resize", () => { if (!el.hidden) { const c0 = [(V.W / 2 - V.ox) / V.s, (V.H / 2 - V.oy) / V.s]; size(); V.s = Math.max(V.s, V.fit); V.ox = V.W / 2 - c0[0] * V.s; V.oy = V.H / 2 - c0[1] * V.s; clamp(); V.draw(); } }); }
+        el.hidden = false; const V = GB.WV; if (!V.opened) { V.opened = true; V.home(); } else { const r = el.querySelector("canvas").getBoundingClientRect(); if (Math.abs(r.width - V.W) > 1 || Math.abs(r.height - V.H) > 1) V.home(); }
+        V.home(); if (k0 != null && k0 >= 0) { V.hi = k0; V.hiT = performance.now(); }   /* always the whole wall first, the tapped square lit for a moment */
+        { const w = 60 * V.s, h = 12 * V.s; V.ox = w < V.W ? (V.W - w) / 2 : Math.min(0, Math.max(V.W - w, V.ox)); V.oy = h < V.H ? (V.H - h) / 2 : Math.min(0, Math.max(V.H - h, V.oy)); }
+        V.draw(); setTimeout(() => { if (!el.hidden) V.draw(); }, 2600); };
       GB.show = (k, back) => { const it = GB.byK[k], t = TL[k];   /* the tile alone, large: a written one with its words, an empty one with its gold flecks and a way to write in it */
         const cv2 = document.createElement("canvas"); cv2.width = 1200; cv2.height = 800; const g = cv2.getContext("2d"), w = 1200, h = 800;
         const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, it ? "#2a2116" : "#1a1814"); bg.addColorStop(1, it ? "#16120c" : "#0f0e0c"); g.fillStyle = bg; g.fillRect(0, 0, w, h);
@@ -7381,8 +7424,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
           const lh = L.length > 4 ? 82 : 98; g.fillStyle = gd; g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 8; L.forEach((ln, n) => g.fillText(ln, w / 2, h * 0.44 + (n - (L.length - 1) / 2) * lh)); g.shadowBlur = 0;
           const d = new Date(it.d); g.font = `700 40px ${FONT}`; g.fillStyle = "#d8bf88"; g.fillText(`— ${it.n} · ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`, w / 2, h - 110); }
         else { g.globalAlpha = 0.9; g.drawImage(fleck, 60, 60, w - 120, h - 120); g.globalAlpha = 1; g.font = `800 56px ${FONT}`; g.fillStyle = gd; g.shadowColor = "rgba(0,0,0,.8)"; g.shadowBlur = 10; g.fillText("아직 비어 있는 칸이에요", w / 2, h * 0.44); g.shadowBlur = 0; g.font = `600 36px ${FONT}`; g.fillStyle = "#d8bf88"; g.fillText("이곳에 당신의 축하를 새겨 주세요", w / 2, h * 0.44 + 80); }
-        const el = GB.box(`<img class="tile" alt="" src="${cv2.toDataURL("image/jpeg", 0.9)}"><div class="who">${t ? `아래에서 ${ROWY.indexOf(t.y) + 1}번째 줄 · 왼쪽에서 ${t.c + 1}번째 칸` : ""}</div><div class="row">${back != null ? '<button type="button" class="bk">← 6칸 보기</button>' : ""}<button type="button" class="p w">${it ? "✍ 나도 남기기" : "✍ 이 칸에 축하 글 남기기"}</button></div>`);
-        el.querySelector(".bx").classList.add("wide"); el.querySelector(".w").onclick = () => GB.write(it ? undefined : k); const bk = el.querySelector(".bk"); if (bk) bk.onclick = () => GB.panel(back); };
+        const el = GB.box(`<img class="tile" alt="" src="${cv2.toDataURL("image/jpeg", 0.9)}"><div class="who">${t ? `아래에서 ${ROWY.indexOf(t.y) + 1}번째 줄 · 왼쪽에서 ${t.c + 1}번째 칸` : ""}</div><div class="row">${back != null ? (back === "wall" ? '<button type="button" class="bk">← 벽 전체 보기</button>' : '<button type="button" class="bk">← 6칸 보기</button>') : ""}<button type="button" class="p w">${it ? "✍ 나도 남기기" : "✍ 이 칸에 축하 글 남기기"}</button></div>`);
+        el.querySelector(".bx").classList.add("wide"); el.querySelector(".w").onclick = () => GB.write(it ? undefined : k); const bk = el.querySelector(".bk"); if (bk) bk.onclick = () => { el.hidden = true; if (back === "wall") GB.wall(k); else GB.panel(back); }; };
       GB.cred = null;
       GB.free = () => { for (let k = 0; k < N; k++) if (!GB.byK[k]) return k; return -1; };
       GB.write = (k0) => { let K = k0 != null && !GB.byK[k0] ? k0 : GB.free();
@@ -7660,7 +7703,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         Pm(new THREE.BoxGeometry(EW - 1.4, 0.12, 0.62), metal, X, GH + 0.04, Z + 0.24);   // a slim metal lintel
         { /* the name plate: ARTERA navy, the letters in ARTERA orange */
           const nT = canvasTex(1024, 160, (g, W, H) => { g.fillStyle = "#1f2a5c"; g.fillRect(0, 0, W, H); g.fillStyle = "#f26b2a"; g.fillRect(0, H - 8, W, 8); g.textAlign = "center"; g.textBaseline = "middle";
-            g.font = `800 104px ${FONT}`; g.fillText("쿠모의 집", W / 2 - 90, H / 2 + 2); g.font = `700 46px ${FONT}`; g.textAlign = "left"; if ("letterSpacing" in g) g.letterSpacing = "6px"; g.fillText("ARTERA", W / 2 + 170, H / 2 + 6); });
+            if ("letterSpacing" in g) g.letterSpacing = "18px"; g.font = `800 92px "Helvetica Neue", Arial, ${FONT}`; g.fillText("ARTERA", W / 2 + 9, 64); if ("letterSpacing" in g) g.letterSpacing = "4px"; g.font = `700 36px ${FONT}`; g.fillText("쿠모의 집", W / 2 + 2, 132); });   /* ARTERA large, 쿠모의 집 small beneath */
           const nb = new THREE.MeshLambertMaterial({ color: 0x1f2a5c }); Pm(new THREE.BoxGeometry(7.8, 1.3, 0.08), [nb, nb, nb, nb, new THREE.MeshLambertMaterial({ map: nT }), nb], X, 4.86, Z + 0.49); }
         // the recess: lobby floor, back wall, ceiling, side walls in stone
         { const fl = new THREE.Mesh(new THREE.PlaneGeometry(EW, DEP + 2.2), floorM("assets/floorstone.jpg", 4, 1.4)); fl.rotation.x = -Math.PI / 2; fl.position.set(X, 0.035, Z - DEP / 2 + 1.1); fl.receiveShadow = true; A.add(fl);
@@ -9449,7 +9492,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       const f = sc(0), h = sc(1.35), ht = Math.max(20, f[1] - h[1]), hw = ht * 0.26, rc = { left: f[0] - hw, right: f[0] + hw, top: h[1], bottom: Math.min(innerHeight - 4, f[1]) }; return { hidden: !TP.k, getClientRects: () => [rc], getBoundingClientRect: () => rc }; };
     const items = () => ["slMap", "slHb", "slEz", "slBus", "slTk", "slGd", "slAir", "mapBtn", "hbBtn", "ezBtn", "invTk", "guideBtn"].map(q);
     tutRun([{ t: "아테라 타운에 온 걸 환영해요! 이곳에서는 자유롭게 돌아다니며 금호의 이야기를 둘러볼 수 있어요. 가치체계관과 금호도서관, 실제 아테라 아파트를 반영한 쿠모의 집, 유·스퀘어가 있고 곳곳에 즐길거리도 숨어 있어요." },
-      { el: items, side: "left", t: "오른쪽은 아이템 칸이에요. 빈 칸을 누르면 그 아이템을 어떻게 얻는지 알려 줘요. ✈ 항공뷰도 여기 있어요. 정류장 옆 횡단보도의 아라 퀴즈를 8문제 이상 맞히면 열려요. 하나씩 모아 보세요!" },
+      { el: items, side: "left", t: "오른쪽은 아이템 칸이에요. 빈 칸을 누르면 그 아이템을 어떻게 얻는지 알려 줘요. ✈ 항공뷰도 여기 있어요. 소원 분수대 앞 아라의 퀴즈를 8문제 이상 맞히면 열려요. 하나씩 모아 보세요!" },
       { el: () => [document.querySelector("#vkeys .joy")], side: "left", t: "오른쪽 아래 조이스틱을 밀면 쿠모가 걸어가요. 가고 싶은 곳을 누르면 그쪽으로 걸어가고, 그 방향을 꾹 누르고 있으면 뛰어가요." },
       (() => { const sc = q("skyChip"), wide = sc && sc.getClientRects().length && getComputedStyle(sc).display !== "none" && sc.getBoundingClientRect().width > 40;   /* phones have no weather chips at the top left: the view buttons at the top instead */
         return wide ? { el: () => [q("skyChip")], side: "right", t: "왼쪽 위에서는 날씨 지역과 시간, 계절을 바꿔 볼 수 있어요." }
@@ -11750,16 +11793,16 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (o.userData.idx === "library") { doorFront(o, () => { if (!busy) pageGo({ library: true }); }); return; }
     if (o.userData.idx === "bounce") { const FP = { x: BOUNCE_AT[0], z: BOUNCE_AT[1] + 8.0, yaw: 0, pitch: 0.05 }; if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.2) { moveTo(FP); const t0 = performance.now(), w = setInterval(() => { const near = Math.hypot(cam.x - FP.x, cam.z - FP.z) < 2.2; if (!near && performance.now() - t0 < 15000) return; clearInterval(w); if (near && !busy) { goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = "🎪 금호 바운스에 들어가겠습니까?"; el.dataset.to = "bounce"; } }, 150); return; } goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = "🎪 금호 바운스에 들어가겠습니까?"; el.dataset.to = "bounce"; return; }
     if (o.userData.idx === "spotBoard" || o.userData.idx === "coinTrack") { const sp = o.userData.idx === "spotBoard", A = sp ? SPOT_AT : TRACK_AT, FP = { x: A[0], z: A[1] + (sp ? 3.6 : 4.6), yaw: 0, pitch: sp ? 0.0 : -0.12 };
-      if (!sp && !(cgFlag("kumhoBusGot") && cgTaxi())) { taxiToast("🪙 80주화 레이스는 미니버스와 미니택시를 모두 얻으면 할 수 있어요" + (cgFlag("kumhoBusGot") ? " · 미니택시를 찾아보세요" : cgTaxi() ? " · 미니버스는 틀린 그림 찾기로도 얻을 수 있어요" : ""), 3200); return; }
+      if (!sp && !(cgFlag("kumhoBusGot") && cgTaxi())) { taxiToast("🪙 80주화 레이스는 미니버스와 미니택시를 모두 얻으면 할 수 있어요" + (cgFlag("kumhoBusGot") ? " · 미니택시를 찾아보세요" : cgTaxi() ? " · 미니버스는 농구·사진 퍼즐·소원 동전으로 얻을 수 있어요" : ""), 3200); return; }
       const q = sp ? "🔍 틀린 그림 찾기에 들어가겠습니까?" : "🪙 80주화 레이스에 들어가겠습니까?", ask = () => { goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = q; el.dataset.to = sp ? "spot" : "coin"; };
       if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.2) { moveTo(FP); const t0 = performance.now(), w = setInterval(() => { const near = Math.hypot(cam.x - FP.x, cam.z - FP.z) < 2.2; if (!near && performance.now() - t0 < 15000) return; clearInterval(w); if (near && !busy) ask(); }, 150); return; } ask(); return; }
     if (o.userData.idx === "tower") { const FP = { x: TOWER_AT[0], z: TOWER_AT[1] + 4.8, yaw: 0, pitch: 0.05 }; if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.2) { moveTo(FP); const t0 = performance.now(), w = setInterval(() => { const near = Math.hypot(cam.x - FP.x, cam.z - FP.z) < 2.2; if (!near && performance.now() - t0 < 15000) return; clearInterval(w); if (near && !busy) { goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = "🏗 금호 타워 쌓기에 들어가겠습니까?"; el.dataset.to = "tower"; } }, 150); return; } goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = "🏗 금호 타워 쌓기에 들어가겠습니까?"; el.dataset.to = "tower"; return; }
     if (o.userData.idx === "npcGrandpa") { npcTalk(); return; }
-    if (o.userData.idx === "npcStaff") { staffTalk(); return; } if (o.userData.idx === "npcGirl") { girlTalk(); return; }   // 아라 by the history signs: the Kumho quiz   // 도서관 할아버지 on his walk
+    if (o.userData.idx === "npcStaff") { staffTalk(); return; } if (o.userData.idx === "npcGirl") { girlTalk(); return; } if (o.userData.idx === "npcGirl2") { girlTalk2(); return; }   // 아라 by the history signs: the Kumho quiz   // 도서관 할아버지 on his walk
     if (o.userData.idx === "gbSign" && OUT.gb && OUT.gbSign) { const P = OUT.gbSign, out = cam.z > P.z, FP = { x: P.x, z: P.z + (out ? 3.2 : -2.2), yaw: out ? 0 : Math.PI, pitch: out ? 0.0 : 0.02 };   /* first tap: stand square in front of the sign; tap again: the writing box */
       if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 0.8) { moveTo(FP); return; } OUT.gb.write(); return; }
     if (o.userData.idx === "gbWall" && OUT.gb) { const G = OUT.gb, F = G.front;   /* the wall of congratulations: first tap walks up in front of it; then a note opens large, or the plate opens the writing box */
-      if (o.userData.gbGrid) { const k = G.fromUV(hitUV); if (k >= 0) G.panel(k); return; }   /* a tap on the wall: that stone panel's six squares, large; then a square on its own */
+      if (o.userData.gbGrid) { G.wall(G.fromUV(hitUV)); return; }   /* a tap on the wall: the whole wall square on, zoomed a little round the tapped square; then a square on its own */
       if (Math.hypot(cam.x - F.x, cam.z - F.z) > 4.5) { moveTo(F); return; } if (o.userData.gbAll) { G.write(); return; } return; }   /* a written tile opens large; an empty one opens the writing box for that very tile */
     if (o.userData.idx === "treeSign") { const B = OUT.treeSign, FP = { x: B.x + Math.sin(B.r) * 3.0, z: B.z + Math.cos(B.r) * 3.0, yaw: B.r, pitch: 0.1 };   /* first tap: stand square in front of the board; again: its words as a card */
       if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.0) { moveTo(FP); return; } taxiCSS(); taxiToast("🌳 여든해 금호나무 · 금호와 함께 80년을 자란, 단단한 뿌리의 나무예요", 3600); return; }
@@ -12081,7 +12124,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   function cgTalk() {   /* the grandpa: once 쿠모 has both the mini bus and the mini taxi, he points to the toy track behind him */
     if (!cgTaxi() || !mapGot) return false; const left = cgReq().filter((q) => !q[1]).map((q) => q[0]);
     if (!left.length) { npcSay(["오, 쿠모! 미니버스도 미니택시도 다 얻었구나. 정말 대단하구나!", "대형 전광판 오른쪽에 작은 자동차 트랙 보이지? 거기서 ‘80주화 레이스’를 할 수 있단다.", "미니버스를 타고 아테라 타운 트랙을 한 바퀴 도는 타임어택이야. 80주화를 먹으면 부스터가 붙고, 움직이는 바리케이드와 미끄러운 길은 조심하렴!", "길가 표지판에는 1946년부터 금호의 이야기가 있단다. 빨리 돌면 이니셜이 명예의 전당에 남고, 완주하면 80주화 아이템도 주마!"], cgPanel); return true; }
-    npcSay(["미니택시를 얻었구나, 쿠모! 아주 특별한 레이스가 있단다.", "그런데 미니버스도 있어야 해. 사진 퍼즐 옆 ‘틀린 그림 찾기’에서 5장을 찾거나, 농구·퍼즐·소원 동전으로 얻을 수 있지.", "둘 다 얻고 오면 대형 전광판 오른쪽 트랙에서 미니버스 레이스를 할 수 있단다!"]); return true; }
+    npcSay(["미니택시를 얻었구나, 쿠모! 아주 특별한 레이스가 있단다.", "그런데 미니버스도 있어야 해. 엔조이코트 농구나 사진 퍼즐, 소원 동전으로 얻을 수 있지.", "둘 다 얻고 오면 대형 전광판 오른쪽 트랙에서 미니버스 레이스를 할 수 있단다!"]); return true; }
   /* the bounce house on the lawn beside the big screen: a green inflatable base, a yellow-netted cage on yellow posts and a round yellow canopy,
      yellow steps at its front; through it, 바운스 대시 (bounce.html) */
   const BOUNCE_AT = [101, -34], BOUNCE_S = 1.2;   /* 20 % larger, further from the big screen */
@@ -12158,21 +12201,10 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     mk(new THREE.BoxGeometry(3.6, 1.1, 0.1), [yel, yel, yel, yel, new THREE.MeshLambertMaterial({ map: bT }), yel], 0, 2.9, 3.6); [-1.75, 1.75].forEach((x) => mk(new THREE.CylinderGeometry(0.07, 0.07, 3.4, 8), yel, x, 1.7, 3.6));
     const pk = new THREE.Mesh(new THREE.BoxGeometry(11, 15, 10), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(-0.5, 7.5, -0.8); pk.userData.idx = "tower"; G.add(pk); pickables.push(pk);
     OUT.walls && OUT.walls.push([X - 5.1 * TOWER_S, X + 5.1 * TOWER_S, Z - 5.5 * TOWER_S, Z + 3.0 * TOWER_S]); }
-  /* two more doors to games: a picture board beside the photo puzzle (틀린 그림 찾기, spot.html) and a toy race track behind the grandpa (80주화 레이스, coin.html) */
+  /* the door to 80주화 레이스 (coin.html): a toy race track to the right of the big screen */
   const SPOT_AT = [22, -32], TRACK_AT = [142, -25];   /* the race track to the right of the big screen */
   function gameStands() {
-    { const G = new THREE.Group(); G.position.set(SPOT_AT[0], 0, SPOT_AT[1]); world.add(G);
-      const wood = new THREE.MeshLambertMaterial({ map: (() => { const t = canvasTex(64, 256, (g, w, h) => { g.fillStyle = "#8a5a36"; g.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(60,34,16,${0.15 + Math.random() * 0.25})`; g.lineWidth = 1 + Math.random() * 2; g.beginPath(); const x = Math.random() * w; g.moveTo(x, 0); g.bezierCurveTo(x + 6, h / 3, x - 6, h * 2 / 3, x + 2, h); g.stroke(); } }); return t; })() });
-      const mk = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; G.add(o); return o; };
-      [-1.9, 1.9].forEach((x) => mk(new THREE.BoxGeometry(0.16, 2.9, 0.16), wood, x, 1.45, 0));
-      const bT = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = "#fffaf0"; g.fillRect(0, 0, w, h); g.fillStyle = "#e3343a"; g.fillRect(0, 0, w, 96); g.fillStyle = "#fff"; g.font = `900 64px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("🔍 틀린 그림 찾기", w / 2, 50);
-        g.fillStyle = "#4a3d2c"; g.font = `700 30px ${FONT}`; g.fillText("금호고속 · 금호건설 사진 12장 · 5장을 찾으면 미니버스!", w / 2, h - 34); g.fillStyle = "#e9dfca"; g.fillRect(40, 120, 450, 300); g.fillRect(534, 120, 450, 300); });
-      const bm = new THREE.MeshLambertMaterial({ map: bT }); mk(new THREE.BoxGeometry(3.6, 1.8, 0.1), [wood, wood, wood, wood, bm, wood], 0, 1.9, 0);
-      const fr = (x0) => { [[3.7, 0.12, 0, 0.95], [3.7, 0.12, 0, -0.95], [0.12, 2.0, 1.85, 0], [0.12, 2.0, -1.85, 0]].forEach(([a, b, x, y]) => mk(new THREE.BoxGeometry(a, b, 0.16), wood, x, 1.9 + y, 0)); }; fr();
-      const tl = new THREE.TextureLoader(); ["a", "b"].forEach((k, i) => tl.load("assets/spot/s01" + k + ".jpg", (t) => { t.encoding = THREE.sRGBEncoding; const ph = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.0), new THREE.MeshBasicMaterial({ map: t })); ph.position.set(i ? 0.82 : -0.82, 1.95, 0.056); G.add(ph); }));
-      mk(new THREE.BoxGeometry(3.4, 0.1, 0.5), wood, 0, 0.95, 0.2);
-      const pk = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.2, 1.2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(0, 1.6, 0); pk.userData.idx = "spotBoard"; G.add(pk); pickables.push(pk);
-      OUT.walls && OUT.walls.push([SPOT_AT[0] - 2.0, SPOT_AT[0] + 2.0, SPOT_AT[1] - 0.3, SPOT_AT[1] + 0.5]); }
+    /* (the 틀린 그림 찾기 board was taken away) */
     { const G = new THREE.Group(); G.position.set(TRACK_AT[0], 0, TRACK_AT[1]); world.add(G);
       const mk = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; G.add(o); return o; };
       const W = 5.2, D = 3.4, tbl = new THREE.MeshLambertMaterial({ color: 0x2f6f3a }), edge = new THREE.MeshLambertMaterial({ color: 0xf2efe6 }), dk = new THREE.MeshLambertMaterial({ color: 0x2a2f45 });
@@ -12216,48 +12248,53 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       undefined, () => { NPC.loading = false; NPC.fail = true; }); }
   /* 아라, the girl in ARTERA colours by the history signs: she strolls up and down in front of them; talk to her and she quizzes 쿠모 on Kumho's story, ten questions drawn from forty-seven */
   const GIRL = { g: null, world: null, loading: false, fail: false, mix: null, aW: null, aI: null, ww: 0, tx: 12, tz: 6.0, wait: 2, talk: false };
-  const GIRL_AREA = [10.4, 13.6, 5.6, 6.6];   /* on the pavement at the zebra crossing beside the bus stop: she tells of the wall of congratulations, and still holds her quiz */
+  const GIRL_AREA = [10.4, 13.6, 5.6, 6.6]; GIRL.area = GIRL_AREA; GIRL.idx = "npcGirl";
+  const GIRL2 = { g: null, world: null, loading: false, fail: false, mix: null, aW: null, aI: null, ww: 0, tx: 57.5, tz: -56.0, wait: 2, talk: false, area: [53, 62, -56.6, -55.4], idx: "npcGirl2" };   /* and on the lawn in front of the wishing fountain, as before, with her quiz */   /* on the pavement at the zebra crossing beside the bus stop: she tells of the wall of congratulations, and still holds her quiz */
   const QUIZ = [["금호는 몇 년에 처음 시작했을까?", "1946년", "1936년", "1956년", "1966년"], ["금호를 세운 창업회장님은 누구일까?", "박인천 회장", "박성용 회장", "박삼구 회장"], ["금호의 첫 사업은 뭐였을까?", "택시", "버스", "타이어", "건설"], ["처음 시작할 때 택시는 몇 대였을까?", "2대", "5대", "10대", "20대"], ["금호의 첫 택시는 어느 도시를 달렸을까?", "광주", "서울", "부산", "대구"], ["로비에 전시된 창업 택시는 어떤 차일까?", "1935년형 포드 디럭스", "1955년형 포드 디럭스", "1946년형 포드 트럭", "1960년형 포드 왜건"], ["금호 첫 택시 회사의 이름은?", "광주택시", "금호택시", "전남택시", "호남택시"], ["1948년 금호가 택시 다음으로 시작한 사업은?", "버스", "항공", "타이어", "건설"], ["연료가 모자라던 시절, 광주여객 버스는 무엇을 때서 달렸을까?", "목탄(숯)", "휘발유", "전기", "천연가스"], ["1956년 광주여객이 국내 최초로 들여온 것은?", "디젤엔진", "냉방장치", "자동문", "2층 버스"], ["1960년 금호가 직접 만들기 시작한 물건은?", "타이어", "자동차", "버스 차체", "엔진"], ["1960년 금호가 학교를 세우며 시작한 일은?", "육영사업(인재 기르기)", "출판사업", "방송사업", "체육사업"], ["1970년 금호가 새로 시작한 버스 사업은?", "고속버스", "시내버스", "관광버스", "공항버스"], ["1970년 금호 고속버스가 처음 달린 구간은?", "서울–대전", "서울–부산", "광주–목포", "서울–광주"], ["1972년 광주여객이 바꾼 새 이름은?", "광주고속", "금호고속", "호남고속", "광주관광"], ["1977년 금호가 새로 인수한 사업은?", "건설", "항공", "화학", "금융"], ["1978년 생긴 금호의 건설 회사 이름은?", "금호건설", "금호산업", "금호개발", "광주건설"], ["1988년 금호가 하늘길을 연 회사는?", "아시아나항공", "금호항공", "호남항공", "광주항공"], ["1992년 광주고속이 바꾼 새 이름은?", "금호고속", "금호익스프레스", "아시아나고속", "광주여객"], ["금호고속 버스 로고 속 동물은?", "거북이", "독수리", "말", "호랑이"], ["금호고속 거북이 로고가 처음 쓰인 해는?", "1970년", "1960년", "1980년", "1990년"], ["1992년 광주에 문을 연 국내 최대 규모의 시설은?", "광주종합버스터미널", "광주공항 여객터미널", "광주역 신역사", "광주 고속도로 휴게소"], ["광주종합버스터미널의 지금 이름은?", "유·스퀘어", "광주스퀘어", "금호플라자", "아시아나센터"], ["유·스퀘어의 '유(U)'에 담긴 뜻은?", "You와 Youth", "Union과 Unity", "Urban과 Up", "Unique와 Universe"], ["유·스퀘어는 어느 도시에 있을까?", "광주", "서울", "대전", "전주"], ["2001년 문을 연, 금호건설이 지은 공항은?", "인천국제공항", "김포국제공항", "제주국제공항", "양양국제공항"], ["금호건설이 인천국제공항 건설에서 맡지 않은 것은?", "공항 철도 열차 제작", "여객터미널", "관제탑", "활주로"], ["다음 중 금호건설이 지은 건축물이 아닌 것은?", "동대문디자인플라자(DDP)", "인천국제공항", "한남더힐", "건대 스타시티"], ["금호건설이 베트남 호찌민에 지은 건축물은?", "금호아시아나플라자", "아시아나타워", "금호센트럴파크", "아테라플라자"], ["2001년 금호건설이 내놓은 주상복합 브랜드는?", "리첸시아", "아테라", "어울림", "금호타운"], ["1988년 금호건설의 첫 주거 브랜드는?", "금호타운", "아테라", "리첸시아", "어울림"], ["1999년 금호건설의 주거 브랜드는?", "금호베스트빌", "아테라", "리첸시아", "금호타운"], ["2003년 금호건설의 주거 브랜드는?", "어울림", "아테라", "리첸시아", "금호타운"], ["2024년 금호건설이 내놓은 새 주거 브랜드는?", "아테라", "어울림", "리첸시아", "금호베스트빌"], ["아테라(ARTERA)는 어떤 말들을 합친 이름일까?", "예술(ART)·대지(TERRA)·시대(ERA)", "예술(ART)·하늘(TERRA)·영원(ERA)", "건축(ARCH)·테라스(TERRACE)·지역(AREA)", "아트(ART)·기술(TECH)·공간(AREA)"], ["아테라의 영문 표기로 맞는 것은?", "ARTERA", "ARTERRA", "ATERRA", "ARTEA"], ["2006년 금호는 창립 몇 주년을 맞았을까?", "60주년", "50주년", "70주년", "80주년"], ["2027년, 금호건설은 창립 몇 주년일까?", "60주년", "80주년", "70주년", "90주년"], ["아카이브 로비의 '80'은 무엇으로 만들었을까?", "금호의 사진 353장", "금호고속 버스 모형", "금호건설 건물 모형", "80년 신문 기사"], ["금호 아카이브의 전시관은 모두 몇 개일까?", "5개", "3개", "4개", "6개"], ["아카이브 제1관의 이름은?", "열다", "펴다", "뛰다", "잇다"], ["특별관 Ⅰ '짓다'에서 볼 수 있는 것은?", "금호건설이 지은 건축물", "금호고속 버스와 터미널", "아시아나항공 비행기", "창업 초기 사진"], ["특별관 Ⅱ '잇다'에서 볼 수 있는 것은?", "금호의 버스와 터미널", "금호건설이 지은 건축물", "아시아나항공 비행기", "창업 초기 사진"], ["2014년부터 전라남도와 금호고속이 운영한 관광 순환버스는?", "남도한바퀴", "남도투어", "전남한바퀴", "호남여행버스"], ["2020년 금호고속의 고속버스 사업을 맡은 회사는?", "금호익스프레스", "금호모빌리티", "금호버스", "금호트래블"], ["2021년 금호산업이 바꾼 새 이름은?", "금호건설", "금호E&C", "금호개발", "금호산업건설"], ["금호가 1960년 이전 초창기 했던 사업 아닌 것은?", "금호유통", "나주정미소", "전남제사", "고려도자"]];   /* each: the question, the right answer, then three wrong ones (shuffled when shown) */
-  function girlLoad() { GIRL.loading = true;
+  function girlLoad(S) { S.loading = true;
     if (!gltfLoader && THREE.GLTFLoader) { gltfLoader = new THREE.GLTFLoader(); if (window.MeshoptDecoder) gltfLoader.setMeshoptDecoder(window.MeshoptDecoder); }
     if (!gltfLoader) return;
-    gltfLoader.load(R("assets/girl.glb?v=5"), (g) => { GIRL.loading = false; if (mode !== "outside") return;
+    gltfLoader.load(R("assets/girl.glb?v=5"), (g) => { S.loading = false; if (mode !== "outside") return;
       const m = g.scene, G = new THREE.Group(); { let hh = 0; m.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; hh = Math.max(hh, b.max.y - b.min.y); } }); m.scale.setScalar(hh > 0.2 && hh < 5 ? 1.36 / hh : 1.05); }   /* as tall as 쿠모 out here (1.35 m), scaled evenly: height and build together */   /* as tall as 쿠모 */ m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (o.material && o.material.map) { o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.3; } } }); G.add(m);   /* a soft glow of her own, as she looks under the library lamps, so the face reads clean outdoors too */
-      const pk = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.4, 0.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.y = 0.7; pk.userData.idx = "npcGirl"; G.add(pk); pickables.push(pk);
+      const pk = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.4, 0.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.y = 0.7; pk.userData.idx = S.idx; G.add(pk); pickables.push(pk);
       { const bt = canvasTex(64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,0.62)"); gr.addColorStop(0.6, "rgba(0,0,0,0.28)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
         const bl = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false })); bl.rotation.x = -Math.PI / 2; bl.position.y = 0.13; bl.renderOrder = 2; G.add(bl); }
-      G.position.set(GIRL.tx, 0.02, GIRL.tz); world.add(G); GIRL.g = G; GIRL.world = world; GIRL.mix = new THREE.AnimationMixer(m);
+      G.position.set(S.tx, 0.02, S.tz); world.add(G); S.g = G; S.world = world; S.mix = new THREE.AnimationMixer(m);
       const clip = (re) => g.animations.find((c) => re.test(c.name)), W = clip(/walk/i), I = clip(/idle|stand/i), T = clip(/talk/i);   /* walking, standing (her rest pose when there is no clip for it), talking */
-      if (W) { GIRL.aW = GIRL.mix.clipAction(W); GIRL.aW.play(); GIRL.aW.setEffectiveWeight(0); }
-      if (T) { GIRL.aT = GIRL.mix.clipAction(T); GIRL.aT.play(); GIRL.aT.setEffectiveWeight(0); }
-      if (I) { GIRL.aI = GIRL.mix.clipAction(I); GIRL.aI.play(); GIRL.aI.setEffectiveWeight(1); } },
-      undefined, () => { GIRL.loading = false; GIRL.fail = true; }); }
-  function girlStep(dt) {
+      if (W) { S.aW = S.mix.clipAction(W); S.aW.play(); S.aW.setEffectiveWeight(0); }
+      if (T) { S.aT = S.mix.clipAction(T); S.aT.play(); S.aT.setEffectiveWeight(0); }
+      if (I) { S.aI = S.mix.clipAction(I); S.aI.play(); S.aI.setEffectiveWeight(1); } },
+      undefined, () => { S.loading = false; S.fail = true; }); }
+  function girlStepOne(S, dt) {
     if (mode !== "outside" || !world || !document.documentElement.classList.contains("arrived")) return;   /* fetched only once the park is open: no longer a wait at the start */
-    if (!GIRL.g || GIRL.world !== world) { GIRL.g = null; if (!GIRL.loading && !GIRL.fail && world.children.length > 20) girlLoad(); return; }
-    const G = GIRL.g, far = Math.hypot(cam.x - G.position.x, cam.z - G.position.z) > 70; let moving = false;
-    if (GIRL.talk) { const a = Math.atan2(cam.x - G.position.x, cam.z - G.position.z); G.rotation.y += wrapAngle(a - G.rotation.y) * Math.min(1, dt * 6); }
-    else if (GIRL.wait > 0) GIRL.wait -= dt;
-    else { const dx = GIRL.tx - G.position.x, dz = GIRL.tz - G.position.z, d = Math.hypot(dx, dz);
-      if (d < 0.15) { GIRL.wait = 2 + Math.random() * 4; GIRL.tx = GIRL_AREA[0] + Math.random() * (GIRL_AREA[1] - GIRL_AREA[0]); GIRL.tz = GIRL_AREA[2] + Math.random() * (GIRL_AREA[3] - GIRL_AREA[2]); }
+    if (!S.g || S.world !== world) { S.g = null; if (!S.loading && !S.fail && world.children.length > 20) girlLoad(S); return; }
+    const G = S.g, far = Math.hypot(cam.x - G.position.x, cam.z - G.position.z) > 70; let moving = false;
+    if (S.talk) { const a = Math.atan2(cam.x - G.position.x, cam.z - G.position.z); G.rotation.y += wrapAngle(a - G.rotation.y) * Math.min(1, dt * 6); }
+    else if (S.wait > 0) S.wait -= dt;
+    else { const dx = S.tx - G.position.x, dz = S.tz - G.position.z, d = Math.hypot(dx, dz);
+      if (d < 0.15) { S.wait = 2 + Math.random() * 4; S.tx = S.area[0] + Math.random() * (S.area[1] - S.area[0]); S.tz = S.area[2] + Math.random() * (S.area[3] - S.area[2]); }
       else { const v = Math.min(d, 0.9 * dt); G.position.x += dx / d * v; G.position.z += dz / d * v; G.rotation.y += wrapAngle(Math.atan2(dx, dz) - G.rotation.y) * Math.min(1, dt * 5); moving = true; } }
-    GIRL.gt = (GIRL.gt || 0) - dt; if (GIRL.gt <= 0) { GIRL.gt = 0.25; try { GIRL.gy = tpGround(G.position.x, G.position.z) || 0; } catch (e) { GIRL.gy = 0; } } G.position.y += ((GIRL.gy || 0) + 0.02 - G.position.y) * Math.min(1, dt * 10);   /* stands on the raised pavement as 쿠모 does, feet not sunk in it */
-    GIRL.ww += ((moving ? 1 : 0) - GIRL.ww) * Math.min(1, dt * 5); { const qd = $("quizDlg"), nd = $("npcDlg"); GIRL.tw = (GIRL.tw || 0) + (((GIRL.talk && ((nd && !nd.hidden) || (qd && !qd.hidden))) ? 1 : 0) - (GIRL.tw || 0)) * Math.min(1, dt * 4); }   /* talking while her box is open */
-    if (GIRL.aW) GIRL.aW.setEffectiveWeight(GIRL.ww); if (GIRL.aT) GIRL.aT.setEffectiveWeight(0); if (GIRL.aI) GIRL.aI.setEffectiveWeight(1 - GIRL.ww);   /* no talking gestures: she just stands and chats */
-    if (GIRL.mix && !far) GIRL.mix.update(dt); }   /* far off: her steps are not worked out */
+    S.gt = (S.gt || 0) - dt; if (S.gt <= 0) { S.gt = 0.25; try { S.gy = tpGround(G.position.x, G.position.z) || 0; } catch (e) { S.gy = 0; } } G.position.y += ((S.gy || 0) + 0.02 - G.position.y) * Math.min(1, dt * 10);   /* stands on the raised pavement as 쿠모 does, feet not sunk in it */
+    S.ww += ((moving ? 1 : 0) - S.ww) * Math.min(1, dt * 5); { const qd = $("quizDlg"), nd = $("npcDlg"); S.tw = (S.tw || 0) + (((S.talk && ((nd && !nd.hidden) || (qd && !qd.hidden))) ? 1 : 0) - (S.tw || 0)) * Math.min(1, dt * 4); }   /* talking while her box is open */
+    if (S.aW) S.aW.setEffectiveWeight(S.ww); if (S.aT) S.aT.setEffectiveWeight(0); if (S.aI) S.aI.setEffectiveWeight(1 - S.ww);   /* no talking gestures: she just stands and chats */
+    if (S.mix && !far) S.mix.update(dt); }
+  function girlStep(dt) { girlStepOne(GIRL, dt); girlStepOne(GIRL2, dt); }   /* two of her: at the crossing (the wall of congratulations) and by the wish fountain (her quiz) */   /* far off: her steps are not worked out */
   function airGot() { try { return sessionStorage.getItem("kumhoAirGot") === "1"; } catch (e) { return false; } }   /* the aerial view: locked until 아라's quiz is passed (8 of 10) */
   function quizTried() { try { return sessionStorage.getItem("kumhoQuizTry") === "1"; } catch (e) { return false; } }
   /* walk 쿠모 up to someone to talk: he stops a little off to one side and the camera looks past his shoulder, so both faces show (not one hidden behind the other) */
   function talkMove(G, dist, go) { const gx = G.position.x, gz = G.position.z, d = Math.hypot(cam.x - gx, cam.z - gz) || 1, ux = (cam.x - gx) / d, uz = (cam.z - gz) / d, a = 0.5;
     const rx = ux * Math.cos(a) - uz * Math.sin(a), rz = ux * Math.sin(a) + uz * Math.cos(a), sx = gx + rx * dist, sz = gz + rz * dist;
     moveTo({ x: sx, z: sz, yaw: Math.atan2(-(gx - sx), -(gz - sz)) + 0.42, pitch: 0.06 }); setTimeout(go, d > dist + 1.2 ? 1300 : 450); }
-  function girlTalk() { const G = GIRL.g, qd = $("quizDlg"), nd = $("npcDlg"), qOpen = qd && !qd.hidden; if (GIRL.talk && !qOpen && (!nd || nd.hidden)) GIRL.talk = false;   /* a talk that ended some other way no longer leaves her deaf */
-    if (!G || GIRL.talk || qOpen) return; GIRL.talk = true; const d = Math.hypot(cam.x - G.position.x, cam.z - G.position.z);
-    const quiz = () => airGot() ? girlMenu() : npcSay(quizTried() ? ["또 왔네, 쿠모? 다시 도전해 볼래?", "10문제 중 8문제 이상 맞히면 하늘을 나는 물약을 줄게. 이번엔 할 수 있어!"]
-      : ["쿠모, 하늘에서 아테라 타운 본 적 있어? 나한테 하늘을 나는 물약이 있거든.", "내가 금호 역사 문제 10개를 낼게. 8문제 이상 맞히면 물약 줄게! 준비됐지?"], () => quizStart(), "아라");
-    const pickOne = () => { const G2 = OUT.gb; if (!G2) { quiz(); return; } const el = G2.box(`<h3>아라</h3><div class="note" style="font-size:15px;color:#f3e6c4">쿠모, 뭐 할래?</div><div class="row"><button type="button" class="p a1">✍ 축하 글 남기기</button><button type="button" class="a2">❓ 금호 퀴즈</button></div>`);
-      el.querySelector(".a1").onclick = () => { GIRL.talk = false; G2.write(); }; el.querySelector(".a2").onclick = () => { el.hidden = true; quiz(); }; el.querySelector(".x").addEventListener("click", () => { GIRL.talk = false; }); };
-    const go = () => npcSay(["야, 쿠모! 금호 80주년 축하 글 남겨 봤어?", "아카이브 벽에 있는 ‘축하의 벽’ 보이지? 황금 점이 반짝이는 빈 칸을 누르거나, 정류장 뒤 유리판의 ‘축하 글 남기기’를 누르면 돼.", "구글 계정으로 로그인하고 이름이랑 축하 글을 쓰면, 고른 칸에 황금 글씨로 딱 새겨져! 쓴 칸을 누르면 크게 볼 수도 있어."], pickOne, "아라");
+  function girlTalk() { const G = GIRL.g, nd = $("npcDlg"); if (GIRL.talk && (!nd || nd.hidden)) GIRL.talk = false;   /* 아라 at the crossing: the wall of congratulations */
+    if (!G || GIRL.talk) return; GIRL.talk = true;
+    const pick = () => { GIRL.talk = false; const G2 = OUT.gb; if (!G2) return; const el = G2.box(`<h3>아라</h3><div class="note" style="font-size:15px;color:#f3e6c4">지금 축하 글 남겨 볼래?</div><div class="row"><button type="button" class="p a1">✍ 축하 글 남기기</button><button type="button" class="a3">벽 전체 보기</button><button type="button" class="a2">다음에</button></div>`);
+      el.querySelector(".a1").onclick = () => G2.write(); el.querySelector(".a3").onclick = () => { el.hidden = true; G2.wall(); }; el.querySelector(".a2").onclick = () => { el.hidden = true; }; };
+    const go = () => npcSay(["야, 쿠모! 금호 80주년 축하 글 남겨 봤어?", "아카이브 벽 전체가 ‘축하의 벽’이야. 벽을 누르면 모든 칸이 한눈에 보이고, 칸을 누르면 그 글을 자세히 볼 수 있어.", "금빛 점이 반짝이는 빈 칸을 골라 구글 계정으로 로그인하고 이름이랑 축하 글을 쓰면, 그 칸에 황금 글씨로 새겨져! 정류장 유리의 안내판으로도 쓸 수 있어."], pick, "아라");
+    talkMove(G, 2.2, go); }
+  function girlTalk2() { const G = GIRL2.g, qd = $("quizDlg"), nd = $("npcDlg"), qOpen = qd && !qd.hidden; if (GIRL2.talk && !qOpen && (!nd || nd.hidden)) GIRL2.talk = false;   /* 아라 by the wish fountain: her quiz, as it always was */
+    if (!G || GIRL2.talk || qOpen) return; GIRL2.talk = true;
+    const go = () => airGot() ? girlMenu() : npcSay(quizTried() ? ["또 왔네, 쿠모? 다시 도전해 볼래?", "10문제 중 8문제 이상 맞히면 하늘을 나는 물약을 줄게. 이번엔 할 수 있어!"]
+      : ["야, 쿠모! 너 금호 아카이브에 갔다 왔지?", "쿠모, 하늘에서 아테라 타운 본 적 있어? 나한테 하늘을 나는 물약이 있거든.", "내가 금호 역사 문제 10개를 낼게. 8문제 이상 맞히면 물약 줄게! 준비됐지?"], () => quizStart(), "아라");
     talkMove(G, 2.2, go); }
   // ---- 금호건설 직원 at the front of 아테라 타운: tells 금호건설's story and ARTERA's ----
   const STAFF = { g: null, world: null, loading: false, fail: false, mix: null, aT: null, aR: null, tw: 0, x: 8, z: -101.2, talk: false, aW: null, ww: 0, tx: 8, tz: -101.2, wait: 3 };   /* by the 금호건설 history signs, where 아라 used to stand */
@@ -12302,7 +12339,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   function quizBox() { let el = $("quizDlg"); if (!el) { quizStart.css(); el = $("quizDlg"); } return el; }
   function girlMenu() { const el = quizBox(); el.dataset.done = "";
     el.innerHTML = `<div class="nm">아라</div><div class="q" style="font-weight:600">하늘을 나는 물약은 벌써 마셨지? 오른쪽 아이템 칸의 ✈ 항공뷰를 누르면 하늘에서 아테라 타운을 내려다볼 수 있어! 퀴즈를 또 풀어 봐도 좋고.</div><div class="ft"><button type="button" class="x">다음에</button><button type="button" class="qz">퀴즈 한 번 더</button><button type="button" class="nx">✈ 항공뷰 해볼래</button></div>`; el.hidden = false;
-    const close = () => { el.hidden = true; GIRL.talk = false; };
+    const close = () => { el.hidden = true; GIRL.talk = false; GIRL2.talk = false; };
     el.querySelector(".x").onclick = (e) => { e.stopPropagation(); close(); }; el.querySelector(".qz").onclick = (e) => { e.stopPropagation(); close(); GIRL.talk = true; quizStart(); };
     el.querySelector(".nx").onclick = (e) => { e.stopPropagation(); close(); setTimeout(() => setAir(true), 250); }; }
   function airUnlock() { try { sessionStorage.setItem("kumhoAirGot", "1"); } catch (e) {} AIR.fresh = true; airBtn(); }
@@ -12315,7 +12352,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       el = document.createElement("div"); el.id = "quizDlg"; el.hidden = true; document.body.appendChild(el); ["pointerdown", "pointerup", "wheel", "touchstart"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true })); };
   function quizStart() { const pick = QUIZ.map((q, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).slice(0, 10).map((x) => QUIZ[x[1]]); let n = 0, score = 0;
     let el = quizBox();
-    const close = () => { el.hidden = true; GIRL.talk = false; };
+    const close = () => { el.hidden = true; GIRL.talk = false; GIRL2.talk = false; };
     const show = () => { const Q = pick[n], ch = Q.slice(1).map((t, k) => [Math.random(), t, k === 0]).sort((a, b) => a[0] - b[0]);
       el.innerHTML = `<div class="nm">아라</div><div class="pg">${n + 1} / 10</div><div class="q">Q${n + 1}. ${Q[0]}</div><div class="ch">${ch.map((c, k) => `<button type="button" data-k="${k}">${c[1]}</button>`).join("")}</div><div class="fb"></div><div class="ft"><button type="button" class="x">그만할래</button></div>`; el.hidden = false;
       el.querySelector(".x").onclick = (e) => { e.stopPropagation(); close(); };
@@ -12334,14 +12371,14 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   const NARW = { tex: null, t: 0, list: new Map() };
   function narwTex() { if (!NARW.tex) NARW.tex = canvasTex(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 10; g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.moveTo(40, 14); g.lineTo(88, 14); g.lineTo(88, 62); g.lineTo(112, 62); g.lineTo(64, 116); g.lineTo(16, 62); g.lineTo(40, 62); g.closePath(); g.fill(); }); return NARW.tex; }
   function npcArrows(dt) { NARW.t += dt; const ok = mode === "outside" && !(AIR && (AIR.on || AIR.out)) && !RIDE.on && !document.querySelector(".tutBox"), dlg = ($("npcDlg") && !$("npcDlg").hidden) || ($("quizDlg") && !$("quizDlg").hidden);
-    [[NPC.g, NPC.talk], [GIRL.g, GIRL.talk], [STAFF.g, STAFF.talk]].forEach(([G, talk]) => { if (!G) return; let a = NARW.list.get(G);
+    [[NPC.g, NPC.talk], [GIRL.g, GIRL.talk], [GIRL2.g, GIRL2.talk], [STAFF.g, STAFF.talk]].forEach(([G, talk]) => { if (!G) return; let a = NARW.list.get(G);
       if (!a) { narwTex();
         G.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(G); a = new THREE.Sprite(new THREE.SpriteMaterial({ map: NARW.tex, transparent: true, depthWrite: false, opacity: 0 })); a.scale.set(0.42, 0.42, 1); a.userData.y = Math.min(2.6, Math.max(1.4, bb.max.y - G.position.y)) + 0.45; a.renderOrder = 20; G.add(a); NARW.list.set(G, a); }
       const d = Math.hypot(cam.x - G.position.x, cam.z - G.position.z), on = ok && !talk && !dlg && d < 14, m = a.material;
       m.opacity += ((on ? 0.85 : 0) - m.opacity) * Math.min(1, dt * 5); a.visible = m.opacity > 0.02; a.position.y = a.userData.y + Math.sin(NARW.t * 3.2) * 0.08; });
     spotArrows(dt, ok && !dlg && !HOOP && !(TP && TP.sit)); }
   /* the same arrow over everything else out there that answers a tap: the swing, the puzzle, the fountain, the hoop, the kiosks, the screen, the signs, the doors, the buses… one per thing (a row of boards gets one each) */
-  const SPOT_SKIP = new Set(["npcGrandpa", "npcGirl", "npcStaff", "coin", "seat", "outApt"]);
+  const SPOT_SKIP = new Set(["npcGrandpa", "npcGirl", "npcGirl2", "npcStaff", "coin", "seat", "outApt"]);
   function spotArrows(dt, ok) { const L = NARW.spots;
     if (!L || NARW.sw !== world || NARW.sn !== pickables.length) { if (L) L.forEach((a) => { if (a.parent) a.parent.remove(a); }); const out = (NARW.spots = []), cells = new Set(), bb = new THREE.Box3(); NARW.sw = world; NARW.sn = pickables.length; if (mode !== "outside" || !world) return; world.updateMatrixWorld(true);
       const put = (x, y, z, k, sc) => { const a = new THREE.Sprite(new THREE.SpriteMaterial({ map: NARW.tex, transparent: true, depthWrite: false, depthTest: false, opacity: 0 })); a.scale.set(sc, sc, 1); a.position.set(x, y, z); a.userData = { y, r: k }; a.renderOrder = 20; a.visible = false; world.add(a); out.push(a); };
@@ -12395,7 +12432,6 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       { k: "swing", n: "플레이네이처", d: "그네를 눌러 앉으면 아테라를 바라보며 흔들흔들.", r: [270, 330, 520, 500], at: [-14.5, -40.2], st: [-14.5, -34] },
       { k: "mini", n: "미니버스", d: "미니버스를 타 보세요. 동전 10개를 모두 던지면 탑승권을 얻어요.", r: [525, 385, 655, 492], at: [-4, -63], st: [-4, -57.5] },
       { k: "kiosk", n: "아카이브 키오스크", d: "각 관의 사진을 골라 크게 보고 설명도 읽어요.", r: [330, 575, 472, 668], at: [-31, -33], st: [-31, -26.8] },
-      { k: "spot", n: "틀린 그림 찾기", d: "금호고속·금호건설 사진 12장에서 다른 곳 3군데를 찾아요. 5장을 찾으면 미니버스 탑승권!", r: [577, 609, 667, 697], at: [SPOT_AT[0], SPOT_AT[1]], st: [SPOT_AT[0], SPOT_AT[1] + 3.6] },
       { k: "race", n: "80주화 레이스", d: "미니버스와 미니택시를 얻으면 할 수 있는 미니버스 타임어택! 아테라 타운 트랙 한 바퀴를 가장 빨리 돌아 보세요.", r: [1185, 589, 1258, 677], at: [TRACK_AT[0], TRACK_AT[1]], st: [TRACK_AT[0], TRACK_AT[1] + 4.6] },
       { k: "pz", n: "사진 퍼즐", d: "조각을 밀어 금호의 사진을 맞춰 보세요.", r: [474, 572, 578, 700], at: pz ? [pz.x, pz.z] : [12, -32], st: pz ? [pz.x, pz.z + 6] : [12, -26] },
       { k: "coin", n: "스텔라가든 · 소원분수", d: "공원 곳곳의 동전(지도 1~10)을 주워 분수에 던져 소원을 빌어요.", r: [640, 395, 910, 575], at: [57.5, -64.6], st: [57.5, -54] },
@@ -12415,7 +12451,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   function mapXY(x, z) { let sw = 0, su = 0, sv = 0; for (const [ax, az, u, v] of MAP_ANCH) { const d2 = (x - ax) ** 2 + (z - az) ** 2; if (d2 < 1) return [u, v]; const w = 1 / (d2 * d2); sw += w; su += w * u; sv += w * v; }
     return [Math.max(10, Math.min(MAP_W - 10, su / sw)), Math.max(10, Math.min(MAP_H - 10, sv / sw))]; }
   function mapSVG(mini) { const pc = (v, t) => (v / t * 100).toFixed(2) + "%";
-    let h = `<div class="pm" style="position:relative;width:100%;height:100%"><img src="${R("assets/park-map.jpg")}?v=9" alt="아테라 타운 안내도" style="width:100%;height:100%;display:block;object-fit:cover" draggable="false">`;
+    let h = `<div class="pm" style="position:relative;width:100%;height:100%"><img src="${R("assets/park-map.jpg")}?v=10" alt="아테라 타운 안내도" style="width:100%;height:100%;display:block;object-fit:cover" draggable="false">`;
     if (!mini) MAP_SPOTS().forEach((p) => { const [x0, y0, x1, y1] = p.r; h += `<div class="mk" data-k="${p.k}" style="position:absolute;left:${pc(x0, MAP_W)};top:${pc(y0, MAP_H)};width:${pc(x1 - x0, MAP_W)};height:${pc(y1 - y0, MAP_H)}"></div>`; });
     if (false) h += `<div id="mapAra" style="position:absolute;width:15px;height:15px;margin:-7px 0 0 -7px;border-radius:50%;background:#ff5c9a;border:3px solid #fff;box-shadow:0 0 0 3px rgba(255,92,154,.35),0 2px 6px rgba(0,0,0,.4);pointer-events:none"><span style="position:absolute;left:50%;bottom:17px;transform:translateX(-50%);white-space:nowrap;font:800 12px/1 inherit;font-family:inherit;color:#fff;background:#ff5c9a;border-radius:999px;padding:3px 7px">아라</span></div>`;
     if (!mini) h += `<div id="mapMe" style="position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#f26a1f;border:3px solid #fff;box-shadow:0 0 0 3px rgba(242,106,31,.35),0 2px 6px rgba(0,0,0,.4);pointer-events:none"></div>`;
@@ -12983,7 +13019,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   }   // computers and pads: under the time-of-day chip
   function setAir(on) {
     if (mode !== "outside" || busy || on === AIR.on || AIR.out) return;
-    if (on && !airGot()) { taxiCSS(); taxiToast("🔒 항공뷰는 아직 잠겨 있어요 · 정류장 옆 횡단보도의 아라에게 말을 걸어 퀴즈를 8문제 이상 맞히면 열려요!", 4200); return; }
+    if (on && !airGot()) { taxiCSS(); taxiToast("🔒 항공뷰는 아직 잠겨 있어요 · 소원 분수대 앞의 아라에게 말을 걸어 퀴즈를 8문제 이상 맞히면 열려요!", 4200); return; }
     if (on && AIR.fresh) { AIR.fresh = false; } if (on) AIR.tipT = performance.now();
     anim = null; hold = null; if (auto.on) setAuto(false); VK.v = 0;
     AIR.from = { x: cam.x, z: cam.z, y: cam.y, yaw: cam.yaw, pitch: cam.pitch }; AIR.t = 0;
@@ -13766,10 +13802,10 @@ body #mapBtn[hidden],body #hbBtn[hidden],body #ezBtn[hidden],body #bookBtn[hidde
   const SLOTS = [["slMap", "지도", ["mapBtn", "invMap"], "kumhoMapGot", "map", "🗺 지도 : 길 건너편에 있는 캐릭터(도서관 할아버지)에게 말을 걸면 받을 수 있어요."],
     ["slHb", "헤리티지북", ["hbBtn", "bookBtn", "invHb"], "kumhoHeritageGot", "heritage", "📖 헤리티지북 : 금호도서관에 들어가 사서 할아버지를 만나면 받을 수 있어요."],
     ["slEz", "쉬운 책", ["ezBtn", "easyBtn", "invEz"], "kumhoEasyGot", "easy", "📗 쉬운 책 : 헤리티지북을 받은 뒤 금호도서관 2층 오른쪽 끝 책장에서 찾을 수 있어요."],
-    ["slBus", "미니버스", ["invBus"], "kumhoBusGot", "minibus", "🚌 미니버스 탑승권 : 사진 퍼즐 옆 ‘틀린 그림 찾기’에서 5장을 찾거나, 소원 동전 10개를 분수에 던지거나, 엔조이코트 농구 3단계를 통과하거나, 사진 퍼즐 3개를 맞추면 얻어요."],
+    ["slBus", "미니버스", ["invBus"], "kumhoBusGot", "minibus", "🚌 미니버스 탑승권 : 소원 동전 10개를 분수에 던지거나, 엔조이코트 농구 3단계를 통과하거나, 사진 퍼즐 3개를 맞추면 얻어요."],
     ["slTk", "승차권", ["invTk"], "kumhoTicket", "ticket", "🎫 미니택시 승차권 : 미니버스 탑승권을 얻은 뒤 유·스퀘어 안 무인발권기에서 받을 수 있어요."],
     ["slGd", "아테라\n안내서", ["guideBtn"], "kumhoGuideGot", "guide", "🏠 아테라 안내서 : 공원 뒤 아테라 아파트의 쿠모의 집에 들어가 안내서를 누르면 얻어요."],
-    ["slAir", "항공뷰", [], "kumhoAirGot", "air", "✈ 항공뷰 : 정류장 옆 횡단보도의 아라에게 말을 걸어 금호 퀴즈를 8문제 이상 맞히면 열려요. 열리면 이 칸을 눌러 하늘로 올라가요!"],
+    ["slAir", "항공뷰", [], "kumhoAirGot", "air", "✈ 항공뷰 : 소원 분수대 앞의 아라에게 말을 걸어 금호 퀴즈를 8문제 이상 맞히면 열려요. 열리면 이 칸을 눌러 하늘로 올라가요!"],
     ["slCg", "80주화", [], "kumhoCgGot", "coin80", "🪙 80주화 레이스 : 미니버스와 미니택시를 모두 얻은 뒤, 대형 전광판 오른쪽 미니 트랙을 눌러 미니버스로 한 바퀴를 완주하면 80주화를 받아요. 동전을 누르면 언제든 다시 도전할 수 있어요!"]];
   if (PARKP) { const st = document.createElement("style"); st.textContent = ".invSlot{white-space:pre-line;position:fixed;z-index:44;width:54px;height:54px;padding:0;margin:0;border-radius:14px;border:1.5px dashed rgba(240,226,196,.55);background:rgba(18,20,24,.22);color:rgba(244,234,214,.9);font:700 10.5px/1.25 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;text-align:center;word-break:keep-all;cursor:pointer;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.6)}.invSlot[hidden]{display:none}.invSlot:hover{border-color:#c9a86a;background:rgba(201,168,106,.18)}#slCg:not(.got){border-color:rgba(236,198,108,.85);color:#f3d27a}#slGd.got{background-size:26px;background-position:center 4px}.invSlot.got{border:1px solid rgba(201,168,106,.7);background:rgba(18,20,24,.34) var(--ico) center 6px/34px no-repeat;color:#fff;align-items:flex-end;padding-bottom:5px;font-size:9px}"; document.head.appendChild(st); }
   const slot = (S) => { let b = $(S[0]); if (!b) { b = document.createElement("button"); b.type = "button"; b.id = S[0]; b.className = "invSlot"; b.textContent = S[1]; b.title = S[1] + " (아직 없음)"; document.body.appendChild(b); stop(b);
