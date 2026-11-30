@@ -3990,7 +3990,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const best = () => { try { return +(localStorage.getItem("kumhoTowerBest") || 0); } catch (e) { return 0; } };
   const yTop = () => 1.2 + G.n * FH;   /* the roof of the building so far */
   function spawn() { const band = (G.n + 1) % 10 === 0 ? "art" : (G.n + 1) % 5 === 0;   /* every 10th floor is the orange ARTERA floor */ const o = slab(G.w, band); scene.add(o); G.cur = o; G.t = Math.random() * Math.PI * 2; G.st = "swing"; G.band = band; place(0); }
-  const swingSpeed = () => [0.85, 0.935, 1.03][Math.min(2, Math.floor(G.n / 20))];   /* one steady pace for each 20 floors: 10 % quicker at 20 and again at 40 */   /* slow for the first few floors, then faster the higher it goes */
+  const swingSpeed = () => G.n < 20 ? 0.85 : G.n < 30 ? 0.935 : 0.935 * Math.pow(1.1, Math.floor((G.n - 30) / 10) + 1);   /* 10 % quicker at 20, then from 30 another 10 % every 10 floors (30, 40, 50) */   /* slow for the first few floors, then faster the higher it goes */
   let AMP = 5.0;
   function place(dt) { G.t += dt * swingSpeed(); G.x = Math.sin(G.t) * AMP; const hy = yTop() + 2.6; G.cur.position.set(G.x, hy, 0); G.cur.rotation.z = Math.cos(G.t) * 0.03; }
   function release() { if (G.st !== "swing") return; G.st = "drop"; G.vy = 0; G.cur.rotation.z = 0; blip(420, 300, 0.08, "triangle", 0.08); }
