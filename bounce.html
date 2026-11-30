@@ -4063,7 +4063,11 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   // ---- sound: little synth blips (no files) ----
   let AC = null; const blip = (f0, f1, d, type = "sine", v = 0.12) => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {} };
 
-  const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };   /* phone haptics where the browser allows it */
+  const buzz = (() => { let sw = null, last = 0; const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    /* haptics: navigator.vibrate where the browser has it (Android); on iPhone (iOS 18 and later) Safari has no vibrate, but toggling a hidden switch control gives the system's own light tap */
+    return (p) => { try { if (navigator.vibrate) { navigator.vibrate(p); return; } if (!ios) return; const now = performance.now(); if (now - last < 60) return; last = now;
+      if (!sw) { const l = document.createElement("label"), i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); l.appendChild(i); l.style.cssText = "position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;pointer-events:none"; document.body.appendChild(l); sw = l; }
+      const n = Array.isArray(p) ? Math.min(3, Math.ceil(p.length / 2)) : 1; for (let k = 0; k < n; k++) setTimeout(() => sw.click(), k * 90); } catch (e) {} }; })();
   // ---- controls ----
   const jump = () => { if (!P.run) return; if (!P.fly && P.jumps === 0 && P.z <= PAD1 + PERFECT && P.z > PAD1 - 0.4 && P.y - gnd(P.z) < 0.08) { const tip = P.z <= PAD1 + TIP; P.vy = tip ? 13 : 11; P.fsp = tip ? 23 : 20; P.jumps = 2; P.fly = true; if (tip) { pop("PERFECT! −1초", true); P.bonus += 1; buzz([30, 40, 30]); } else { buzz(25); pop("조금 일러요!", false); } blip(400, tip ? 1200 : 900, 0.45, "triangle", 0.15); return; }   /* green flies far but not far enough; only the purple tip clears the pit */
     if (P.y - gnd(P.z) < 0.05 && P.jumps === 0) { P.vy = 11.2; P.jumps = 2; blip(300, 700, 0.18, "triangle"); buzz(15); } };   /* one jump from the floor, no second jump in the air */
