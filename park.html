@@ -4333,6 +4333,8 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
 
   /* ---------- renderer ---------- */
   const canvas = $("stage");
+  { const IOSC = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   /* iPhone/iPad: no texture larger than 1024 px. three.js shrinks any bigger picture before it goes to the GPU, so the park's many 2048 px pictures take a quarter of the memory (Safari closes a page that runs out) */
+    if (IOSC) [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach((C) => { if (!C || C.prototype.__cap) return; const gp = C.prototype.getParameter; C.prototype.getParameter = function (p) { const v = gp.call(this, p); return p === 0x0D33 || p === 0x851C ? Math.min(v, 1024) : v; }; C.prototype.__cap = 1; }); }
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); { const IOSP = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); if (IOSP) { window.addEventListener("unload", () => {}); window.addEventListener("pagehide", () => { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }); } }   /* iPhone/iPad: never keep this page in the back-forward cache, and free its 3D memory the moment it is left, so the next page (park ↔ game) has room */
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputEncoding = THREE.sRGBEncoding;
