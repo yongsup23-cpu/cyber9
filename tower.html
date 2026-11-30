@@ -3896,7 +3896,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
 (function () {
   const $ = (id) => document.getElementById(id), FONT = '"Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
   const canvas = $("stage"), renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); { const IOSP = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); if (IOSP) { window.addEventListener("unload", () => {}); window.addEventListener("pagehide", () => { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }); } }   /* iPhone/iPad: never keep this page in the back-forward cache, and free its 3D memory the moment it is left, so the next page (park ↔ game) has room */
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, innerWidth < 900 ? 1.5 : 1.75)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) ? 1.25 : innerWidth < 900 ? 1.5 : 1.75));   /* iPhone/iPad: a lighter drawing buffer */ renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.NoToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xffe6c4, 60, 140);
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
@@ -4044,7 +4044,9 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); release(); });
   addEventListener("keydown", (e) => { if (e.repeat || (e.target && e.target.tagName === "INPUT")) return; if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowDown") { e.preventDefault(); if (!$("start").hidden) start(); else if (!$("over").hidden) start(); else release(); } });
   $("goBtn").addEventListener("click", start); $("againBtn").addEventListener("click", start);
-  function leave() { try { sessionStorage.setItem("kumhoPageGo", JSON.stringify({ park: true, from: "tower", t: Date.now() })); } catch (e) {} if (window.kumhoHop) kumhoHop(); $("fade").classList.add("on"); setTimeout(() => location.replace("park.html"), 250); }
+  function leave() { try { sessionStorage.setItem("kumhoPageGo", JSON.stringify({ park: true, from: "tower", t: Date.now() })); } catch (e) {} if (window.kumhoHop) kumhoHop(); $("fade").classList.add("on");
+    setTimeout(() => { window.__leaving = true; try { scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } m.dispose(); }); }); renderer.dispose(); renderer.forceContextLoss(); canvas.width = canvas.height = 1; } catch (e) {}   /* hand every texture, buffer and the GL context back first, and give the iPad a moment to free them, before the heavy park loads */
+      setTimeout(() => location.replace("park.html"), 450); }, 250); }
   if (innerWidth < 600) $("exitBtn").textContent = "← 나가기";
   $("exitBtn").addEventListener("click", leave); $("exit2").addEventListener("click", leave); $("exit3").addEventListener("click", leave);
 
@@ -4052,7 +4054,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const ck = new THREE.Clock();
   function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); AMP = w / h < 0.8 ? 4.2 : 5.6; G.camR = Math.max(21, (AMP + W0 / 2 + 0.8) / (Math.tan(25 * Math.PI / 180) * w / h)); }   /* the whole swing fits across the screen, a narrower swing on a phone held upright */
   addEventListener("resize", resize); resize();
-  function frame() { requestAnimationFrame(frame); const dt = Math.min(0.05, ck.getDelta()); if (document.hidden) return;
+  function frame() { if (window.__leaving) return; requestAnimationFrame(frame); const dt = Math.min(0.05, ck.getDelta()); if (document.hidden) return;
     if (G.st === "swing") place(dt);
     else if (G.st === "drop" && G.cur) { G.vy -= 30 * dt; G.cur.position.y += G.vy * dt; if (G.cur.position.y <= yTop() + FH / 2) { G.cur.position.y = yTop() + FH / 2; land(); } }
     else if (G.st === "fall" && G.cur) { }
