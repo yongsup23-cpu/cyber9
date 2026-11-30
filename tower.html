@@ -3941,7 +3941,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     for (let i = 0; i < 11; i++) { const x = -90 + i * 18 + (i % 2) * 5, z = -85 - (i % 3) * 12, hh = 14 + (i % 4) * 5; const t = ft.clone(); t.needsUpdate = true; t.repeat.set(1, hh / 8); const b = add(new THREE.BoxGeometry(7, hh, 7), new THREE.MeshLambertMaterial({ map: t }), x, hh / 2, z); b.castShadow = false; b.receiveShadow = false; } }
 
   // ---- the floors: an ARTERA apartment storey, white walls with navy window bands; every fifth floor wears the orange band ----
-  const FH = 1.0, W0 = 6.55, D = 4.2, TOP = 100;   /* 100 floors now: the 60th still celebrates 금호건설 60주년 */   /* the footing 20 % wider again, so 60 floors are within reach; 60 floors for 금호건설 60 years */   /* storey height, starting width (left-right) and the fixed depth */
+  const FH = 1.0, W0 = 5.9, D = 4.2, TOP = 100;   /* the footing at 90 % of the old 6.55 */   /* 100 floors now: the 60th still celebrates 금호건설 60주년 */   /* the footing 20 % wider again, so 60 floors are within reach; 60 floors for 금호건설 60 years */   /* storey height, starting width (left-right) and the fixed depth */
   const wallT = (band) => tex(256, 128, (g, w, h) => { g.fillStyle = "#f8f5ee"; g.fillRect(0, 0, w, h); g.fillStyle = band ? "#f28a3b" : "#d9dde6"; g.fillRect(0, h - 14, w, 14);
       g.fillStyle = "#1d2a5a"; for (let i = 0; i < 2; i++) { const x = 18 + i * 128; g.fillRect(x, 22, 92, 66); g.fillStyle = "#8fc3ff"; g.fillRect(x + 6, 28, 38, 54); g.fillRect(x + 48, 28, 38, 54); g.fillStyle = "#1d2a5a"; }
       g.fillStyle = "rgba(255,255,255,.35)"; for (let i = 0; i < 2; i++) g.fillRect(24 + i * 128, 30, 10, 50); g.fillStyle = "#c9ced8"; g.fillRect(0, 96, w, 4); });
