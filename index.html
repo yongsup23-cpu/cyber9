@@ -5,9 +5,14 @@
 <script>/* found items (헤리티지북 · 쉬운 책 · 공원 안내도) last only while moving between the site's own pages: a reload or a fresh visit starts from the beginning */
 (function () { try { var h = +sessionStorage.getItem("kumhoHop") || 0; sessionStorage.removeItem("kumhoHop"); var nv = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null, reload = nv ? nv.type === "reload" : !!(performance.navigation && performance.navigation.type === 1), inSite = !!document.referrer && document.referrer.indexOf(location.origin) === 0;
   var carry = null; try { carry = JSON.parse(sessionStorage.getItem("kumhoItemsCarry") || "null"); } catch (e) {}
-  if (!(inSite || Date.now() - h < 120000) && !reload) ["kumhoHeritageGot", "kumhoEasyGot", "kumhoMapGot", "kumhoGuideGot", "kumhoTicket", "kumhoBusGot", "kumhoTaxiGot", "kumhoHoopDone", "kumhoCoinDone", "kumhoAirGot", "kumhoCgGot"].concat(["kumhoPz"]).forEach(function (k) { sessionStorage.removeItem(k); });
+  var gbBack = false; try { var gp = JSON.parse(sessionStorage.getItem("gbPend") || "null"); gbBack = !!gp && Date.now() - gp.t < 1800000; } catch (e) {}   /* back from the Google sign-in page: everything found is kept */
+  if (!(inSite || gbBack || Date.now() - h < 120000) && !reload) ["kumhoHeritageGot", "kumhoEasyGot", "kumhoMapGot", "kumhoGuideGot", "kumhoTicket", "kumhoBusGot", "kumhoTaxiGot", "kumhoHoopDone", "kumhoCoinDone", "kumhoAirGot", "kumhoCgGot"].concat(["kumhoPz"]).forEach(function (k) { sessionStorage.removeItem(k); });
   if (carry && Date.now() - carry.t < 120000) (carry.k || []).forEach(function (k) { sessionStorage.setItem(k, "1"); }); } catch (e) {}   /* items handed over by the page just left are always kept, whatever the browser says about where we came from */
   window.kumhoHop = function () { try { sessionStorage.setItem("kumhoHop", String(Date.now())); var got = ["kumhoHeritageGot", "kumhoEasyGot", "kumhoMapGot", "kumhoGuideGot", "kumhoTicket", "kumhoBusGot", "kumhoTaxiGot", "kumhoHoopDone", "kumhoCoinDone", "kumhoAirGot", "kumhoCgGot"].filter(function (k) { return sessionStorage.getItem(k) === "1"; }); sessionStorage.setItem("kumhoItemsCarry", JSON.stringify({ t: Date.now(), k: got })); } catch (e) {} }; })();</script>
+<script>/* iPhone/iPad sign-in comes back as #id_token=… : kept for the guestbook, and the address cleaned */
+(function () { try { var h = location.hash; if (!/[#&](id_token|error)=/.test(h)) return; var q = {}; h.slice(1).split("&").forEach(function (x) { var i = x.indexOf("="); if (i > 0) q[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1)); });
+  if (q.id_token) sessionStorage.setItem("gbCredIn", q.id_token); else sessionStorage.setItem("gbCredIn", "");
+  history.replaceState(null, "", location.pathname + location.search); } catch (e) {} })();</script>
 <script>/* test link: ?allclear opens the site with every item found and every mission done (books, map, guide, mini bus pass, mini taxi ticket, hoop game, all puzzles, wish coins), so the grandpa offers the 80-coin game at once */
 (function () { try { if (!/[?&]allclear\b/.test(location.search)) return; ["kumhoHeritageGot", "kumhoEasyGot", "kumhoMapGot", "kumhoGuideGot", "kumhoTicket", "kumhoTaxiGot", "kumhoBusGot", "kumhoHoopDone", "kumhoCoinDone", "kumhoAirGot", "kumhoCgGot"].forEach(function (k) { sessionStorage.setItem(k, "1"); }); sessionStorage.setItem("kumhoPz", "[0,1,2,3,4,5,6,7]"); } catch (e) {} })();</script>
 <title>금호 아카이브</title>
@@ -7437,8 +7442,18 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         const el = GB.box(`<div class="tileSlot"></div><div class="who">${t ? `아카이브관 외벽 · 아래에서 ${ROWY.indexOf(t.y) + 1}번째 줄, 왼쪽에서 ${t.c + 1}번째 자리` : ""}</div><div class="row">${back != null ? (back === "wall" ? '<button type="button" class="bk">← 벽 전체 보기</button>' : '<button type="button" class="bk">← 6칸 보기</button>') : ""}<button type="button" class="p w">${it ? "✍ 나도 남기기" : "✍ 이 자리에 축하 글 남기기"}</button></div>`);
         el.querySelector(".tileSlot").appendChild(cv2); el.querySelector(".bx").classList.add("wide"); el.querySelector(".w").onclick = () => GB.write(it ? undefined : k); const bk = el.querySelector(".bk"); if (bk) bk.onclick = () => { el.hidden = true; if (back === "wall") GB.wall(k); else GB.panel(back); }; };
       GB.cred = null;
+      GB.ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   /* iPhone/iPad: sign in on Google's own page and come back, not in a popup (the popup hung on iPhone) */
+      GB.goGoogle = (K, n, m) => { const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        try { sessionStorage.setItem("gbPend", JSON.stringify({ t: Date.now(), k: K, n: n, m: m, nonce: nonce })); } catch (e) {}
+        if (window.kumhoHop) kumhoHop();
+        location.href = "https://accounts.google.com/o/oauth2/v2/auth?client_id=" + encodeURIComponent(GB_CLIENT) + "&redirect_uri=" + encodeURIComponent(location.origin + location.pathname) + "&response_type=id_token&scope=" + encodeURIComponent("openid email profile") + "&nonce=" + nonce + "&prompt=select_account"; };
+      { let pend = null, cin = null; try { pend = JSON.parse(sessionStorage.getItem("gbPend") || "null"); cin = sessionStorage.getItem("gbCredIn"); sessionStorage.removeItem("gbCredIn"); } catch (e) {}
+        if (pend && cin != null) { try { sessionStorage.removeItem("gbPend"); } catch (e) {}
+          let ok = false; if (cin) { try { const p = JSON.parse(atob(cin.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); ok = p.nonce === pend.nonce; } catch (e) {} }
+          if (ok) GB.cred = cin;
+          const w = setInterval(() => { if (!window.__parkReady) return; clearInterval(w); setTimeout(() => GB.write(pend.k, { n: pend.n, m: pend.m, fail: !ok }), 600); }, 300); } }
       GB.free = () => { for (let k = 0; k < N; k++) if (!GB.byK[k]) return k; return -1; };
-      GB.write = (k0) => { let K = k0 != null && !GB.byK[k0] ? k0 : GB.free();
+      GB.write = (k0, pre) => { let K = k0 != null && !GB.byK[k0] ? k0 : GB.free();
         if (K < 0) { GB.box(`<h3>🎉 축하의 벽이 가득 찼어요!</h3><div class="note" style="font-size:14px">많은 축하 고맙습니다. 곧 새 칸을 열어 둘게요.</div>`); return; }
         const el = GB.box(`<h3>✍ 금호 80주년 축하 글 남기기</h3><div class="gsi"></div><div class="me"></div><input class="nk" maxlength="10" placeholder="이름(닉네임, 10자 이내)"><textarea class="ms" maxlength="60" placeholder="축하의 말을 남겨 주세요 (60자 이내)"></textarea><div class="cnt">0 / 60</div>
 <div class="row"><button type="button" class="p sv">황금 글씨로 새기기</button><button type="button" class="cc">취소</button></div>
@@ -7450,8 +7465,12 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         ms.oninput = () => { el.querySelector(".cnt").textContent = `${ms.value.length} / 60`; }; el.querySelector(".cc").onclick = () => { el.hidden = true; };
         const signed = () => { const pay = (() => { try { return JSON.parse(decodeURIComponent(escape(atob(GB.cred.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { return {}; } })(); me.textContent = `✓ ${pay.name || "구글 계정"}(으)로 로그인됨`; if (!nk.value) nk.value = (pay.given_name || pay.name || "").slice(0, 10); el.querySelector(".gsi").style.display = "none"; };
         const credOK = () => { try { const p = JSON.parse(atob(GB.cred.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); return p.exp * 1000 > Date.now() + 60000; } catch (e) { return false; } };   /* a sign-in lasts an hour: an old one is asked for again */
+        if (pre) { if (pre.n) nk.value = pre.n; if (pre.m) { ms.value = pre.m; ms.oninput(); } if (pre.fail) me.textContent = "로그인이 완료되지 않았어요. 다시 눌러 주세요"; }
         if (GB.cred && !credOK()) GB.cred = null;
         if (GB.cred) signed();
+        const iosBtn = () => { const g = el.querySelector(".gsi"); g.style.display = ""; g.innerHTML = '<button type="button" class="glog" style="display:flex;align-items:center;gap:10px;margin:0 auto;padding:11px 22px;border-radius:999px;border:0;background:#202124;color:#fff;font:600 15px inherit;font-family:inherit"><span style="background:#fff;color:#4285f4;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-weight:800">G</span>Google 계정으로 로그인</button><div style="font-size:12px;color:#bfae86;margin-top:6px;text-align:center">구글 로그인 화면으로 갔다가, 끝나면 이 자리로 돌아와요<br>(“yongsup23-cpu.github.io(으)로 이동”은 이 아카이브 주소예요)</div>';
+          g.querySelector(".glog").onclick = () => GB.goGoogle(K, nk.value.trim(), ms.value.trim()); };
+        if (GB.cred) {} else if (GB.ios && GB_CLIENT) iosBtn();
         else if (!GB_CLIENT) { me.textContent = "구글 로그인 준비 중이에요 (관리자 설정 필요)"; sv.disabled = true; sv.style.opacity = 0.5; }
         else { const go = () => { try { google.accounts.id.initialize({ client_id: GB_CLIENT, callback: (r) => { GB.cred = r.credential; signed(); } }); el.querySelector(".gsi").style.display = ""; google.accounts.id.renderButton(el.querySelector(".gsi"), { theme: "filled_black", size: "large", shape: "pill", text: "signin_with", locale: "ko" }); } catch (e) { me.textContent = "구글 로그인을 불러오지 못했어요"; } };
           if (window.google && google.accounts) go(); else { const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = go; sc.onerror = () => { me.textContent = "구글 로그인을 불러오지 못했어요"; }; document.head.appendChild(sc); } }
@@ -7459,7 +7478,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
           sv.disabled = true; sv.textContent = "새기는 중…"; fetch(GB_API + "?g=gb&action=add&k=" + K + "&cred=" + encodeURIComponent(GB.cred) + "&n=" + encodeURIComponent(n) + "&m=" + encodeURIComponent(m)).then((r) => r.json()).then((j) => {
             if (j && j.ok) { GB.set(j.list || GB.list); el.hidden = true; taxiCSS(); taxiToast("✨ 축하 글이 아카이브관 외벽에 황금 글씨로 새겨졌어요! 외벽에서 확인해 보세요", 3600); }
             else { sv.disabled = false; sv.textContent = "황금 글씨로 새기기"; me.textContent = (j && j.msg) || "저장하지 못했어요. 잠시 후 다시 해 주세요"; if (j && j.list) { GB.set(j.list); el.querySelectorAll(".grid b").forEach((b) => b.classList.toggle("t", TL.every((t, k) => t.C + "," + t.Y !== b.dataset.b || !!GB.byK[k]))); }
-              if (j && j.relogin) { GB.cred = null; el.querySelector(".gsi").innerHTML = ""; try { google.accounts.id.renderButton(el.querySelector(".gsi"), { theme: "filled_black", size: "large", shape: "pill", text: "signin_with", locale: "ko" }); el.querySelector(".gsi").style.display = ""; } catch (e) {} } } })
+              if (j && j.relogin && GB.ios) { GB.cred = null; iosBtn(); }
+              else if (j && j.relogin) { GB.cred = null; el.querySelector(".gsi").innerHTML = ""; try { google.accounts.id.renderButton(el.querySelector(".gsi"), { theme: "filled_black", size: "large", shape: "pill", text: "signin_with", locale: "ko" }); el.querySelector(".gsi").style.display = ""; } catch (e) {} } } })
             .catch(() => { sv.disabled = false; sv.textContent = "황금 글씨로 새기기"; me.textContent = "저장하지 못했어요. 잠시 후 다시 해 주세요"; }); }; };
       }
     OUT.grow(seasonNow());
@@ -11235,7 +11255,9 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
 
   /* ---------- sound: everything synthesised with Web Audio (no audio files) ---------- */
   const SND = { ctx: null, on: false };
-  if (IS_PARK) { try { const au = new Audio(); au.preload = "auto"; au.loop = true; au.setAttribute("playsinline", ""); au.src = "assets/park-bgm.mp3"; au.load(); SND.parkEl = au; } catch (e) {} }   /* the park's tune starts downloading as the page opens, so the first tap plays it at once */
+  const IOS_BGM = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   /* iPhone and iPad: the tune waits until the park is open */
+  if (IS_PARK && IOS_BGM) { const w = setInterval(() => { if (!window.__parkReady || !SND.parkEl) return; clearInterval(w); try { SND.parkEl.preload = "auto"; SND.parkEl.load(); } catch (e) {} }, 500); }
+  if (IS_PARK) { try { const au = new Audio(); au.preload = IOS_BGM ? "none" : "auto"; au.loop = true; au.setAttribute("playsinline", ""); au.src = "assets/park-bgm.mp3"; if (!IOS_BGM) au.load(); SND.parkEl = au; } catch (e) {} }   /* the park's tune starts downloading as the page opens, so the first tap plays it at once */
   // iPhone/iPad: route the page's sound as media playback so the silent switch does not mute it (Safari 16.4+),
   // and on older iOS play a short silent <audio> inside the tap, which does the same
   function iosUnlock() {
@@ -11247,7 +11269,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       const p = a.play(); if (p && p.catch) p.catch(() => {}); SND.silent = a;
     } catch (e) {}
   }
-  ["touchend", "click", "pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => { iosUnlock(); if (SND.on && SND.ctx && SND.ctx.state !== "running") SND.ctx.resume(); if (SND.on && SND.bgmEl && SND.bgmEl.paused) { const p = SND.bgmEl.play(); if (p && p.catch) p.catch(() => {}); } }, { passive: true }));
+  ["touchend", "click", "pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => { iosUnlock(); if (SND.on && SND.ctx && SND.ctx.state !== "running") SND.ctx.resume(); if (SND.on && SND.bgmEl && SND.bgmEl.paused && (!IOS_BGM || !IS_PARK || window.__parkReady)) { const p = SND.bgmEl.play(); if (p && p.catch) p.catch(() => {}); } }, { passive: true }));
   document.addEventListener("visibilitychange", () => { if (!document.hidden && SND.on && SND.ctx && SND.ctx.state !== "running") SND.ctx.resume(); });
   function sndInit() {
     if (SND.ctx) return SND.ctx;
@@ -11275,7 +11297,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (IS_PARK) {   // the park's own tune (sunrise), streamed from assets/park-bgm.mp3 through the mixer: starts at once and keeps memory low (rendering it in the page crashed iPads)
       SND.bgmPending = false; const au = SND.parkEl || new Audio("assets/park-bgm.mp3"); au.loop = true; au.preload = "auto"; au.setAttribute("playsinline", ""); SND.bgmEl = au;
       try { ctx.createMediaElementSource(au).connect(SND.bgmGain); } catch (e) { au.volume = 0.5; }
-      const t = ctx.currentTime; SND.bgmGain.gain.setValueAtTime(bgmLevel(false), t); const p = au.play(); if (p && p.catch) p.catch(() => {}); }
+      const t = ctx.currentTime; SND.bgmGain.gain.setValueAtTime(bgmLevel(false), t); if (!IOS_BGM || window.__parkReady) { const p = au.play(); if (p && p.catch) p.catch(() => {}); } }
     else loadBgm(true);
     setInterval(schedAmbient, 500);
     return ctx;
@@ -13601,6 +13623,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   const LDM = { n: 0 };
   { const M = THREE.DefaultLoadingManager, s = M.itemStart, e = M.itemEnd; M.itemStart = function (u) { LDM.n++; return s.call(this, u); }; M.itemEnd = function (u) { LDM.n = Math.max(0, LDM.n - 1); return e.call(this, u); }; }   // files the loaders are still fetching
   function warmOutside(done, quick) {   // quick: the welcome is about to show, so the park opens at once and the rest is made ready while it is read
+    const IOSW = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   /* iPhone and iPad: open at once, the full pass later */
+    if (IOSW) quick = true;
     const t0 = performance.now(); let last = -1, still = t0, fin = false, opened = false;
     const gardens = () => { if (!HQ) return; if (OUT.artQ) while (OUT.artQ.length) { OUT.artQ.shift()(); OUT.colDirty = true; } };   /* phones and tablets: the gardens go on being built one a frame as you near them (memory) */
     if (!quick) gardens();
@@ -13612,7 +13636,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);   // behind the card: every part drawn once
         off.forEach((o) => { o.frustumCulled = true; }); Z.forEach((z, i) => { z.g.visible = zv[i]; }); renderer.shadowMap.needsUpdate = true; } catch (e) { console.warn("warm", e); } };
     const open = () => { if (opened) return; opened = true; if (window.__archiveProgress) window.__archiveProgress(1); done(); };
-    const finish = () => { if (fin) return; fin = true; gardens(); warm(); open(); OUT.readyAt = performance.now(); };
+    const finish = () => { if (fin) return; fin = true; gardens(); if (IOSW) { open(); setTimeout(warm, 1200); } else { warm(); open(); } OUT.readyAt = performance.now(); window.__parkReady = true; };
     const tick = () => { if (fin) return; const now = performance.now(), n = count(); if (n !== last) { last = n; still = now; }
       if (quick && !opened) open();   /* open at once: the full pass (every part drawn once) waits until the models are in, while the welcome is being read */
       if ((LDM.n === 0 && now - still > 600) || now - t0 > (quick ? 20000 : 5000)) finish(); else setTimeout(tick, 200); };   /* nothing left to fetch and nothing new added for a moment */
