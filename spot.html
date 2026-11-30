@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8">
+<script>/* found items (헤리티지북 · 쉬운 책 · 공원 안내도) last only while moving between the site's own pages: a reload or a fresh visit starts from the beginning */
+(function () { try { var h = +sessionStorage.getItem("kumhoHop") || 0; sessionStorage.removeItem("kumhoHop"); var nv = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null, reload = nv ? nv.type === "reload" : !!(performance.navigation && performance.navigation.type === 1), inSite = !!document.referrer && document.referrer.indexOf(location.origin) === 0;
+  var carry = null; try { carry = JSON.parse(sessionStorage.getItem("kumhoItemsCarry") || "null"); } catch (e) {}
+  if (!(inSite || Date.now() - h < 120000) && !reload) ["kumhoHeritageGot", "kumhoEasyGot", "kumhoMapGot", "kumhoGuideGot", "kumhoTicket", "kumhoBusGot", "kumhoTaxiGot", "kumhoHoopDone", "kumhoCoinDone", "kumhoAirGot", "kumhoCgGot"].concat(["kumhoPz"]).forEach(function (k) { sessionStorage.removeItem(k); });
+  if (carry && Date.now() - carry.t < 120000) (carry.k || []).forEach(function (k) { sessionStorage.setItem(k, "1"); }); } catch (e) {}   /* items handed over by the page just left are always kept, whatever the browser says about where we came from */
+  window.kumhoHop = function () { try { sessionStorage.setItem("kumhoHop", String(Date.now())); var got = ["kumhoHeritageGot", "kumhoEasyGot", "kumhoMapGot", "kumhoGuideGot", "kumhoTicket", "kumhoBusGot", "kumhoTaxiGot", "kumhoHoopDone", "kumhoCoinDone", "kumhoAirGot", "kumhoCgGot"].filter(function (k) { return sessionStorage.getItem(k) === "1"; }); sessionStorage.setItem("kumhoItemsCarry", JSON.stringify({ t: Date.now(), k: got })); } catch (e) {} }; })();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>금호 틀린 그림 찾기 · 아테라 타운</title>
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(180deg,#bfe3ff,#ffe9c8);font-family:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;color:#2a2219}
+#top{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:12px 14px;z-index:5}
+#exitBtn,.gb{background:rgba(23,24,21,.78);color:#f2e7d2;border:1px solid rgba(201,168,106,.6);border-radius:999px;padding:9px 14px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer}
+#cnt{margin-left:auto;background:rgba(255,255,255,.9);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.pnl{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(20,40,70,.35)}.pnl[hidden],[hidden]{display:none!important}
+.card{background:#fffaf0;border-radius:22px;padding:26px 26px 22px;width:min(460px,calc(100vw - 32px));text-align:center;box-shadow:0 16px 50px rgba(0,0,0,.3);border-top:8px solid #e3343a;max-height:calc(100vh - 24px);overflow:auto}
+.card h1{margin:4px 0 6px;font-size:28px;color:#e3343a}.card .k{font-size:12px;letter-spacing:.3em;color:#3fa7ff;font-weight:800}.card p{color:#4a3d2c;line-height:1.65;font-size:15px;margin:10px 0}
+.card button{margin:6px 4px 0;padding:12px 24px;border-radius:999px;border:0;font-weight:800;font-size:16px;font-family:inherit;cursor:pointer;background:#e3343a;color:#fff}.card button.g{background:#efe6d2;color:#5a4a32}
+.bus{margin:10px auto 4px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#ffd76a,#f28a3b);color:#fff;font-weight:900;font-size:20px;text-shadow:0 2px 0 rgba(150,60,0,.4);animation:bz 1s ease infinite alternate}@keyframes bz{to{transform:scale(1.05)}}
+#pick{position:fixed;inset:64px 0 0 0;overflow:auto;padding:6px 16px 24px}#pick h2{text-align:center;margin:4px 0;font-size:22px;color:#e3343a}#need{text-align:center;font-weight:800;color:#c2410c;font-size:15px;margin-bottom:12px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;max-width:1100px;margin:0 auto}
+.th{position:relative;border:0;padding:0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer;aspect-ratio:3/2}.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th b{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.th .co{position:absolute;right:8px;bottom:8px;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;color:#fff}.th .co.b{background:#e3343a}.th .co.c{background:#1d2a5a}
+.th.ok::after{content:"";position:absolute;inset:0;background:rgba(29,154,90,.35)}.th i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:54px;color:#fff;font-weight:900;z-index:2;text-shadow:0 3px 8px rgba(0,0,0,.4)}
+#game{position:fixed;inset:60px 0 0 0;display:flex;flex-direction:column;align-items:center}
+#bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:4px 10px 8px}#ttl{font-weight:900;font-size:17px;color:#1d2a5a}
+.chip{background:rgba(255,255,255,.92);border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.12);position:relative}.chip.low{color:#e3343a;animation:lw .5s ease infinite alternate}@keyframes lw{to{transform:scale(1.08)}}
+#hint{border:0;border-radius:999px;padding:7px 12px;font-weight:800;font-family:inherit;background:#ffd23f;color:#5a4000;cursor:pointer}#hint:disabled{opacity:.45}
+#pair{display:flex;gap:14px;align-items:center;justify-content:center;flex:1;padding-bottom:12px}#pair.col{flex-direction:column;gap:10px}
+.im{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.2);container-type:inline-size;cursor:crosshair;touch-action:manipulation;background:#ddd}.im img{width:100%;height:100%;display:block;pointer-events:none}
+.im .lb{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;z-index:3;pointer-events:none}
+.ring{position:absolute;transform:translate(-50%,-50%);border:4px solid #1fd17a;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.8),0 0 14px rgba(31,209,122,.8);animation:rg .35s ease-out;pointer-events:none;z-index:2}.ring.miss2{border-color:#e3343a;box-shadow:0 0 0 3px rgba(255,255,255,.8)}@keyframes rg{from{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
+.miss{position:absolute;transform:translate(-50%,-50%);color:#e3343a;font-size:34px;font-weight:900;text-shadow:0 0 6px #fff;animation:ms .8s ease-out forwards;pointer-events:none;z-index:2}@keyframes ms{to{opacity:0;transform:translate(-50%,-80%)}}
+.hintc{position:absolute;transform:translate(-50%,-50%);border:4px dashed #ffd23f;border-radius:50%;animation:hn .55s ease infinite alternate;pointer-events:none;z-index:2}@keyframes hn{to{transform:translate(-50%,-50%) scale(.8)}}
+#popz{position:absolute;left:100%;top:0}.pop{position:absolute;left:6px;white-space:nowrap;color:#e3343a;font-weight:900;animation:ms .8s ease-out forwards}
+#ld{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#bfe3ff;font-weight:800;font-size:20px}#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}
+@media (max-width:600px){#exitBtn{padding:7px 11px;font-size:12px}#ttl{font-size:14px;width:100%;text-align:center}.chip{font-size:13px;padding:5px 10px}#grid{grid-template-columns:repeat(2,1fr);gap:9px}}</style></head>
+<body>
+<div id="top"><button type="button" id="exitBtn">← 아테라 타운으로</button><span id="cnt">완성 0 / 12</span></div>
+<div id="pick" hidden><h2>🔍 금호 틀린 그림 찾기</h2><div id="need"></div><div id="grid"></div></div>
+<div id="game" hidden><div id="bar"><button type="button" class="gb" id="back">← 목록</button><span id="ttl"></span><span class="chip">찾은 곳 <b id="fd">0 / 3</b></span><span class="chip">⏱ <b id="tm">60</b>초<span id="popz"></span></span><button type="button" id="hint">💡 힌트 1</button></div>
+<div id="pair"><div class="im" id="imA"></div><div class="im" id="imB"></div></div></div>
+<div class="pnl" id="start" hidden><div class="card"><div class="k">KUMHO SPOT THE DIFFERENCE</div><h1>금호 틀린 그림 찾기</h1><p>금호고속 사진 10장, 금호건설 사진 2장!<br>두 사진에서 <b>다른 곳 3군데</b>를 찾아 눌러 보세요.</p>
+<p style="font-size:14px">제한 시간 60초 · 틀리게 누르면 3초 줄어요<br>사진마다 힌트 1번<br><b style="color:#c2410c">5장을 완성하면 🚌 미니버스 탑승권!</b><br><span id="bestStart" style="font-size:13px;color:#8a7a5a"></span></p>
+<button type="button" id="goBtn">▶ 시작하기</button><button type="button" class="g" id="exit2">나가기</button></div></div>
+<div class="pnl" id="over" hidden><div class="card"><h1 id="oT"></h1><p id="oS"></p><div class="bus" id="oBus" hidden>🚌 미니버스 탑승권 획득!<br><small style="font-size:14px">아테라 타운에서 미니버스를 탈 수 있어요</small></div>
+<button type="button" id="next">다음 사진 ▶</button><button type="button" class="g" id="again">↻ 다시</button><button type="button" class="g" id="toList">목록</button><button type="button" class="g" id="exit3">나가기</button></div></div>
+<div id="ld">틀린 그림 찾기 준비 중…</div><div id="fade"></div>
+<script>window.SPOT_DATA = [{"t": "금호고속 프리미엄 고속버스", "co": "금호고속", "w": 900, "h": 569, "d": [[0.1344, 0.8207, 0.0542], [0.1311, 0.2988, 0.0542], [0.1544, 0.5782, 0.0542]]}, {"t": "금호고속 우등버스", "co": "금호고속", "w": 900, "h": 569, "d": [[0.3056, 0.6485, 0.0542], [0.1222, 0.6011, 0.0542], [0.5289, 0.2109, 0.0542]]}, {"t": "홍콩을 달리는 금호 버스", "co": "금호고속", "w": 900, "h": 508, "d": [[0.6844, 0.9055, 0.0486], [0.8233, 0.2657, 0.0486], [0.1644, 0.6693, 0.0486]]}, {"t": "프리미엄 버스 실내", "co": "금호고속", "w": 900, "h": 508, "d": [[0.67, 0.8012, 0.0486], [0.1156, 0.7067, 0.0486], [0.2811, 0.5846, 0.0486]]}, {"t": "다리를 달리는 금호고속", "co": "금호고속", "w": 553, "h": 620, "d": [[0.6239, 0.8226, 0.0859], [0.4177, 0.5677, 0.0859], [0.3128, 0.371, 0.0859]]}, {"t": "노을 속 금호고속", "co": "금호고속", "w": 900, "h": 462, "d": [[0.6089, 0.7273, 0.0444], [0.3511, 0.6104, 0.0444], [0.8367, 0.8225, 0.0444]]}, {"t": "금호고속 고속버스", "co": "금호고속", "w": 900, "h": 443, "d": [[0.7789, 0.754, 0.0431], [0.7378, 0.2212, 0.0431], [0.5322, 0.7223, 0.0431]]}, {"t": "줄지어 선 금호고속 버스", "co": "금호고속", "w": 900, "h": 463, "d": [[0.0578, 0.622, 0.0444], [0.7144, 0.2873, 0.0444], [0.3433, 0.3974, 0.0444]]}, {"t": "남도한바퀴 버스", "co": "금호고속", "w": 900, "h": 599, "d": [[0.7478, 0.5643, 0.0569], [0.1967, 0.6711, 0.0569], [0.1156, 0.4708, 0.0569]]}, {"t": "첫 우등고속버스 (1992)", "co": "금호고속", "w": 900, "h": 619, "d": [[0.1267, 0.3974, 0.0597], [0.5578, 0.3506, 0.0597], [0.74, 0.168, 0.0597]]}, {"t": "아테라 첫 단지, 청주테크노폴리스", "co": "금호건설", "w": 900, "h": 531, "d": [[0.4633, 0.6761, 0.0514], [0.2856, 0.6761, 0.0514], [0.6044, 0.533, 0.0514]]}, {"t": "인천국제공항 여객터미널", "co": "금호건설", "w": 900, "h": 381, "d": [[0.89, 0.5486, 0.0361], [0.5822, 0.3045, 0.0361], [0.4489, 0.2861, 0.0361]]}];</script>
+<script>
+/* 금호 틀린 그림 찾기 — two copies of a 금호고속 / 금호건설 photograph, three spots changed in the second; tap them before the clock runs out.
+   Five pictures finished earn the mini bus pass (as the photo puzzle does). */
+(function () {
+  const $ = (id) => document.getElementById(id), P = window.SPOT_DATA, N = P.length, NEED = 5, TL = 60;
+  const done = () => { try { const v = JSON.parse(sessionStorage.getItem("kumhoSpot") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const setDone = (v) => { try { sessionStorage.setItem("kumhoSpot", JSON.stringify(v)); } catch (e) {} };
+  const busGot = () => { try { return sessionStorage.getItem("kumhoBusGot") === "1"; } catch (e) { return false; } };
+  let AC = null; const blip = (f0, f1, d, type = "sine", v = 0.12) => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} };
+  const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+  const src = (i, k) => `assets/spot/s${String(i + 1).padStart(2, "0")}${k}.jpg`;
+  function grid() { const d = done(); $("cnt").textContent = `완성 ${d.length} / ${N}`; $("need").textContent = busGot() ? "🚌 미니버스 탑승권을 이미 얻었어요!" : d.length >= NEED ? "" : `${NEED}장을 완성하면 🚌 미니버스 탑승권! (앞으로 ${NEED - d.length}장)`;
+    $("grid").innerHTML = P.map((p, i) => `<button type="button" class="th${d.includes(i) ? " ok" : ""}" data-i="${i}"><img src="${src(i, "a")}" alt=""><span class="co ${p.co === "금호건설" ? "c" : "b"}">${p.co}</span><b>${i + 1}</b>${d.includes(i) ? '<i>✓</i>' : ""}</button>`).join("");
+    $("grid").querySelectorAll(".th").forEach((b) => b.onclick = () => play(+b.dataset.i)); $("pick").hidden = false; $("game").hidden = true; }
+  const G = { i: -1, found: [], t: TL, run: false, hint: 1, last: 0 };
+  function play(i) { const p = P[i]; G.i = i; G.found = []; G.t = TL; G.hint = 1; G.run = true; G.last = performance.now(); $("pick").hidden = true; $("game").hidden = false; $("ttl").textContent = `${i + 1}. ${p.t}`;
+    ["A", "B"].forEach((k) => { const box = $("im" + k); box.style.aspectRatio = `${p.w} / ${p.h}`; box.innerHTML = `<img src="${src(i, k === "A" ? "a" : "b")}" alt="" draggable="false">`; });
+    $("hint").disabled = false; hud(); layout(); }
+  function hud() { $("fd").textContent = `${G.found.length} / 3`; $("tm").textContent = Math.ceil(G.t); $("tm").parentNode.classList.toggle("low", G.t <= 10); $("hint").textContent = `💡 힌트 ${G.hint}`; }
+  const mark = (cls, x, y, r, txt) => ["A", "B"].forEach((k) => { const e = document.createElement("div"); e.className = cls; e.style.left = x * 100 + "%"; e.style.top = y * 100 + "%"; if (r) { e.style.width = e.style.height = r * 2 * 100 + "cqw"; } if (txt) e.textContent = txt; $("im" + k).appendChild(e); if (cls !== "ring") setTimeout(() => e.remove(), 900); });
+  function tap(e, box) { if (!G.run) return; const rc = box.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width, y = (e.clientY - rc.top) / rc.height, p = P[G.i], asp = p.h / p.w;
+    let hit = -1; p.d.forEach(([dx, dy, r], k) => { if (G.found.includes(k)) return; const ddx = x - dx, ddy = (y - dy) * asp; if (Math.hypot(ddx, ddy) < r * 1.15) hit = k; });
+    if (hit >= 0) { G.found.push(hit); const [dx, dy, r] = p.d[hit]; mark("ring", dx, dy, r); blip(880, 1320, 0.14, "sine", 0.12); buzz(20); hud(); if (G.found.length === 3) win(); }
+    else { mark("miss", x, y, 0, "✕"); G.t = Math.max(0, G.t - 3); blip(220, 140, 0.16, "square", 0.05); buzz([30, 30, 30]); const pz = $("popz"); const s = document.createElement("span"); s.className = "pop"; s.textContent = "-3초"; pz.appendChild(s); setTimeout(() => s.remove(), 800); hud(); } }
+  ["A", "B"].forEach((k) => { const box = $("im" + k); box.addEventListener("pointerdown", (e) => { e.preventDefault(); tap(e, box); }); });
+  $("hint").onclick = () => { if (!G.run || G.hint < 1) return; const p = P[G.i], k = [0, 1, 2].find((q) => !G.found.includes(q)); if (k == null) return; G.hint--; $("hint").disabled = true; const [dx, dy, r] = p.d[k];
+    ["A", "B"].forEach((q) => { const e = document.createElement("div"); e.className = "hintc"; e.style.left = dx * 100 + "%"; e.style.top = dy * 100 + "%"; e.style.width = e.style.height = r * 4 * 100 + "cqw"; $("im" + q).appendChild(e); setTimeout(() => e.remove(), 2200); }); hud(); };
+  function win() { G.run = false; const d = done(); const first = !d.includes(G.i); if (first) { d.push(G.i); setDone(d); } [880, 1100, 1320, 1760].forEach((f, i) => setTimeout(() => blip(f, f * 1.5, 0.2, "sine", 0.1), i * 120)); buzz([40, 30, 80]);
+    const gotBus = first && d.length >= NEED && !busGot(); if (gotBus) { try { sessionStorage.setItem("kumhoBusGot", "1"); } catch (e) {} }
+    over(`🎉 다 찾았어요!`, `${P[G.i].t}<br><b>${Math.ceil(TL - G.t)}초</b> 만에 3곳을 모두 찾았어요.<br>완성 ${d.length} / ${N}장`, gotBus); }
+  function lose() { G.run = false; const p = P[G.i]; p.d.forEach(([dx, dy, r], k) => { if (!G.found.includes(k)) { ["A", "B"].forEach((q) => { const e = document.createElement("div"); e.className = "ring miss2"; e.style.left = dx * 100 + "%"; e.style.top = dy * 100 + "%"; e.style.width = e.style.height = r * 2 * 100 + "cqw"; $("im" + q).appendChild(e); }); } });
+    blip(300, 90, 0.5, "sawtooth", 0.06); setTimeout(() => over("⏱ 시간이 다 됐어요", `${G.found.length}곳을 찾았어요. 빨간 동그라미가 정답이에요.<br>다시 도전해 보세요!`, false), 1600); }
+  function over(t, s, bus) { $("oT").textContent = t; $("oS").innerHTML = s; $("oBus").hidden = !bus; $("over").hidden = false; }
+  $("again").onclick = () => { $("over").hidden = true; play(G.i); };
+  $("next").onclick = () => { $("over").hidden = true; const d = done(); let n = -1; for (let k = 1; k <= N; k++) { const q = (G.i + k) % N; if (!d.includes(q)) { n = q; break; } } if (n < 0) grid(); else play(n); };
+  $("toList").onclick = () => { $("over").hidden = true; grid(); }; $("back").onclick = () => { G.run = false; grid(); };
+  $("goBtn").onclick = () => { $("start").hidden = true; grid(); };
+  function layout() { const g = $("pair"), p = P[G.i] || P[0], wide = innerWidth / innerHeight > 1.05; g.classList.toggle("col", !wide); const availW = wide ? (innerWidth - 60) / 2 : innerWidth - 32, availH = wide ? innerHeight - 170 : (innerHeight - 190) / 2, ar = p.w / p.h, w = Math.min(availW, availH * ar);
+    ["A", "B"].forEach((k) => { $("im" + k).style.width = w + "px"; }); }
+  addEventListener("resize", layout);
+  function leave() { try { sessionStorage.setItem("kumhoPageGo", JSON.stringify({ park: true, from: "spot", t: Date.now() })); } catch (e) {} if (window.kumhoHop) kumhoHop(); $("fade").classList.add("on"); setTimeout(() => location.replace("park.html"), 250); }
+  ["exitBtn", "exit2", "exit3"].forEach((id) => { const b = $(id); if (b) b.onclick = leave; });
+  (function tick() { requestAnimationFrame(tick); if (!G.run) return; const now = performance.now(), dt = Math.min(0.2, (now - G.last) / 1000); G.last = now; if (document.hidden) return; G.t -= dt; if (G.t <= 0) { G.t = 0; hud(); lose(); return; } $("tm").textContent = Math.ceil(G.t); $("tm").parentNode.classList.toggle("low", G.t <= 10); })();
+  $("bestStart").textContent = done().length ? `지금까지 ${done().length}장 완성` : ""; $("ld").hidden = true; $("start").hidden = false;
+})();
+
+</script>
+</body></html>
