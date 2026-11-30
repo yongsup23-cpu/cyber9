@@ -12728,7 +12728,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     PZB.lv = (i + PZ_SET.length) % PZ_SET.length; const info = pzInfo(PZB.lv), done = pzDone();
     PZB.pos = [...Array(GAP).keys()]; PZB.gap = GAP; PZB.moves = 0; PZB.solved = !shuffle; if (shuffle) pzShuffle(); pzPlace(true);
     pzLabel(`사진 퍼즐 ${PZB.lv + 1} / ${PZ_SET.length}${done.includes(PZB.lv) ? " ✓" : ""}${PZ ? " · 빈칸 옆 조각을 누르세요" : " · 눌러서 시작"}`);
-    const draw = (img) => { const C = document.createElement("canvas"); C.width = C.height = 1024; const c = C.getContext("2d");
+    const draw = (img) => { const PS = (/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) ? 512 : 1024, C = document.createElement("canvas"); C.width = C.height = PS; const c = C.getContext("2d"); c.scale(PS / 1024, PS / 1024);   /* iPhone/iPad: the puzzle picture at half size, a quarter of the memory */
       c.fillStyle = "#f6f2ea"; c.fillRect(0, 0, 1024, 1024);
       if (info.mark) { const k = Math.min(860 / img.width, 600 / img.height); c.drawImage(img, (1024 - img.width * k) / 2, (1024 - img.height * k) / 2, img.width * k, img.height * k); }
       else { const s = Math.min(img.width, img.height), cx = info.cx == null ? 0.5 : info.cx; c.drawImage(img, (img.width - s) * cx, (img.height - s) / 2, s, s, 0, 0, 1024, 1024); }   // a square from the picture (cx: where across it, 0.5 the middle)
