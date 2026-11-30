@@ -27,6 +27,10 @@ textarea{height:110px;resize:none}
 .note{font-size:12.5px;color:var(--dim);line-height:1.6;margin-top:16px}
 .note b{color:var(--gold)}
 .done{text-align:center;padding:20px 0}.done .big{font-size:44px}.done p{line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(33,1fr);gap:2px;margin-top:8px}.grid i{display:block}
+.grid b{display:block;aspect-ratio:1.5;border-radius:2px;border:1px solid rgba(201,163,90,.6);background:#15130f radial-gradient(circle at 40% 40%,rgba(233,194,94,.7) 0 1px,transparent 1.5px) 0 0/5px 5px}
+.grid b.t{background:#c9a35a;border-color:#c9a35a;opacity:.55}.grid b.on{outline:3px solid #fff1b8;background:#e9c25e}
+.gh{font-size:12px;color:var(--dim);margin-top:6px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -34,7 +38,7 @@ textarea{height:110px;resize:none}
 <div class="wrap"><div class="card">
   <div id="form">
     <h1>✍ 금호 80주년 축하 글 남기기</h1>
-    <div class="tl">📍 축하글 위치선정(아카이브 외벽)<span id="lab"></span></div>
+    <div class="tl">📍 축하글 위치선정(아카이브 외벽)<span id="lab"></span><div class="grid" id="grid"></div><div class="gh">외벽 그림에서 다른 칸을 눌러 자리를 바꿀 수 있어요</div></div>
     <div id="login"><button type="button" class="glog" id="glog"><span>G</span>Google 계정으로 로그인</button></div>
     <div class="me" id="me"></div>
     <input id="nk" maxlength="10" placeholder="이름(닉네임, 10자 이내)" autocomplete="nickname">
@@ -57,6 +61,25 @@ textarea{height:110px;resize:none}
   if (q.has("k")) { ss.set("gbwK", q.get("k")); ss.set("gbwLab", q.get("lab") || ""); }
   var K = ss.get("gbwK"), lab = ss.get("gbwLab") || "";
   if (lab) $("lab").textContent = " · " + lab;
+
+  /* the wall's squares, laid out exactly as in the park (same numbering), and the little wall map to pick a spot on */
+  var NC = 99, TWm = 0.6, THm = 0.6, ROWY = []; for (var i = 0; i < 16; i++) ROWY.push(+(1.2 + i * 0.6).toFixed(1));
+  var colX = function (c) { return 30 - TWm * (c + 0.5); }, bigC = function (c) { return Math.floor(c / 3); }, bigY = function (y) { return +(1.2 + Math.floor((y - 1.2 + 0.01) / 1.2) * 1.2).toFixed(1); };
+  var skip = function (c, y) { return bigC(c) === 0 || (bigC(c) >= 14 && bigC(c) <= 18 && y < 7.2); };
+  var TL = []; ROWY.forEach(function (y) { for (var c = 0; c < NC; c++) if (!skip(c, y)) TL.push({ c: c, y: y, x: colX(c), cy: y + THm / 2, C: bigC(c), Y: bigY(y) }); });
+  TL.sort(function (a, b) { return (Math.abs(a.cy - 2.4) - Math.abs(b.cy - 2.4)) || (Math.abs(a.x - 2) - Math.abs(b.x - 2)) || (a.x - b.x); });
+  var hitR = function (x0, x1, y0, y1, x, y) { return x + TWm / 2 > x0 && x - TWm / 2 < x1 && y + THm > y0 && y < y1; }, inDoor = function (x, y) { return hitR(-2.05, 2.05, 0, 4.35, x, y) || hitR(-3.35, 3.35, 5.35, 6.85, x, y); }, pil = function (x) { return x + TWm / 2 > 29.45 || x - TWm / 2 < -29.45; };
+  ROWY.forEach(function (y) { for (var c = 0; c < NC; c++) { var x = colX(c); if (skip(c, y) && !inDoor(x, y) && !pil(x)) TL.push({ c: c, y: y, x: x, cy: y + THm / 2, C: bigC(c), Y: bigY(y) }); } });
+  var BIGY = [1.2, 2.4, 3.6, 4.8, 6.0, 7.2, 8.4, 9.6], byK = {};
+  var labOf = function (k) { var t = TL[k]; return "아래에서 " + (ROWY.indexOf(t.y) + 1) + "번째 줄 · 왼쪽에서 " + (t.c + 1) + "번째"; };
+  var drawGrid = function () { var has = {}, full = {}; TL.forEach(function (t, k) { var id = t.C + "," + t.Y; has[id] = 1; if (!byK[k]) full[id] = 0; else if (full[id] == null) full[id] = 1; });
+    var h = ""; BIGY.slice().reverse().forEach(function (y) { for (var c = 0; c < 33; c++) { var id = c + "," + y; h += !has[id] ? "<i></i>" : '<b data-b="' + id + '" class="' + (full[id] === 1 ? "t" : "") + '"></b>'; } }); $("grid").innerHTML = h; mark(); };
+  var mark = function () { var t = K != null && TL[K]; [].forEach.call($("grid").querySelectorAll("b"), function (b) { b.classList.toggle("on", !!t && b.dataset.b === t.C + "," + t.Y); }); if (t) $("lab").textContent = " · " + labOf(K); };
+  var freeK = function () { for (var k = 0; k < TL.length; k++) if (!byK[k]) return k; return -1; };
+  if (K == null || K === "" || !TL[+K]) K = null; else K = +K;
+  $("grid").onclick = function (e) { var b = e.target.closest("b"); if (!b || b.classList.contains("t")) return; var k2 = -1; TL.some(function (t, k) { if (t.C + "," + t.Y === b.dataset.b && !byK[k]) { k2 = k; return true; } return false; }); if (k2 >= 0) { K = k2; ss.set("gbwK", String(K)); mark(); } };
+  var setList = function (list) { byK = {}; (list || []).forEach(function (it) { byK[it.k] = it; }); if (K == null || byK[K]) { K = freeK(); if (K < 0) K = null; else ss.set("gbwK", String(K)); } drawGrid(); };
+  drawGrid(); fetch(API + "?g=gb&_=" + Date.now()).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) setList(j.list); }).catch(function () {});
 
   /* back from Google's page: #id_token=… */
   var cred = ss.get("gbwCred");
@@ -94,12 +117,13 @@ textarea{height:110px;resize:none}
     var send = function (k) {
       fetch(API + "?g=gb&action=add&k=" + encodeURIComponent(k) + "&cred=" + encodeURIComponent(cred) + "&n=" + encodeURIComponent(n) + "&m=" + encodeURIComponent(m)).then(function (r) { return r.json(); }).then(function (j) {
         if (j && j.ok) { ["gbwN", "gbwM", "gbwK", "gbwLab", "gbwCred", "gbwNonce"].forEach(ss.del); tellPark(); $("form").hidden = true; $("done").hidden = false; return; }
-        if (j && /다른 분이 그 칸/.test(j.msg || "") && k !== -1) { send(-1); return; }   /* the spot was just taken: carve it in the next free one */
+        if (j && j.list) setList(j.list);
+        if (j && /다른 분이 그 칸/.test(j.msg || "")) { sv.disabled = false; sv.textContent = "황금 글씨로 새기기"; $("me").textContent = "방금 다른 분이 그 칸에 글을 남겼어요. 다른 빈 칸이 골라져 있어요 — 다시 눌러 주세요"; return; }
         sv.disabled = false; sv.textContent = "황금 글씨로 새기기"; $("me").textContent = (j && j.msg) || "저장하지 못했어요. 잠시 후 다시 해 주세요";
         if (j && j.relogin) { cred = null; ss.del("gbwCred"); $("login").hidden = false; }
       }).catch(function () { sv.disabled = false; sv.textContent = "황금 글씨로 새기기"; $("me").textContent = "저장하지 못했어요. 잠시 후 다시 해 주세요"; });
     };
-    send(K != null && K !== "" ? K : -1);
+    send(K != null ? K : -1);
   };
 })();
 </script>
