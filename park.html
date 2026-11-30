@@ -7032,7 +7032,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     return out;
   }
   function buildOutside() {
-    clearWorld(); mode = "outside"; document.documentElement.classList.add("park");   /* the park: no caption card at the foot of the screen */ hallIndex = -1; RT = false; DR = false; WALL_H = 12; HX = 26; HZ = 14; ticker = null; DOME = null;
+    clearWorld(); mode = "outside"; document.documentElement.classList.add("park");   /* the park: no caption card at the foot of the screen */ hallIndex = -1; RT = false; DR = false; WALL_H = 12; HX = 26; HZ = 17;   /* the archive stands 3 m further back than it used to: a wider pavement in front of the wall of congratulations, clear of the bus shelter */ ticker = null; DOME = null;
     if (document.fonts) try { GATES.forEach((G) => { document.fonts.load(`700 100px "Noto Sans KR"`, G.big); document.fonts.load(`700 70px "Noto Sans KR"`, G.sub); }); } catch (e) {}
     const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
     let seed = 2026; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -7290,17 +7290,24 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     { const rs = new THREE.Mesh(new THREE.BoxGeometry(60.7, 0.12, 25), lam(0xf4f6f8)); rs.position.set(0, 12.48, HZ + 12); snowCover.add(rs); }
     { const snow = new THREE.Mesh(new THREE.PlaneGeometry(400, 9), lam(0xf4f6f8)); snow.rotation.x = -Math.PI / 2; snow.position.set(0, 0.02, -11); snowCover.add(snow);
       const far = new THREE.Mesh(new THREE.PlaneGeometry(900, 590), grass.material); far.rotation.x = -Math.PI / 2; far.position.set(0, 0.0, -312); snowCover.add(far);
-      [[3.75, 0.5], [-3.75, 0.5], [-6.6, 1.6], [8.5, 9.6]].forEach(([z, d]) => { const sn = new THREE.Mesh(new THREE.BoxGeometry(1040, 0.05, d), lam(0xf2f4f6)); sn.position.set(80, z > 0 || z < -5 ? 0.17 : 0.03, z); snowCover.add(sn); });
+      [[3.75, 0.5], [-3.75, 0.5]].forEach(([z, d]) => { const sn = new THREE.Mesh(new THREE.BoxGeometry(1040, 0.05, d), lam(0xf2f4f6)); sn.position.set(80, z > 0 ? 0.17 : 0.03, z); snowCover.add(sn); });   /* snow banked along both kerbs */
+      { /* the pavements in winter: the same block paving, with a light fall of snow lying over it (drifts and specks, the joints showing through), not a plain white sheet */
+        const st = canvasTex(512, 512, (g, W, H) => { g.clearRect(0, 0, W, H); let sd = 77; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+          for (let i = 0; i < 200; i++) { const x = r() * W, y = r() * H, rad = 10 + r() * 44, a = 0.3 + r() * 0.45; for (const [ox, oy] of [[0, 0], [W, 0], [-W, 0], [0, H], [0, -H]]) { const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, rad); gr.addColorStop(0, `rgba(250,252,255,${a})`); gr.addColorStop(0.6, `rgba(246,249,252,${a * 0.75})`); gr.addColorStop(1, "rgba(246,249,252,0)"); g.fillStyle = gr; g.fillRect(x + ox - rad, y + oy - rad, rad * 2, rad * 2); } }
+          for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(255,255,255,${0.4 + r() * 0.5})`; g.fillRect(r() * W, r() * H, 1 + r() * 2, 1 + r() * 2); } });
+        st.wrapS = st.wrapT = THREE.RepeatWrapping; st.anisotropy = ANISO;
+        const sm = new THREE.MeshLambertMaterial({ map: st, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+        [[3.5, HZ], [-7.5, -3.5]].forEach(([z0, z1]) => { const t = st.clone(); t.needsUpdate = true; t.repeat.set(1040 / 7, (z1 - z0) / 7); const m = sm.clone(); m.map = t; const sn = new THREE.Mesh(new THREE.PlaneGeometry(1040, z1 - z0), m); sn.rotation.x = -Math.PI / 2; sn.position.set(80, 0.152, (z0 + z1) / 2); sn.renderOrder = 1; snowCover.add(sn); }); }
     }
     const bigTree = (SEAS) => {   // the same tree that stands by the lobby glass, here outside by the archive's right end, grown large
       if (OUT.bigTree) { world.remove(OUT.bigTree); OUT.bigTree.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); }
       const T = SEASON_TREE.buildTreeMesh(SEAS, { wv: 2, seed: 5, leaves: 22000, ground: false, faceYaw: -2.4, bark: barkTex() });
       T.traverse((o) => { const m = o.material; if (m && m.map && m.map !== BARK.tex) { m.map = m.map.clone(); m.map.needsUpdate = true; } });   // upload afresh: a texture freed earlier would draw the leaves black
       const SC = 3.1; T.scale.set(SC * 1.4, SC, SC * 1.4); T.updateMatrixWorld(true);
-      const cw = T.userData.crown.clone().applyMatrix4(T.matrixWorld); T.position.set(44 - cw.x, 0, 12 - cw.z); world.add(T); OUT.bigTree = T; };
+      const cw = T.userData.crown.clone().applyMatrix4(T.matrixWorld); T.position.set(44 - cw.x, 0, HZ - 2 - cw.z); world.add(T); OUT.bigTree = T; };
     OUT.grow = (SEAS) => { growTrees(SEAS); snowCover.visible = SEAS === "winter"; bigTree(SEAS); };
     { /* the big tree's name board: 여든해 금호나무, grown alongside 금호 for 80 years; it stands on the far side of the pavement, at the front of the open lawn beside the archive, facing the street, framed in real wood */
-      const SX = 33.4, SZ = 13.2, RY = Math.PI + 0.3, G = new THREE.Group(); G.position.set(SX, 0.02, SZ); G.rotation.y = RY; world.add(G);
+      const SX = 33.4, SZ = HZ - 0.8, RY = Math.PI + 0.3, G = new THREE.Group(); G.position.set(SX, 0.02, SZ); G.rotation.y = RY; world.add(G);
       const wood = WOOD_M, wb = (a, b, c) => { const g = new THREE.BoxGeometry(a, b, c); woodUV(g, 3); return g; };
       [-0.9, 0.9].forEach((x) => { const p = new THREE.Mesh(wb(0.12, 1.95, 0.12), wood); p.position.set(x, 0.95, -0.02); p.castShadow = true; G.add(p); });
       const T = canvasTex(1024, 640, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#24442c"); gr.addColorStop(1, "#173020"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
