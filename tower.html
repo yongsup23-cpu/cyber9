@@ -3896,7 +3896,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
 (function () {
   const $ = (id) => document.getElementById(id), FONT = '"Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
   const appleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  const canvas = $("stage"), renderer = new THREE.WebGLRenderer({ canvas, antialias: !appleTouch }); { const IOSP = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); if (IOSP) { window.addEventListener("unload", () => {}); window.addEventListener("pagehide", () => { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }); } }   /* iPhone/iPad: never keep this page in the back-forward cache, and free its 3D memory the moment it is left, so the next page (park ↔ game) has room */
+  const canvas = $("stage"), renderer = new THREE.WebGLRenderer({ canvas, antialias: true });   /* smooth edges on iPhone/iPad too */ { const IOSP = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); if (IOSP) { window.addEventListener("unload", () => {}); window.addEventListener("pagehide", () => { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }); } }   /* iPhone/iPad: never keep this page in the back-forward cache, and free its 3D memory the moment it is left, so the next page (park ↔ game) has room */
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) ? 1.25 : innerWidth < 900 ? 1.5 : 1.75));   /* iPhone/iPad: a lighter drawing buffer */ renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.NoToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xffe6c4, 60, 140);
@@ -4053,7 +4053,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
 
   // ---- every frame ----
   const ck = new THREE.Clock();
-  function resize() { const w = innerWidth, h = innerHeight; if (!w || !h || window.__leaving) return; if (appleTouch) renderer.setPixelRatio(Math.min(1, Math.sqrt(700000 / (w * h)))); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); AMP = w / h < 0.8 ? 4.2 : 5.6; G.camR = Math.max(21, (AMP + W0 / 2 + 0.8) / (Math.tan(25 * Math.PI / 180) * w / h)); }   /* the whole swing fits across the screen, a narrower swing on a phone held upright */
+  function resize() { const w = innerWidth, h = innerHeight; if (!w || !h || window.__leaving) return; if (appleTouch) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));   /* was below 1 on a big iPad: the tower's edges came out stepped */ renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); AMP = w / h < 0.8 ? 4.2 : 5.6; G.camR = Math.max(21, (AMP + W0 / 2 + 0.8) / (Math.tan(25 * Math.PI / 180) * w / h)); }   /* the whole swing fits across the screen, a narrower swing on a phone held upright */
   addEventListener("resize", resize); resize();
   function frame() { if (window.__leaving) return; requestAnimationFrame(frame); const dt = Math.min(0.05, ck.getDelta()); if (document.hidden) return;
     if (G.st === "swing") place(dt);
