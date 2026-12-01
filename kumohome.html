@@ -3927,7 +3927,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const HK = 1.3, HV = 1.3, HN0 = scene.children.length,   /* one scale for plan and heights alike (1.3 times life size), so every room keeps the floor plan's true proportions; 쿠모 at full size beside it */ SC = 0.044 * HK, OX = 170, OY = 135, HT = 2.4,   // HK: the whole flat drawn 1.3 times life size, so it sits right with 쿠모 (who is a big lad)
    px = (v) => (v - OX) * SC, pz = (v) => (v - OY) * SC;
   const X0 = px(17), X1 = px(322), Z0 = pz(37), Z1 = pz(232);
-  const BEDS = [], PICK = [], BOX = [], FLOORS = [], OCC = [], WALLS = [], DSL = [], GDOORS = [], WSEG = [], TVSPOT = {}, WATER = [], FLAME = [], FRIDGE = [], RACK = {};   // DSL: the dressing room's sliding glass leaves   // OCC: walls and tall pieces that fade when they stand between the camera and 쿠모
+  const BEDS = [], PICK = [], BOX = [], FLOORS = [], OCC = [], WALLS = [], DSL = [], GDOORS = [], WSEG = [], TVSPOT = {}, WATER = [], FLAME = [], KGLOW = { m: [], c: [], k: 0, box: null }, SHOWER = [], FRIDGE = [], RACK = {};   // DSL: the dressing room's sliding glass leaves   // OCC: walls and tall pieces that fade when they stand between the camera and 쿠모
   const block = (x0, x1, z0, z1, y0 = 0, y1 = 3) => BOX.push([Math.min(x0, x1), Math.max(x0, x1), Math.min(z0, z1), Math.max(z0, z1), y0, y1]);
   const grain = (base, line, w, h, n) => tex(w, h, (g) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { g.strokeStyle = line; g.globalAlpha = 0.08 + rnd() * 0.12; g.lineWidth = 1 + rnd() * 2; const y = rnd() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + rnd() * 6 - 3, w * 0.7, y + rnd() * 6 - 3, w, y); g.stroke(); } g.globalAlpha = 1; });
   const woodT = tex(512, 512, (g, w, h) => { g.fillStyle = "#cdb89c"; g.fillRect(0, 0, w, h); for (let r = 0; r < 8; r++) { const y = r * 64, off = (r % 2) * 180; g.fillStyle = `rgba(${150 + rnd() * 30},${120 + rnd() * 25},${90 + rnd() * 20},.18)`; g.fillRect(0, y, w, 64);
@@ -4049,14 +4049,16 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
         FLAME.push({ list, x, z, k: 0, ph: rnd() * 6 }); }); }
     /* the stone backsplash on either side of the window, the upper cabinets over it with a strip of light beneath, and a blind above the window */
     F(112, 40, 125, 40.6, 0.9, 1.45, splash, false); F(152, 40, 186, 40.6, 0.9, 1.45, splash, false); F(125, 40, 152, 40.6, 0.9, 0.95, splash, false);
-    F(112, 40, 124, 48, 1.45, 2.3, upM, false); F(153, 40, 186, 48, 1.45, 2.3, upM, false); F(113, 46, 123, 47.5, 1.44, 1.45, glow, false); F(154, 46, 185, 47.5, 1.44, 1.45, glow, false);
+    F(112, 40, 124, 48, 1.45, 2.3, upM, false); F(153, 40, 186, 48, 1.45, 2.3, upM, false); F(113, 46, 123, 47.5, 1.44, 1.45, glow, false); F(154, 46, 185, 47.5, 1.44, 1.45, glow, false); KGLOW.c.push(glow);
     { /* the lighting of the option sheet: LED under the wall cabinets washing the stone splash and the worktop, and a strip in the plinth of the base run and the island glowing on the floor */
       const led = new THREE.MeshBasicMaterial({ color: 0xfff2d6, toneMapped: false }), wash = (top) => tex(64, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, `rgba(255,226,170,${top})`); gr.addColorStop(1, "rgba(255,226,170,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
-      const wm = new THREE.MeshBasicMaterial({ map: wash(0.75), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+      const wm = new THREE.MeshBasicMaterial({ map: wash(0.75), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }); KGLOW.c.push(led); KGLOW.m.push(wm);
       [[112.2, 124], [153, 185.8]].forEach(([a, b]) => { F(a, 47.6, b, 48, 1.435, 1.445, led, false); F(a, 40.4, a + 0.15, 47.9, 1.43, 1.445, led, false);
         const w = add(new THREE.PlaneGeometry((b - a) * SC, 0.52), wm, (px(a) + px(b)) / 2, 1.18, pz(40.7)); w.renderOrder = 5;
-        const t = add(new THREE.PlaneGeometry((b - a) * SC, 7 * SC), new THREE.MeshBasicMaterial({ map: wash(0.45), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), (px(a) + px(b)) / 2, 0.906, pz(44.5)); t.rotation.x = -Math.PI / 2; t.renderOrder = 5; });
-      const fm = new THREE.MeshBasicMaterial({ map: wash(0.55), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+        const t = add(new THREE.PlaneGeometry((b - a) * SC, 7 * SC), new THREE.MeshBasicMaterial({ map: wash(0.45), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), (px(a) + px(b)) / 2, 0.906, pz(44.5)); KGLOW.m.push(t.material); t.rotation.x = -Math.PI / 2; t.renderOrder = 5; });
+      const fm = new THREE.MeshBasicMaterial({ map: wash(0.55), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }); KGLOW.m.push(fm);
+      KGLOW.box = [Math.min(px(100), px(188)), Math.max(px(100), px(188)), Math.min(pz(37), pz(128)), Math.max(pz(37), pz(128))];   /* the kitchen: its lights come on as 쿠모 walks in and go out when he leaves */
+      KGLOW.on = new THREE.Color(0xfff2d6); KGLOW.off = new THREE.Color(0x8d877d); KGLOW.c.forEach((m) => m.color.copy(KGLOW.off)); KGLOW.m.forEach((m) => { m.opacity = 0; m.visible = false; });
       F(112.5, 53.35, 185.5, 53.5, 0.015, 0.06, led, false); { const f = add(new THREE.PlaneGeometry(73 * SC, 4.5 * SC), fm, (px(112.5) + px(185.5)) / 2, 0.007, pz(55.7)); f.rotation.x = -Math.PI / 2; f.renderOrder = 5; }
       F(138.5, 95.95, 181.5, 96.1, 0.015, 0.06, led, false); { const f = add(new THREE.PlaneGeometry(43 * SC, 4 * SC), fm, (px(138) + px(182)) / 2, 0.007, pz(98)); f.rotation.x = -Math.PI / 2; f.rotation.z = Math.PI; f.renderOrder = 5; } }
     [118, 169.5].forEach((u) => F(u - 0.12, 48, u + 0.12, 48.2, 1.47, 2.28, lam(0xc9c3b8), false));
@@ -4106,7 +4108,15 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     [[131, 109], [164, 109], [131, 122], [164, 122]].forEach(([u, v]) => F(u, v, u + 1, v + 1, 0, 0.69, blk, false));
     [[133, 101], [144, 101], [155, 101], [133, 125], [144, 125], [155, 125]].forEach(([u, v]) => { const n = v < 115;
       F(u, v + 0.5, u + 8, v + 6.5, 0.42, 0.48, seatM, false); F(u + 0.3, v + (n ? 0 : 6), u + 7.7, v + (n ? 1 : 7), 0.48, 0.92, seatM, false);
-      [[u + 0.6, v + 1], [u + 6.6, v + 1], [u + 0.6, v + 5.2], [u + 6.6, v + 5.2]].forEach(([a, b]) => F(a, b, a + 0.8, b + 0.8, 0, 0.42, blk, false)); }); }
+      [[u + 0.6, v + 1], [u + 6.6, v + 1], [u + 0.6, v + 5.2], [u + 6.6, v + 5.2]].forEach(([a, b]) => F(a, b, a + 0.8, b + 0.8, 0, 0.42, blk, false)); });
+    { /* a greeting card on the study desk for 금호건설's 60th: tap it and it opens large */
+      const ct = tex(512, 360, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#fbf6ea"); gr.addColorStop(1, "#efe4cc"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        g.strokeStyle = "#b08a3e"; g.lineWidth = 6; g.strokeRect(16, 16, w - 32, h - 32); g.lineWidth = 2; g.strokeRect(28, 28, w - 56, h - 56);
+        g.fillStyle = "#9a7330"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 96px serif"; g.fillText("祝", w / 2, h / 2 - 34);
+        g.font = "700 30px serif"; g.fillText("금호건설 창립 60주년", w / 2, h / 2 + 58); g.font = "500 20px serif"; g.fillStyle = "#7d6a45"; g.fillText("1967 — 2027", w / 2, h / 2 + 100); });
+      const cu = 231, cv = 206.5, card = add(new THREE.PlaneGeometry(0.5, 0.35), new THREE.MeshBasicMaterial({ map: ct, toneMapped: false }), px(cu), 0.7625, pz(cv)); card.rotation.x = -Math.PI / 2; card.rotation.z = 0.25 + Math.PI;
+      const sh = add(new THREE.PlaneGeometry(0.52, 0.37), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false }), px(cu) + 0.012, 0.7612, pz(cv) + 0.012); sh.rotation.x = -Math.PI / 2; sh.rotation.z = 0.25;
+      const hit = add(new THREE.BoxGeometry(0.7, 0.2, 0.55), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), px(cu), 0.82, pz(cv)); hit.rotation.y = 0.25; card.userData = { idx: "card60" }; hit.userData = { idx: "card60" }; PICK.push(card, hit); } }
   // living: the low TV ledge along the west wall with the screen, the sofa against the east wall, a rug and a coffee table
   { const glow = new THREE.MeshBasicMaterial({ color: 0xffeccc }), TX = (f, r) => { const t = new THREE.TextureLoader().load("assets/" + f); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(r, r); t.anisotropy = ANISO; return t; }, ledgeM = lam(0xffffff, { map: TX("ledge.jpg", 1) }), ivoryS = lam(0xffffff, { map: TX("sofa.jpg", 2) }), cush = lam(0xffffff, { map: TX("sofa.jpg", 1) }), blk = lam(0x1f1f22), glassT = new THREE.MeshBasicMaterial({ color: 0x9aa4a8, transparent: true, opacity: 0.35, depthWrite: false });
     { /* the living room's art wall (the west wall the sofa faces): large grey stone slabs, floor to ceiling */
@@ -4238,9 +4248,20 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     F(96, 95, 98, 123, 1.02, 1.06, led, false); F(97.2, 95, 98, 123, 1.06, 1.85, lam(0xdcd6cc), false); F(97, 95.5, 97.2, 122.5, 1.08, 1.83, mir, false); F(96.8, 95.5, 97.6, 122.5, 1.85, 1.87, glow, false);
     /* the shower: glass screens on the south and west, a rail head on the east wall, a niche shelf */
     { const gs = (x0, z0, x1, z1) => { const w = Math.hypot(x1 - x0, z1 - z0), g = add(new THREE.PlaneGeometry(w, 2.0), glassM, (x0 + x1) / 2, 1.0, (z0 + z1) / 2); g.rotation.y = Math.atan2(-(z1 - z0), x1 - x0); g.renderOrder = 3; };
-      gs(px(76), pz(95), px(98), pz(95)); gs(px(76), pz(82), px(76), pz(89)); F(76, 94.8, 98, 95.2, 2.0, 2.03, steel, false); F(75.8, 82, 76.2, 95, 2.0, 2.03, steel, false); F(75.8, 94.8, 76.2, 95.2, 0, 2.03, steel, false);
-      block(px(76), px(98), pz(94.8), pz(95.2)); block(px(75.8), px(76.2), pz(82), pz(89));
-      F(97.4, 87.6, 97.8, 88, 0.6, 1.9, steel, false); add(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 16), steel, px(96.5), 1.9, pz(87.8)); F(96.6, 85, 98, 91, 1.25, 1.27, led, false); } }
+      gs(px(76), pz(95), px(98), pz(95)); gs(px(76), pz(82), px(76), pz(87)); F(76, 94.8, 98, 95.2, 2.0, 2.03, steel, false); F(75.8, 82, 76.2, 95, 2.0, 2.03, steel, false); F(75.8, 94.8, 76.2, 95.2, 0, 2.03, steel, false);
+      block(px(76), px(98), pz(94.8), pz(95.2)); block(px(75.8), px(76.2), pz(82), pz(87));
+      F(97.4, 87.6, 97.8, 88, 0.6, 1.9, steel, false); add(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 16), steel, px(96.5), 1.9, pz(87.8)); F(96.6, 85, 98, 91, 1.25, 1.27, led, false); 
+      { /* a wider way in: a glass door hung on the corner post, swinging out as 쿠모 comes up to it; inside, the rain head runs */
+        const hx = px(76), hz = pz(95), dz = pz(87) - hz, sx = Math.sign(px(70) - px(76)) || -1, door = new THREE.Group(); door.position.set(hx, 0, hz); scene.add(door);
+        const pane = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(dz), 2.0), glassM); pane.rotation.y = Math.PI / 2; pane.position.set(0, 1.0, dz / 2); pane.renderOrder = 3; door.add(pane);
+        const edge = new THREE.Mesh(new THREE.BoxGeometry(0.025, 2.0, 0.025), steel); edge.position.set(0, 1.0, dz); door.add(edge);
+        const hdl = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.35, 0.03), steel); hdl.position.set(sx * 0.04, 1.05, dz * 0.9); door.add(hdl);
+        const t = tex(16, 64, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 8; i++) { const gr = g.createLinearGradient(0, i * 8, 0, i * 8 + 8); gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(0.5, "rgba(180,220,245,.45)"); gr.addColorStop(1, "rgba(255,255,255,.9)"); g.fillStyle = gr; g.fillRect(0, i * 8, w, 8); } }, 1, 4);
+        const wm = new THREE.MeshBasicMaterial({ map: t, color: 0xd8efff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+        const cx = px(96.5), cz = pz(87.8), list = [], dg = new THREE.CylinderGeometry(0.0035, 0.005, 1.88, 5, 1, true);
+        for (let i = 0; i < 22; i++) { const a = i * 2.399, r = 0.015 + 0.08 * Math.sqrt((i + 0.5) / 22), o = add(dg, wm, cx + Math.cos(a) * r, 0.95, cz + Math.sin(a) * r); o.renderOrder = 6; o.visible = false; list.push(o); }
+        const rm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), rp = add(new THREE.RingGeometry(0.06, 0.1, 28), rm, cx, 0.006, cz); rp.rotation.x = -Math.PI / 2; rp.renderOrder = 6; rp.visible = false;
+        SHOWER.push({ door, open: 0, ang: sx * Math.sign(dz) * 1.45, dx: hx, dzc: hz + dz / 2, list, t, wm, rm, rp, k: 0, ph: 0, box: [Math.min(px(76), px(98)), Math.max(px(76), px(98)), Math.min(pz(82), pz(95)), Math.max(pz(82), pz(95))] }); } } }
   { /* 욕실1-2 (x 278-322, y 65-128), after the show flat: the bath across the far (north) end with a slide-rail shower over it, the WC beside it on the east wall, a tray across the bath, a niche shelf */
     const inner = lam(0xe9edef), tray = lam(0xf6f6f4);
     F(278, 62, 322, 80, 0, HT, wallMat); F(278, 80, 287, 128, 0, HT, wallMat);   /* the plan's thick walls round the smaller bathroom (the old floor beyond it closed off) */
@@ -4511,7 +4532,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     clearTimeout(holdT); if (hold) { hold = null; drag = null; return; } const d = drag; drag = null; if (d && d.tp) { TP.dragging = false; canvas.style.cursor = ""; if (d.moved > 4) return; { const h0 = aim(e.clientX, e.clientY).intersectObjects(PICK, false)[0]; if (!h0) { goTo(S.x - Math.sin(S.yaw) * 1.6, S.z - Math.cos(S.yaw) * 1.6); return; } } }   /* a tap on 쿠모: a step or two forward — unless something to tap stands behind him (a screen, a machine, a door): then the tap is for that */ if (!d || d.moved > 6) return;
     const r = aim(e.clientX, e.clientY), hits = r.intersectObjects(PICK, false), hp = (S.sit && S.tvWatch && hits.find((h) => h.object.userData.idx === "tv")) || hits[0],   /* watching from the sofa, the sofa itself is in front of the camera: a tap that reaches the TV counts as the TV */ hf = r.intersectObjects(FLOORS, false)[0];
     if (hp && (!hf || hp.distance <= hf.distance + 0.5 || (S.sit && S.tvWatch && hp.object.userData.idx === "tv"))) { const u = hp.object.userData; if (u.idx === "exit") { const FX = DXP, FZ = DZP + 1.5;   // first tap: walk up and face the door; then ask
-        if (Math.hypot(S.x - FX, S.z - FZ) > 0.6) { goTo(FX, FZ); S.faceTo = 0; return; } return askLeave(); } if (u.idx === "frame") { toast(u.cap); return; } if (u.idx === "guide") { if (window.kumhoGuideGet) kumhoGuideGet(); else if (window.openGuide) openGuide(); return; } if (u.idx === "tv") { if (S.sit && S.tvWatch) { openTV(); return; } S.sit = null; S.tvWatch = true; const fx = px(160), fz = pz(195); S.sitGo = { v: 195, fx, fz }; if (Math.hypot(S.x - fx, S.z - fz) > 0.15) goTo(fx, fz); else S.tx = null; toast("소파에 앉아 TV를 봐요 · 한 번 더 누르면 크게 봐요"); return; } if (u.idx === "dslide") { const to = DSL[0].to ? 0 : 1; DSL.forEach((d) => (d.to = to)); DSL.forEach((d) => (d.auto = false)); toast(to ? "드레스룸 문을 닫았어요" : "드레스룸 문을 열었어요"); return; } if (u.idx === "door") { const D = u.D; D.to = D.to ? 0 : 1; D.auto = false; if (D.pair) D.pair.forEach((q) => (q.to = D.to)); if (D.blk) { const i = BOX.findIndex((b) => b[0] === D.blk[0] && b[2] === D.blk[2] && b[1] === D.blk[1]); if (D.to && i >= 0) BOX.splice(i, 1); else if (!D.to && i < 0) BOX.push(D.blk.slice()); } GRID = null; toast(D.name + " 문을 " + (D.to ? "열었어요" : "닫았어요")); return; } if (u.idx === "bed") { S.tvWatch = false; const se = u.seat; S.sitGo = { seat: se, fx: se.fx, fz: se.fz }; S.sit = null; if (Math.hypot(S.x - se.fx, S.z - se.fz) > 0.15) goTo(se.fx, se.fz); else S.tx = null; return; } if (u.idx === "sofa") { S.tvWatch = false; const fx = px(160), fz = pz(u.v); S.sitGo = { v: u.v, fx, fz }; S.sit = null; if (Math.hypot(S.x - fx, S.z - fz) > 0.15) goTo(fx, fz); else S.tx = null; return; } if (u.idx === "win") { const sl = u.sl; sl.to = sl.to ? 0 : 1; if (sl.to) toast("창문을 열었어요 · 아테라 타운이 내려다보여요"); return; }
+        if (Math.hypot(S.x - FX, S.z - FZ) > 0.6) { goTo(FX, FZ); S.faceTo = 0; return; } return askLeave(); } if (u.idx === "frame") { toast(u.cap); return; } if (u.idx === "card60") { openCard60(); return; } if (u.idx === "guide") { if (window.kumhoGuideGet) kumhoGuideGet(); else if (window.openGuide) openGuide(); return; } if (u.idx === "tv") { if (S.sit && S.tvWatch) { openTV(); return; } S.sit = null; S.tvWatch = true; const fx = px(160), fz = pz(195); S.sitGo = { v: 195, fx, fz }; if (Math.hypot(S.x - fx, S.z - fz) > 0.15) goTo(fx, fz); else S.tx = null; toast("소파에 앉아 TV를 봐요 · 한 번 더 누르면 크게 봐요"); return; } if (u.idx === "dslide") { const to = DSL[0].to ? 0 : 1; DSL.forEach((d) => (d.to = to)); DSL.forEach((d) => (d.auto = false)); toast(to ? "드레스룸 문을 닫았어요" : "드레스룸 문을 열었어요"); return; } if (u.idx === "door") { const D = u.D; D.to = D.to ? 0 : 1; D.auto = false; if (D.pair) D.pair.forEach((q) => (q.to = D.to)); if (D.blk) { const i = BOX.findIndex((b) => b[0] === D.blk[0] && b[2] === D.blk[2] && b[1] === D.blk[1]); if (D.to && i >= 0) BOX.splice(i, 1); else if (!D.to && i < 0) BOX.push(D.blk.slice()); } GRID = null; toast(D.name + " 문을 " + (D.to ? "열었어요" : "닫았어요")); return; } if (u.idx === "bed") { S.tvWatch = false; const se = u.seat; S.sitGo = { seat: se, fx: se.fx, fz: se.fz }; S.sit = null; if (Math.hypot(S.x - se.fx, S.z - se.fz) > 0.15) goTo(se.fx, se.fz); else S.tx = null; return; } if (u.idx === "sofa") { S.tvWatch = false; const fx = px(160), fz = pz(u.v); S.sitGo = { v: u.v, fx, fz }; S.sit = null; if (Math.hypot(S.x - fx, S.z - fz) > 0.15) goTo(fx, fz); else S.tx = null; return; } if (u.idx === "win") { const sl = u.sl; sl.to = sl.to ? 0 : 1; if (sl.to) toast("창문을 열었어요 · 아테라 타운이 내려다보여요"); return; }
     }
     if (hf) { S.sitGo = null; if (d.t0 && performance.now() - d.t0 < 450) { let dx = hf.point.x - S.x, dz = hf.point.z - S.z; const L = Math.hypot(dx, dz), m = Math.min(L, 1.6); if (L > 0.05) goTo(S.x + dx / L * m, S.z + dz / L * m); } } };   // a tap takes a step or two that way, not the whole walk   // only a quick tap walks; a press that lingers (looking round) does not
   canvas.addEventListener("pointerup", endP); canvas.addEventListener("pointercancel", (e) => { PT.delete(e.pointerId); if (PT.size < 2) pinch = null; clearTimeout(holdT); hold = null; drag = null; TP.dragging = false; });
@@ -4599,8 +4620,13 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
         FRIDGE.forEach((f) => { if (f === nf && f.d < 1.5) f.to = 1; else if (f !== nf || f.d > 2.1) f.to = 0;
           if (Math.abs(f.t - f.to) > 1e-3) { f.t += Math.sign(f.to - f.t) * Math.min(Math.abs(f.to - f.t), dt * 1.5); const e = f.t * f.t * (3 - 2 * f.t); f.doors.forEach((d) => { d.g.rotation.y = d.sg * e * 1.75; }); } }); }
       if (RACK.F) { const to = Math.hypot(S.x - RACK.x, S.z - RACK.z) < 2.2 ? 1 : 0; if (Math.abs(RACK.k - to) > 1e-3) { RACK.k += Math.sign(to - RACK.k) * Math.min(Math.abs(to - RACK.k), dt * 0.45); RACK.pose(); } }   /* the ceiling rack comes down slowly while 쿠모 is in the little room, and goes back up after */
+      if (KGLOW.box) { const B = KGLOW.box, inK = S.x > B[0] && S.x < B[1] && S.z > B[2] && S.z < B[3], k0 = KGLOW.k; KGLOW.k += ((inK ? 1 : 0) - KGLOW.k) * Math.min(1, dt * 3); if (Math.abs(KGLOW.k - k0) > 1e-4) { const k = KGLOW.k; KGLOW.c.forEach((m) => m.color.copy(KGLOW.off).lerp(KGLOW.on, k)); KGLOW.m.forEach((m) => { m.opacity = k; m.visible = k > 0.01; }); } }   /* the kitchen's under-cabinet and plinth lights fade in near 쿠모 */
       FLAME.forEach((f) => { const on = Math.hypot(S.x - f.x, S.z - f.z) < 1.5; f.k += ((on ? 1 : 0) - f.k) * Math.min(1, dt * 5); const vis = f.k > 0.02; f.ph += dt * 14;   /* near the hob, the gas lights */
         f.list.forEach((o, i) => { o.visible = vis; if (vis) { const fl = 0.75 + 0.25 * Math.sin(f.ph + i * 1.7) + 0.12 * Math.sin(f.ph * 2.3 + i); o.scale.set(f.k, f.k * fl, f.k); } }); });
+      SHOWER.forEach((W) => { const B = W.box, inS = S.x > B[0] && S.x < B[1] && S.z > B[2] && S.z < B[3], dd = Math.hypot(S.x - W.dx, S.z - W.dzc);   /* the shower: its door opens as 쿠모 comes near, and the rain runs while he stands inside */
+        const to = inS || dd < 1.6 ? 1 : dd > 2.4 ? 0 : W.open > 0.5 ? 1 : 0; if (Math.abs(W.open - to) > 1e-3) { W.open += Math.sign(to - W.open) * Math.min(Math.abs(to - W.open), dt * 1.6); const e = W.open * W.open * (3 - 2 * W.open); W.door.rotation.y = W.ang * e; }
+        W.k += ((inS ? 1 : 0) - W.k) * Math.min(1, dt * 5); const vis = W.k > 0.02; W.list.forEach((o) => { o.visible = vis; }); W.rp.visible = vis;
+        if (vis) { W.wm.opacity = 0.7 * W.k; W.t.offset.y -= dt * 3.2; W.ph = (W.ph + dt * 2) % 1; W.rp.scale.set(0.6 + 2.2 * W.ph, 0.6 + 2.2 * W.ph, 1); W.rm.opacity = 0.55 * (1 - W.ph) * W.k; } });
       WATER.forEach((w) => { const on = Math.hypot(S.x - w.x, S.z - w.z) < w.r; w.k += ((on ? 1 : 0) - w.k) * Math.min(1, dt * 6); const vis = w.k > 0.02; w.s.visible = w.rp.visible = vis;
         if (vis) { w.s.scale.x = w.s.scale.z = w.k; w.s.material.opacity = 0.75 * w.k; w.tex.offset.y -= dt * 2.6; w.ph = (w.ph + dt * 1.8) % 1; w.rp.scale.set(0.5 + 1.6 * w.ph, 0.5 + 1.6 * w.ph, 1); w.rp.material.opacity = 0.6 * (1 - w.ph) * w.k; } }); }
     DSL.forEach((d) => { if (Math.abs(d.t - d.to) < 1e-3) return; d.t += Math.sign(d.to - d.t) * Math.min(Math.abs(d.to - d.t), dt * 1.4); const e = d.t * d.t * (3 - 2 * d.t); d.G.position.x = d.x0 + (d.x1 - d.x0) * e; });
@@ -4768,5 +4794,38 @@ body #mapBtn[hidden],body #hbBtn[hidden],body #ezBtn[hidden],body #bookBtn[hidde
   const base = () => { if (isPark) return 130; let b = 70; ["exitBtn", "sndBtn", "viewBtn"].forEach((id) => { const e = $(id); if (!e || e.hidden || !e.getClientRects().length) return; const r = e.getBoundingClientRect(); if (r.right > innerWidth - 260 && r.bottom < innerHeight * 0.5) b = Math.max(b, r.bottom + 10); }); return b; };
   const lay = () => { gen(); let y = base(), col = 0; const y0 = y; IDS.forEach((id) => { const e = $(id); if (!e) return; if (!e.dataset.cap) { e.dataset.cap = CAP[id]; e.setAttribute("aria-label", (e.textContent || CAP[id]).trim()); e.title = CAP[id]; } if (e.hidden || getComputedStyle(e).display === "none") return; if (y + 54 > innerHeight - 12 && y > y0) { y = y0; col++; } e.style.setProperty("top", y + "px", "important"); e.style.setProperty("right", (innerWidth >= 900 ? 24 : 14) + col * 62 + "px", "important"); y += 60; }); };   /* on a short screen (a phone held sideways) the column wraps into a second one rather than running off the bottom */
   setInterval(lay, 400); addEventListener("resize", lay); setTimeout(lay, 50); })();</script>
+<style>
+#card60{position:fixed;inset:0;z-index:100800;display:flex;align-items:center;justify-content:center;background:rgba(12,10,8,.72);padding:16px;box-sizing:border-box;overflow:auto}
+#card60[hidden]{display:none}
+#card60 .pc{position:relative;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:40px 38px 30px;background:linear-gradient(160deg,#fdf9ef 0%,#f6eedb 55%,#efe2c6 100%);color:#3b2e1b;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 10px #fdf9ef,inset 0 0 0 12px #b08a3e,inset 0 0 0 16px #fdf9ef,inset 0 0 0 17px rgba(176,138,62,.6);font-family:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo","Batang",serif;text-align:center;animation:c60 .45s ease-out}
+@keyframes c60{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+#card60 .x{position:absolute;right:16px;top:14px;width:38px;height:38px;border-radius:50%;border:1.5px solid #8a6a2e;background:#3b2e1b;color:#fff;font:600 18px/1 system-ui,sans-serif;cursor:pointer}
+#card60 .hz{font-size:15px;letter-spacing:.6em;color:#9a7330;margin:6px 0 2px;padding-left:.6em}
+#card60 h2{margin:4px 0 0;font-size:56px;line-height:1.1;color:#9a7330;font-weight:700;letter-spacing:.12em}
+#card60 .orn{color:#b08a3e;font-size:14px;letter-spacing:.5em;margin:14px 0 18px}
+#card60 .tl{font-size:22px;font-weight:700;color:#2f2414;margin:0 0 16px;letter-spacing:.02em}
+#card60 .bd{font-size:16px;line-height:1.95;color:#4a3a22;word-break:keep-all;margin:0}
+#card60 .cry{font-size:20px;font-weight:700;color:#8a2a1e;margin:18px 0 6px;letter-spacing:.06em}
+#card60 .sg{font-size:14px;color:#7d6a45;margin:12px 0 0}
+#card60 .hs{margin:24px 0 0;padding:16px 4px 0;border-top:1px solid rgba(176,138,62,.55);display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px;font-family:"Noto Sans KR",system-ui,sans-serif}
+#card60 .hs div{font-size:12px;line-height:1.45;color:#5a4a30;word-break:keep-all}
+#card60 .hs b{display:block;font-family:"Noto Serif KR",serif;font-size:17px;color:#9a7330;letter-spacing:.04em}
+@media (max-width:460px){#card60 .pc{padding:34px 22px 24px}#card60 h2{font-size:44px}#card60 .tl{font-size:19px}#card60 .bd{font-size:14.5px}#card60 .hs{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div id="card60" hidden><div class="pc" role="dialog" aria-label="금호건설 창립 60주년 축전">
+<button type="button" class="x" aria-label="닫기">✕</button>
+<div class="hz">祝 電</div><h2>축전</h2><div class="orn">◆ ◇ ◆</div>
+<p class="tl">금호건설 창립 60주년을<br>진심으로 축하드립니다</p>
+<p class="bd">1967년 작은 토목회사로 첫 삽을 뜬 이래 육십 년,<br>땀과 신뢰로 놓은 길과 다리, 그리고 정성으로 지은 집들이<br>오늘의 금호건설을 만들었습니다.<br>지나온 60년의 자부심 위에 다가올 100년의 꿈을<br>더 높이, 더 단단히 쌓아 가시길 바랍니다.</p>
+<p class="cry">금호건설이여, 영원하라!</p>
+<p class="sg">아테라 쿠모의 집에서 · 쿠모 올림</p>
+<div class="hs"><div><b>1967</b>제일토목건축 설립</div><div><b>1977</b>금호그룹 인수</div><div><b>1978</b>금호건설로 상호 변경</div><div><b>2001</b>주상복합 브랜드<br>'리첸시아' 런칭</div><div><b>2003</b>아파트 브랜드<br>'어울림' 런칭</div><div><b>2024</b>새 주거 브랜드<br>'아테라' 런칭</div></div>
+</div></div>
+<script>
+function openCard60() { const c = document.getElementById("card60"); c.hidden = false; c.dataset.t = Date.now(); }
+(function () { const c = document.getElementById("card60"); ["pointerdown", "pointerup", "wheel", "touchstart", "mousedown", "click"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  c.addEventListener("click", (e) => { if (Date.now() - (+c.dataset.t || 0) < 350) return; if (e.target === c || e.target.closest(".x")) c.hidden = true; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !c.hidden) c.hidden = true; }); })();
+</script>
 </body>
 </html>
