@@ -4047,7 +4047,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   $("goBtn").addEventListener("click", start); $("againBtn").addEventListener("click", start);
   function leave() { if (window.__leaving) return; window.__leaving = true; try { sessionStorage.setItem("kumhoPageGo", JSON.stringify({ park: true, from: "tower", t: Date.now() })); } catch (e) {} if (window.kumhoHop) kumhoHop(); $("fade").classList.add("on");
     setTimeout(() => { window.__leaving = true; try { scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } m.dispose(); }); }); renderer.dispose(); renderer.forceContextLoss(); canvas.width = canvas.height = 1; } catch (e) {}   /* hand every texture, buffer and the GL context back first, and give the iPad a moment to free them, before the heavy park loads */
-      setTimeout(() => location.replace("park.html"), 450); }, 250); }
+      setTimeout(() => location.replace("go.html?to=park.html" + (appleTouch ? "" : "&q=1")), appleTouch ? 300 : 0); }, 250); }   /* by way of the little 쿠모 stop (go.html) */
   if (innerWidth < 600) $("exitBtn").textContent = "← 나가기";
   $("exitBtn").addEventListener("click", leave); $("exit2").addEventListener("click", leave); $("exit3").addEventListener("click", leave);
 

@@ -375,7 +375,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v593 · 2026.12.01</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v594 · 2026.12.01</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -4335,7 +4335,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const canvas = $("stage");
   const APPLE_TOUCH = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   {   /* iPhone/iPad: pictures at full quality again, as on Android (the 768 px limit made the lobby's film strip and the archive's front wall blurry); only anything above 4096 px is shrunk. three.js shrinks any bigger picture before it goes to the GPU, so the park's many 2048 px pictures take a quarter of the memory (Safari closes a page that runs out) */
-    if (APPLE_TOUCH) [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach((C) => { if (!C || C.prototype.__cap) return; const gp = C.prototype.getParameter; C.prototype.getParameter = function (p) { const v = gp.call(this, p); return p === 0x0D33 || p === 0x851C ? Math.min(v, 4096) : v; }; C.prototype.__cap = 1; }); }
+    if (APPLE_TOUCH) [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach((C) => { if (!C || C.prototype.__cap) return; const gp = C.prototype.getParameter; C.prototype.getParameter = function (p) { const v = gp.call(this, p); return p === 0x0D33 || p === 0x851C ? Math.min(v, window.KUMHO_PAGE === "park" ? 1024 : 4096) : v; }; C.prototype.__cap = 1; }); }
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });   /* edge smoothing on iPad too, as on Android: without it the thin picture frames break up into steps */
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputEncoding = THREE.sRGBEncoding;
@@ -7349,15 +7349,17 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         for (let i = 0; i < 4; i++) { const x = 14 + r() * 100, y = 14 + r() * 58, s = 2 + r() * 1.6; g.fillStyle = "rgba(255,236,170,.95)"; g.beginPath(); g.moveTo(x, y - s * 1.8); g.lineTo(x + s * 0.35, y); g.lineTo(x, y + s * 1.8); g.lineTo(x - s * 0.35, y); g.closePath(); g.fill(); g.beginPath(); g.moveTo(x - s * 1.8, y); g.lineTo(x, y + s * 0.35); g.lineTo(x + s * 1.8, y); g.lineTo(x, y - s * 0.35); g.closePath(); g.fill(); }
         return c; })();
       /* the base layer over the whole front: a fine gold frame round each tile, flecks in the empty ones, the wall's title along the top */
-      const LOWM = matchMedia("(hover: none)").matches || /iPad|iPhone|iPod|Android/.test(navigator.userAgent), BW = LOWM ? 2048 : 4096, BH = Math.round(BW * 12 / 60), PX = BW / 60, bc = document.createElement("canvas"); bc.width = BW; bc.height = BH; const btx = new THREE.CanvasTexture(bc); btx.encoding = THREE.sRGBEncoding; btx.anisotropy = ANISO;
+      const LOWM = matchMedia("(hover: none)").matches || /iPad|iPhone|iPod|Android/.test(navigator.userAgent), BW = 4096, BH = Math.round(BW * 12 / 60), PX = BW / 60, NPAN = 4, PW = BW / NPAN;
+      /* the wall's backdrop (title, empty squares) in four panels of 1024 px, each 15 m wide: as sharp as one 4096 px picture, yet every piece fits the 1024 px limit an iPad gets in the park */
+      const PAN = []; for (let i = 0; i < NPAN; i++) { const c = document.createElement("canvas"); c.width = PW; c.height = BH; const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; PAN.push({ c, t }); }
       const toC = (x, y) => [(30 - x) * PX, (12 - y) * PX];
-      GB.drawBase = () => { const g = bc.getContext("2d"); g.clearRect(0, 0, BW, BH);
-        g.textAlign = "center"; g.textBaseline = "middle"; const gr = g.createLinearGradient(0, 0.15 * PX, 0, 1.05 * PX); gr.addColorStop(0, "#fff1b8"); gr.addColorStop(0.5, "#e9c25e"); gr.addColorStop(1, "#b9852c"); g.fillStyle = gr; g.font = `900 ${0.62 * PX}px ${FONT}`; g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 6;
+      GB.drawBase = () => { PAN.forEach(({ c, t }, pi) => { const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, PW, BH); g.setTransform(1, 0, 0, 1, -pi * PW, 0);
+        g.textAlign = "center"; g.textBaseline = "middle"; const gr = g.createLinearGradient(0, 0.15 * PX, 0, 1.05 * PX); gr.addColorStop(0, "#fff1b8"); gr.addColorStop(0.5, "#e9c25e"); gr.addColorStop(1, "#b9852c"); g.fillStyle = gr; g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 6;
         g.font = `800 ${0.6 * PX}px ${FONT}`; g.fillText("80년의 길 위에, 축하를 새기다", BW / 2, 0.6 * PX); g.shadowBlur = 0;
-        TL.forEach((t, k) => { const [u, v] = toC(t.x + TWm / 2, t.y + THm), w = TWm * PX, h = THm * PX, m = 0.04 * PX; if (GB.byK[k]) return;
+        TL.forEach((tt, k) => { const [u, v] = toC(tt.x + TWm / 2, tt.y + THm), w = TWm * PX, h = THm * PX, m = 0.04 * PX; if (GB.byK[k] || u + w < pi * PW || u > (pi + 1) * PW) return;
           g.fillStyle = "rgba(16,14,12,.35)"; g.fillRect(u + m, v + m, w - m * 2, h - m * 2); g.strokeStyle = "rgba(214,178,100,.6)"; g.lineWidth = 1.5; g.strokeRect(u + m, v + m, w - m * 2, h - m * 2); g.drawImage(fleck, u + m * 2, v + m * 2, w - m * 4, h - m * 4); });
-        btx.needsUpdate = true; };
-      const base = new THREE.Mesh(new THREE.PlaneGeometry(60, 12), new THREE.MeshBasicMaterial({ map: btx, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); base.position.set(0, 6, Z + 0.01); base.rotation.y = Math.PI; world.add(base);
+        t.needsUpdate = true; }); };
+      PAN.forEach(({ t }, pi) => { const base = new THREE.Mesh(new THREE.PlaneGeometry(60 / NPAN, 12), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); base.position.set(30 - (pi + 0.5) * 60 / NPAN, 6, Z + 0.01); base.rotation.y = Math.PI; world.add(base); });
       const wrap = (g, t, w) => { const out = []; let line = ""; for (const ch of t) { if (g.measureText(line + ch).width > w && line) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; };
       const TS = LOWM ? 128 : 192, TGEO = new THREE.PlaneGeometry(TWm * 0.94, THm * 0.94);   /* phones and tablets: a lighter wall (2048 px backdrop, 128 px notes, no mipmaps), so it fits beside the park in their memory */
       const tileTex = (it) => { const t = canvasTex(TS, TS, (g, w0, h0) => { g.scale(TS / 192, TS / 192); const w = 192, h = 192; const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "rgba(40,32,20,.94)"); bg.addColorStop(1, "rgba(22,18,12,.94)"); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = "#d9b25e"; g.lineWidth = 5; g.strokeRect(4, 4, w - 8, h - 8);
@@ -10588,8 +10590,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     setTimeout(() => {
       freeGL();
       kumhoHop();
-      if (APPLE_TOUCH) setTimeout(() => { location.href = "go.html?to=" + encodeURIComponent(target); }, 300);   /* iPhone/iPad: by way of a light stop (go.html) that waits a moment, so this page is wholly gone before the next heavy one loads */
-      else location.href = target;
+      setTimeout(() => { location.href = "go.html?to=" + encodeURIComponent(target) + (APPLE_TOUCH ? "" : "&q=1"); }, APPLE_TOUCH ? 300 : 0);   /* every device by way of the little 쿠모 stop; iPhone/iPad wait there a moment longer so this page is wholly gone first */   /* iPhone/iPad: by way of a light stop (go.html) that waits a moment, so this page is wholly gone before the next heavy one loads */
     }, 160);
   }
   function enterTarget(target) {
@@ -12358,6 +12359,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (!gltfLoader && THREE.GLTFLoader) { gltfLoader = new THREE.GLTFLoader(); if (window.MeshoptDecoder) gltfLoader.setMeshoptDecoder(window.MeshoptDecoder); }
     if (!gltfLoader) return;
     gltfLoader.load(R("assets/girl.glb?v=5"), (g) => { S.loading = false; if (mode !== "outside") return;
+      { const SH = girlLoad.tex = girlLoad.tex && girlLoad.tex.world === world ? girlLoad.tex : { world, m: {} };   /* the two 아라 (crossing and fountain) share one set of pictures: the second's own copy is thrown away (saves a 2048 px picture) */
+        g.scene.traverse((o) => { if (!o.isMesh) return; const ms = [].concat(o.material); ms.forEach((mt, i) => { const k = (o.name || "") + "|" + (mt.name || "") + "|" + i; if (SH.m[k]) { for (const kk of ["map", "normalMap", "emissiveMap", "roughnessMap", "metalnessMap", "aoMap"]) if (mt[kk] && SH.m[k][kk] && mt[kk] !== SH.m[k][kk]) { mt[kk].dispose(); mt[kk] = SH.m[k][kk]; } mt.needsUpdate = true; } else SH.m[k] = mt; }); }); }
       const m = g.scene, G = new THREE.Group(); { let hh = 0; m.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; hh = Math.max(hh, b.max.y - b.min.y); } }); m.scale.setScalar(hh > 0.2 && hh < 5 ? 1.36 / hh : 1.05); }   /* as tall as 쿠모 out here (1.35 m), scaled evenly: height and build together */   /* as tall as 쿠모 */ m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (o.material && o.material.map) { o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.3; } } }); G.add(m);   /* a soft glow of her own, as she looks under the library lamps, so the face reads clean outdoors too */
       const pk = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.4, 0.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.y = 0.7; pk.userData.idx = S.idx; G.add(pk); pickables.push(pk);
       { const bt = canvasTex(64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,0.62)"); gr.addColorStop(0.6, "rgba(0,0,0,0.28)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
