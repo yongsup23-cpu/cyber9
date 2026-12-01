@@ -4275,10 +4275,13 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
  THREE.GLTFLoader.prototype.load=function(url,onLoad,onProgress,onError){
   if(!appleTouch && !/assets\/stable-/.test(url))return original.call(this,url,onLoad,onProgress,onError);
   const loader=this,generation=window.__qualityGeneration;
-  const task=()=>new Promise(resolve=>{
+  const task=async()=>{
+   if (window.parkReturnModelGate) await window.parkReturnModelGate;
+   return new Promise(resolve=>{
    if(generation!==window.__qualityGeneration){resolve();return;}
-   original.call(loader,url,g=>{try { if(generation!==window.__qualityGeneration)window.releaseArchiveModel(g.scene);else if(onLoad)onLoad(g); } finally { setTimeout(resolve,100); }},onProgress,e=>{if(onError)onError(e);resolve();});
-  });
+   original.call(loader,url,g=>{try { if(generation!==window.__qualityGeneration)window.releaseArchiveModel(g.scene);else if(onLoad)onLoad(g); } finally { setTimeout(resolve,window.parkReturnModelGate ? 380 : 100); }},onProgress,e=>{try { if(onError)onError(e); } finally { resolve(); }});
+   });
+  };
   queue=queue.then(task).catch(e=>{console.error(e);if(onError)onError(e);});
  };
 })();
@@ -7375,7 +7378,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       { let reT = 0; const re = () => { const n = performance.now(); if (n - reT < 2500) return; reT = n; GB.load(); };   /* one refresh, even when the save message and the return to this tab both ask for it */ try { new BroadcastChannel("kumhoGB").onmessage = re; } catch (e) {} window.addEventListener("storage", (e) => { if (e.key === "kumhoGBsaved") re(); });
         document.addEventListener("visibilitychange", () => { if (!document.hidden && GB.winOpen) { GB.winOpen = false; setTimeout(re, 300); } }); }   /* a note saved in the writing page: fetch the wall again */
       GB.load = () => { try { fetch(GB_API + "?g=gb&_=" + Date.now()).then((r) => r.json()).then((j) => { if (j && j.ok && Array.isArray(j.list)) GB.set(j.list); }).catch(() => {}); } catch (e) {} };
-      if (!(/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) GB.load(); else { const w = setInterval(() => { if (!window.__parkReady) return; clearInterval(w); setTimeout(GB.load, 3000); }, 300); }   /* iPhone/iPad: the notes on the wall are fetched and drawn 3 s after the park has opened, not while it loads */
+      if (!(/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) GB.load(); else { const w = setInterval(() => { if (!window.__parkReady) return; clearInterval(w); setTimeout(() => { if (!freeGL.done) GB.load(); }, archiveReturn ? 5500 : 3000); }, 300); }   /* iPhone/iPad: the notes on the wall are fetched and drawn 3 s after the park has opened, not while it loads */
       GB.css = () => { if ($("gbCSS")) return; const st = document.createElement("style"); st.id = "gbCSS"; st.textContent = `#gbBox{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}#gbBox[hidden]{display:none}
 #gbBox .bx{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 40px);max-height:calc(100dvh - 24px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:linear-gradient(180deg,#1d1b18,#11100e);border:2px solid #c9a35a;border-radius:18px;padding:22px 20px 16px;color:#f3e6c4;box-sizing:border-box;position:relative;font-family:inherit}
 #gbBox h3{margin:0 0 12px;font-size:20px;color:#e9c25e;text-align:center}#gbBox .big{font-size:26px;font-weight:800;line-height:1.5;text-align:center;word-break:keep-all;background:linear-gradient(180deg,#fff1b8,#e9c25e 50%,#b9852c);-webkit-background-clip:text;background-clip:text;color:transparent;padding:10px 4px}
@@ -11322,7 +11325,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   /* ---------- sound: everything synthesised with Web Audio (no audio files) ---------- */
   const SND = { ctx: null, on: false };
   const IOS_BGM = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   /* iPhone and iPad: the tune waits until the park is open */
-  if (IS_PARK && IOS_BGM) { const w = setInterval(() => { if (!window.__parkReady || !SND.parkEl) return; clearInterval(w); try { SND.parkEl.preload = "auto"; SND.parkEl.load(); } catch (e) {} }, 500); }
+  if (IS_PARK && IOS_BGM) { const w = setInterval(() => { if (!window.__parkReady || !SND.parkEl) return; clearInterval(w); if (archiveReturn) return; try { SND.parkEl.preload = "auto"; SND.parkEl.load(); } catch (e) {} }, 500); }
   if (IS_PARK) { try { const au = new Audio(); au.preload = IOS_BGM ? "none" : "auto"; au.loop = true; au.setAttribute("playsinline", ""); au.src = "assets/park-bgm.mp3"; if (!IOS_BGM) au.load(); SND.parkEl = au; } catch (e) {} }   /* the park's tune starts downloading as the page opens, so the first tap plays it at once */
   // iPhone/iPad: route the page's sound as media playback so the silent switch does not mute it (Safari 16.4+),
   // and on older iOS play a short silent <audio> inside the tap, which does the same
@@ -13577,7 +13580,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (w < 1 || h < 1) return false;
     lastW = w; lastH = h;
     // Limit the drawing buffer even on large iPads and in desktop-site mode.
-    if (APPLE_TOUCH) renderer.setPixelRatio(Math.min(1, Math.sqrt((archiveReturn ? 460000 : 700000) / (w * h))));
+    if (APPLE_TOUCH) renderer.setPixelRatio(Math.min(1, Math.sqrt(700000 / (w * h))));
     renderer.setSize(w, h, false);
     if (REF.rt) { const pr = renderer.getPixelRatio(); REF.rt.setSize(Math.max(256, Math.round(w * pr * 0.5)), Math.max(256, Math.round(h * pr * 0.5))); }
     camera.aspect = w / h;
@@ -13744,6 +13747,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   const arrive = (() => { let g = null; try { g = JSON.parse(sessionStorage.getItem("kumhoPageGo") || "null"); sessionStorage.removeItem("kumhoPageGo"); } catch (e) {}
     if (g && Date.now() - g.t > 120000) g = null; if (IS_PARK) return g || { park: true, sound: true }; return g && !g.park ? g : null; })();   // how this page was reached
   const archiveReturn = APPLE_TOUCH && IS_PARK && arrive?.from === "archive";
+  let releaseReturnModels;
+  if (archiveReturn) window.parkReturnModelGate = new Promise((resolve) => { releaseReturnModels = resolve; });
   const start = () => { BOOTED = true; resize(); if (!IS_PARK) buildLobby(); requestAnimationFrame(frame);
     if (IS_PARK && arrive && arrive.sound !== false && !archiveReturn) { try { setSound(true); } catch (e) {} }   /* the park's tune starts as the page opens, not only once every model has loaded */
     preloadEssentials().then(() => { if (window.__archiveReady) window.__archiveReady(); if (!arrive) return;
@@ -13752,6 +13757,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         const viaDoor = (arrive.from === "library" || arrive.from === "valueHall" || arrive.from === "home" || arrive.from === "usquare" || arrive.from === "bus") && window.doorFx; if (viaDoor) doorFx.closed();   /* out through the doors: they open on the park */
         let seen = true; try { seen = sessionStorage.getItem("kumhoParkIntro") === "1"; } catch (e) {} const welcome = !arrive.from && !seen;
         warmOutside(() => {
+          if (releaseReturnModels) requestAnimationFrame(() => setTimeout(releaseReturnModels, 900));
           if (archiveReturn && arrive.sound !== false) {
             const wakeMusic = () => {
               document.removeEventListener("pointerdown", wakeMusic);
