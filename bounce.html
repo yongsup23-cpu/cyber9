@@ -33,7 +33,7 @@
 #story{position:fixed;left:50%;top:128px;transform:translate(-50%,-10px);z-index:5;background:rgba(255,250,240,.95);border-radius:16px;padding:8px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0;pointer-events:none;white-space:nowrap;max-width:92vw}#story b{color:#e3343a;font-size:26px;font-weight:900}#story span{color:#2a2f45;font-weight:800;font-size:16px}#story.on{animation:sty 2.8s ease forwards}@keyframes sty{0%{opacity:0;transform:translate(-50%,-10px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 @media (max-width:600px){#story{top:112px}#story b{font-size:20px}#story span{font-size:13px}}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}</style>
-<script src="kr.js?v=4"></script>
+<script src="kr.js?v=6"></script>
 </head>
 <body>
 <canvas id="stage"></canvas>
@@ -4103,7 +4103,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   function ready() { $("ld").hidden = true; $("start").hidden = false; RK.pull().then((top) => RK.draw($("tbStart"), top, -1)); }
 
   // ---- the hall of fame: the best ten times with initials, shared through the archive's Google Sheet (its own sheet, "바운스"); kept in this browser when the sheet cannot be reached ----
-  const RK = (() => { const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);   /* the hall of fame is now the 금호타운 ranking (kr.js): one record per name and PIN */
+  const RK = (() => { const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);   /* the hall of fame is now the 아테라 타운 ranking (kr.js): one record per name and PIN */
     return { pull: () => (window.KR ? KR.top("bounce").then((t) => t.slice(0, 10)) : Promise.resolve([])).catch(() => []),
       draw: (el, top, me) => { if (!el) return; { const hf = el.previousElementSibling; if (hf && hf.classList.contains("hof")) hf.style.display = top.length ? "" : "none"; } el.innerHTML = !top.length ? '' : "<table><tr><th>순위</th><th>이니셜</th><th>기록</th></tr>" + top.map((r, i) => `<tr${i === me ? ' class="me"' : ""}><td>${i + 1}</td><td>${esc(r.n)}</td><td>${(+r.t).toFixed(2)}초</td></tr>`).join("") + "</table>"; } }; })();
   { const el = $("over"), inp = el.querySelector("input"), sv = el.querySelector(".sv"); inp.style.display = "none"; sv.textContent = "🏆 기록 남기기";

@@ -37,7 +37,7 @@
 #story.on{animation:sty 2.8s ease forwards}@keyframes sty{0%{opacity:0;transform:translate(-50%,-10px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 @media (max-width:600px){#story{top:112px}#story b{font-size:20px}#story span{font-size:13px}}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}</style>
-<script src="kr.js?v=4"></script>
+<script src="kr.js?v=6"></script>
 </head>
 <body>
 <canvas id="stage"></canvas>
@@ -4030,7 +4030,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     el.querySelector(".s").innerHTML = (nb ? '<span class="nb">🎉 내 최고 기록!</span><br>' : `내 최고 ${Math.max(b, G.n)}층<br>`) + `PERFECT ${G.perf}번` + (G.n >= 5 ? ` · ${YEARS[Math.min(YEARS.length - 1, Math.floor(G.n / 5) - 1)][0]}까지 쌓았어요` : "");
     $("save").hidden = G.n < 1; $("sv").disabled = false; $("sv").textContent = "🏆 기록 남기기"; G.saved = G.n; el.hidden = false; $("best").textContent = `최고 ${Math.max(b, G.n)}층`; hofPull(); }
   /* the tower's own hall of fame (g=tower): the highest towers first */
-  /* the tower's hall of fame is now the 금호타운 ranking (kr.js): one record per name and PIN */
+  /* the tower's hall of fame is now the 아테라 타운 ranking (kr.js): one record per name and PIN */
   const hofTable = (top, me) => !top || !top.length ? '<div class="no">아직 기록이 없어요 · 첫 번째 주인공이 되어 보세요!</div>' : `<table><tr><th>순위</th><th>이니셜</th><th>층수</th></tr>${top.map((r, i) => `<tr class="${i === me ? "me" : ""}"><td>${i + 1}</td><td>${String(r.n).replace(/[<>&]/g, "")}</td><td>${+r.t}층</td></tr>`).join("")}</table>`;
   function hofPull() { $("tb").innerHTML = '<div class="no">순위를 불러오는 중…</div>'; (window.KR ? KR.top("tower") : Promise.reject()).then((top) => { $("tb").innerHTML = hofTable(top.slice(0, 10), -1); }).catch(() => { $("tb").innerHTML = '<div class="no">순위를 불러오지 못했어요</div>'; }); }
   $("ini").style.display = "none";

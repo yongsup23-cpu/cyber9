@@ -40,7 +40,7 @@
 #pad .lr{display:flex;gap:14px}#pad #bj{width:76px;height:76px;font-size:26px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(227,52,58,.5)}#pad #bj small{font-size:11px;font-weight:800}
 #turbo{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:6;font:900 54px/1 inherit;font-family:inherit;color:#fff;text-shadow:0 0 18px #ff3b3b,0 4px 0 #b3121a;opacity:0;pointer-events:none;letter-spacing:.06em}#turbo.on{animation:tb 1.2s ease-out forwards}@keyframes tb{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}</style>
-<script src="kr.js?v=4"></script>
+<script src="kr.js?v=6"></script>
 </head>
 <body>
 <canvas id="stage"></canvas>
@@ -4110,12 +4110,12 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   function start() { reset(); $("start").hidden = true; $("over").hidden = true; G.st = "count"; G.cd = performance.now(); }
   function hud() { $("n").textContent = G.got; $("tm").textContent = Math.max(0, G.t - G.bonus).toFixed(1); $("prog").style.width = Math.min(100, Math.max(0, G.s) / LEN * 100) + "%"; }
   function finish(win) { G.st = "end"; const tm = Math.round(Math.max(5, Math.min(G.t, TMAX) - G.bonus) * 100) / 100;   /* the coins' seconds come off the lap time */ if (win) { try { sessionStorage.setItem("kumhoCgGot", "1"); } catch (e) {} [880, 1100, 1320, 1760].forEach((f, i) => setTimeout(() => blip(f, f * 1.5, 0.22, "sine", 0.1), i * 130)); buzz([40, 30, 80]); }
-    $("oT").textContent = win ? "🏁 한 바퀴 완주!" : "⏱ 시간이 다 됐어요"; $("oBig").textContent = win ? fmt(tm) : "완주 실패"; $("oS").innerHTML = win ? `80주화 ${G.got}개분을 먹었어요 · 기록을 남기면 금호타운 종합 순위에 더해져요<br><b style='color:#c2410c'>🪙 80주화 아이템을 얻었어요!</b>` : "한 바퀴를 돌아야 기록이 남아요 · 다시 도전해 보세요!";
+    $("oT").textContent = win ? "🏁 한 바퀴 완주!" : "⏱ 시간이 다 됐어요"; $("oBig").textContent = win ? fmt(tm) : "완주 실패"; $("oS").innerHTML = win ? `80주화 ${G.got}개분을 먹었어요 · 기록을 남기면 아테라 타운 종합 순위에 더해져요<br><b style='color:#c2410c'>🪙 80주화 아이템을 얻었어요!</b>` : "한 바퀴를 돌아야 기록이 남아요 · 다시 도전해 보세요!";
     $("save").hidden = !win; $("over").hidden = false; G.time = tm; pull(); }
   const fmt = (t) => { const m = Math.floor(t / 60), r = t - m * 60; return m ? `${m}분 ${r.toFixed(2).padStart(5, "0")}초` : `${t.toFixed(2)}초`; };
   // ---- hall of fame: the race sheet of its own (g=race), fastest lap first ----
   const table = (top, me) => !top || !top.length ? '<div class="b">아직 기록이 없어요 · 첫 번째 주인공이 되어 보세요!</div>' : `<table><tr><th>순위</th><th>이니셜</th><th>기록</th></tr>${top.map((r, i) => `<tr class="${i === me ? "me" : ""}"><td>${i + 1}</td><td>${String(r.n).replace(/[<>&]/g, "")}</td><td>${fmt(+r.t)}</td></tr>`).join("")}</table>`;
-  /* the race's hall of fame is now the 금호타운 ranking (kr.js): one record per name and PIN */
+  /* the race's hall of fame is now the 아테라 타운 ranking (kr.js): one record per name and PIN */
   function pull() { $("tb").innerHTML = '<div class="b">순위를 불러오는 중…</div>'; (window.KR ? KR.top("race") : Promise.reject()).then((top) => { $("tb").innerHTML = table(top.slice(0, 10), -1); }).catch(() => { $("tb").innerHTML = '<div class="b">순위를 불러오지 못했어요</div>'; }); }
   $("ini").style.display = "none"; $("sv").textContent = "🏆 기록 남기기";
   $("sv").onclick = () => { if (!window.KR) return; KR.panel("race", G.time, { done: (j) => { $("tb").innerHTML = table((j.top || []).slice(0, 10), j.rank < 10 ? j.rank : -1); $("save").hidden = true; } }); };

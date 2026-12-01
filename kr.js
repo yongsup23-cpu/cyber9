@@ -1,4 +1,4 @@
-/* 금호타운 종합 순위: one three-letter name with a four-digit PIN per player, the best record of each game kept on the archive's
+/* 아테라 타운 종합 순위: one three-letter name with a four-digit PIN per player, the best record of each game kept on the archive's
    Google Sheet (Apps Script v11, g=rk). Every page that keeps a score loads this file: the park and the archive (index.html),
    the race, the bounce and the tower. Nothing here draws in 3D, so it costs the iPad no picture memory. */
 (function () {
@@ -61,7 +61,7 @@
   /* a score to put on the board: KR.panel("tower", 37, { again: fn, title: "…" }) */
   KR.panel = function (g, t, o) { o = o || {}; var G = GM[g];
     var el = box('<div class="k">ARTERA TOWN RANKING</div><h3>' + G.ico + " " + G.name + (o.title ? " · " + esc(o.title) : "") + '</h3><div class="sc">' + KR.fmt(g, t) + "</div>" +
-      '<div class="ds">' + (idGet() ? '' : '<b style="color:#1d2a5a">처음이라면 꼭 읽어 주세요!</b><br>') + '레이스·바운스·타워·퀴즈·농구·퍼즐·소원 동전 기록이 <b>이니셜 하나로 모두 합쳐져요.</b><br>그러니 <b>늘 같은 이니셜과 비밀번호(숫자 4자리)</b>로 기록해 주세요. 처음 쓰는 이니셜이면 새로 만들어져요.<br>종합 점수는 <b>아카이브관 왼편 ‘금호타운 종합 순위’ 판</b>과 <b>오른쪽 위 아이템 칸 아래 내 점수</b>에서 볼 수 있어요.</div>' + fields() +
+      '<div class="ds">' + (idGet() ? '' : '<b style="color:#1d2a5a">처음이라면 꼭 읽어 주세요!</b><br>') + '레이스·바운스·타워·퀴즈·농구·퍼즐·소원 동전 기록이 <b>이니셜 하나로 모두 합쳐져요.</b><br>그러니 <b>늘 같은 이니셜과 비밀번호(숫자 4자리)</b>로 기록해 주세요. 처음 쓰는 이니셜이면 새로 만들어져요.<br>종합 점수는 <b>아카이브관 왼편 ‘아테라 타운 종합 순위’ 판</b>과 <b>오른쪽 위 아이템 칸 아래 내 점수</b>에서 볼 수 있어요.</div>' + fields() +
       '<div class="msg"></div><div class="row"><button type="button" class="go sv">🏆 기록 남기기</button>' + (o.again ? '<button type="button" class="ag">다시 하기</button>' : "") + '<button type="button" class="cl">닫기</button></div>' +
       '<div style="font-weight:800;color:#1d2a5a;margin-top:12px">' + G.name + ' TOP 20</div><div class="tb"><div class="no">순위를 불러오는 중…</div></div>');
     var msg = el.querySelector(".msg"), sv = el.querySelector(".sv"), tb = el.querySelector(".tb"), F;
@@ -79,10 +79,14 @@
 
   /* the whole ranking, large: KR.board() */
   KR.board = function () { var id = idGet();
-    var el = box('<div class="k">ARTERA TOWN RANKING</div><h3>🏆 금호타운 종합 순위</h3><div class="ds">게임별 1~20등에 20~1점 · 소원 동전 완료 20점 · 축하글 20점 · 아이템 하나에 5점</div><div class="mine">' + meLine(KR.me) + '</div><div class="tb"><div class="no">순위를 불러오는 중…</div></div><div style="font-weight:800;color:#1d2a5a;margin-top:10px">게임별 1등</div><div class="ch"></div>' +
+    var el = box('<div class="k">ARTERA TOWN RANKING</div><h3>🏆 아테라 타운 종합 순위</h3><div class="ds">게임별 1~20등에 20~1점 · 소원 동전 완료 20점 · 축하글 20점 · 아이템 하나에 5점</div><div class="mine">' + meLine(KR.me) + '</div><div class="tb"><div class="no">순위를 불러오는 중…</div></div><div style="font-weight:800;color:#1d2a5a;margin-top:10px">항목별 점수</div><div class="ds" style="margin:0">각 항목의 점수 기준과 현재 1등' + (KR.me ? ' · 그리고 내 점수' : '') + '이에요</div><div class="ch"></div>' +
       (id ? "" : '<div style="font-weight:800;color:#1d2a5a;margin-top:12px">내 점수 보기</div>' + fields() + '<div class="msg"></div><div class="row"><button type="button" class="go lg">내 점수 불러오기</button></div>'));
     KR.dash().then(function (j) { var mi = -1; (j.top || []).forEach(function (r, i) { if (KR.me && r.n === KR.me.n) mi = i; }); el.querySelector(".tb").innerHTML = table(j.top, mi);
-      el.querySelector(".ch").innerHTML = Object.keys(GM).map(function (g) { var c = j.champ && j.champ[g]; return "<div>" + GM[g].ico + " " + GM[g].name + "<b>" + (c ? esc(c.n) + " · " + KR.fmt(g, c.t) : "—") + "</b></div>"; }).join(""); })
+      var me = KR.me, mine = function (t) { return me ? '<i style="display:block;font-style:normal;color:#c4161c;font-weight:800;margin-top:2px">내 점수 ' + t + "</i>" : ""; };
+      el.querySelector(".ch").innerHTML = Object.keys(GM).map(function (g) { var c = j.champ && j.champ[g], m = me && me.g && me.g[g];
+          return "<div>" + GM[g].ico + " " + GM[g].name + '<span style="display:block;font-size:11px;color:#8a7a62">' + (g === "coin" ? "10개 다 던지면 20점" : "1~20등에 20~1점") + "</span><b>" + (g === "coin" ? (c ? "완료한 사람 있음" : "—") : c ? "1등 " + esc(c.n) + " · " + KR.fmt(g, c.t) : "—") + "</b>" + mine(m ? m.pt + "점" + (g === "coin" ? "" : " (" + m.r + "등)") : "0점") + "</div>"; }).join("") +
+        '<div>✍ 축하글 남기기<span style="display:block;font-size:11px;color:#8a7a62">순위 이니셜로 남기면 20점 (한 번)</span><b>축하의 벽</b>' + mine(me && me.gb ? "20점" : "0점") + "</div>" +
+        '<div>🎒 아이템<span style="display:block;font-size:11px;color:#8a7a62">하나에 5점 (8개, 최대 40점)</span><b>오른쪽 위 아이템 칸</b>' + mine(me ? (me.it || 0) * 5 + "점 (" + (me.it || 0) + "개)" : "0점") + "</div>"; })
       .catch(function () { el.querySelector(".tb").innerHTML = '<div class="no">순위표에 연결할 수 없어요 · 잠시 뒤 다시 해 보세요</div>'; });
     if (!id) { var msg = el.querySelector(".msg"), lg = el.querySelector(".lg"), F;
       var go = function () { var n = norm(F.ini.value), p = F.pin.value; if (!n || !/^\d{4}$/.test(p)) { msg.textContent = "이니셜과 숫자 4자리 비밀번호를 넣어 주세요"; return; } lg.disabled = true;
