@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v600 · 2026.12.01</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v601 · 2026.12.01</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -4337,9 +4337,46 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const APPLE_TOUCH = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   {   /* iPhone/iPad: pictures at full quality again, as on Android (the 768 px limit made the lobby's film strip and the archive's front wall blurry); only anything above 4096 px is shrunk. three.js shrinks any bigger picture before it goes to the GPU, so the park's many 2048 px pictures take a quarter of the memory (Safari closes a page that runs out) */
     if (APPLE_TOUCH) [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach((C) => { if (!C || C.prototype.__cap) return; const gp = C.prototype.getParameter; C.prototype.getParameter = function (p) { const v = gp.call(this, p); return p === 0x0D33 || p === 0x851C ? Math.min(v, window.KUMHO_PAGE === "park" ? 1024 : 4096) : v; }; C.prototype.__cap = 1; }); }
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });   /* edge smoothing on iPad too, as on Android: without it the thin picture frames break up into steps */
+  const FXAA_ON = APPLE_TOUCH && window.KUMHO_PAGE === "park";   /* the town on iPhone/iPad: the 4-sample edge smoothing holds about 100 MB of screen buffers on a big iPad; there the picture is drawn once and its stepped edges are softened afterwards (FXAA, about 25 MB) */
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !FXAA_ON });   /* edge smoothing on iPad too, as on Android: without it the thin picture frames break up into steps */
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputEncoding = THREE.sRGBEncoding;
+  const draw3D = (function () {
+    if (!FXAA_ON) return (sc, cm) => renderer.render(sc, cm);
+    const sz = new THREE.Vector2();
+    const rt = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: true, stencilBuffer: false });
+    rt.texture.encoding = THREE.sRGBEncoding; rt.texture.generateMipmaps = false;
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { tD: { value: rt.texture }, px: { value: new THREE.Vector2(1, 1) } },
+      depthTest: false, depthWrite: false,
+      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      fragmentShader: [
+        "uniform sampler2D tD; uniform vec2 px; varying vec2 vUv;",
+        "void main(){",
+        " vec3 L = vec3(0.299, 0.587, 0.114);",
+        " vec3 cM = texture2D(tD, vUv).rgb;",
+        " float nw = dot(texture2D(tD, vUv + vec2(-1.0, -1.0) * px).rgb, L), ne = dot(texture2D(tD, vUv + vec2(1.0, -1.0) * px).rgb, L);",
+        " float sw = dot(texture2D(tD, vUv + vec2(-1.0, 1.0) * px).rgb, L), se = dot(texture2D(tD, vUv + vec2(1.0, 1.0) * px).rgb, L), m = dot(cM, L);",
+        " float lo = min(m, min(min(nw, ne), min(sw, se))), hi = max(m, max(max(nw, ne), max(sw, se)));",
+        " if (hi - lo < max(0.0312, hi * 0.125)) { gl_FragColor = vec4(cM, 1.0); return; }",
+        " vec2 d = vec2(-((nw + ne) - (sw + se)), (nw + sw) - (ne + se));",
+        " float red = max((nw + ne + sw + se) * 0.03125, 1.0 / 128.0);",
+        " d = clamp(d / (min(abs(d.x), abs(d.y)) + red), -8.0, 8.0) * px;",
+        " vec3 a = 0.5 * (texture2D(tD, vUv - d / 6.0).rgb + texture2D(tD, vUv + d / 6.0).rgb);",
+        " vec3 b = a * 0.5 + 0.25 * (texture2D(tD, vUv - d * 0.5).rgb + texture2D(tD, vUv + d * 0.5).rgb);",
+        " float lb = dot(b, L);",
+        " gl_FragColor = vec4((lb < lo || lb > hi) ? a : b, 1.0);",
+        "}"].join("\n"),
+    });
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); q.frustumCulled = false;
+    const qs = new THREE.Scene(); qs.add(q); const qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    return function (sc, cm) {
+      renderer.getDrawingBufferSize(sz);
+      if (rt.width !== sz.x || rt.height !== sz.y) { rt.setSize(sz.x, sz.y); mat.uniforms.px.value.set(1 / sz.x, 1 / sz.y); }
+      renderer.setRenderTarget(rt); renderer.render(sc, cm);
+      renderer.setRenderTarget(null); renderer.render(qs, qc);
+    };
+  })();
   const scene = new THREE.Scene();
   const C = (hex) => new THREE.Color(hex).convertSRGBToLinear();
   scene.background = C(PAL.bg);
@@ -13679,8 +13716,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     const b = $("bearing");
     if (b) { const q = Math.round(wrapAngle(-cam.yaw) / (Math.PI / 2)); b.textContent = SIDE_NAME[((q % 4) + 4) % 4]; }
     stepCar();
-    if (T3.on && T3.scene) renderer.render(T3.scene, T3.cam);   // the 3D taxi view: same renderer, the gallery is not drawn meanwhile
-    else if (!(window.__gbWallOpen && $("gbWallV") && !$("gbWallV").hidden)) renderer.render(scene, camera);   /* the wall of congratulations open full screen: the 3D view rests (less memory and heat on tablets) */
+    if (T3.on && T3.scene) draw3D(T3.scene, T3.cam);   // the 3D taxi view: same renderer, the gallery is not drawn meanwhile
+    else if (!(window.__gbWallOpen && $("gbWallV") && !$("gbWallV").hidden)) draw3D(scene, camera);   /* the wall of congratulations open full screen: the 3D view rests (less memory and heat on tablets) */
     placeWallMap(); placeYT(); placeKiosk();
     requestAnimationFrame(frame);
   }
