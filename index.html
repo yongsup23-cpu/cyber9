@@ -375,7 +375,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v594 · 2026.12.01</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v596 · 2026.12.01</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -4388,6 +4388,8 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     if (!BARK.tex.image) { const im = BARK.tex; const iv = setInterval(() => { if (im.image) { t.image = im.image; t.needsUpdate = true; clearInterval(iv); } }, 200); } return t;
   }
   var BOOTED = false, FILM = null; const IS_PARK = window.KUMHO_PAGE === "park";   // this copy is park.html   // set once the first room is about to be built
+  /* the same drawing at a fraction of the size: the code draws in its usual units (w × h), the picture is s times smaller (for night-light maps and things only seen from afar) */
+  function canvasTexS(w, h, s, draw) { if (s >= 1) return canvasTex(w, h, draw); return canvasTex(Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)), (g) => { g.scale(s, s); draw(g, w, h); }); }
   function canvasTex(w, h, draw) {
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
@@ -7107,7 +7109,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       [-1, 1].forEach((sx) => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.08, D), basic(0x9d875e)); b.position.set(sx * 30.02, 4.2, HZ + D / 2); world.add(b);
         const pil = new THREE.Mesh(new THREE.BoxGeometry(0.7, 12, 0.7), basic(0x38332b)); pil.position.set(sx * 29.75, 6, HZ + 0.3); world.add(pil); }); }
     { // the roof, read from the sky: 금호 80주년 in gilt letters laid on the dark roof
-      const rt = canvasTex(2048, 640, (g, W, H) => { g.clearRect(0, 0, W, H); g.textAlign = "center"; g.textBaseline = "middle";
+      const rt = canvasTexS(2048, 640, 0.5, (g, W, H) => {   /* read only from the air: half size */ g.clearRect(0, 0, W, H); g.textAlign = "center"; g.textBaseline = "middle";
         g.strokeStyle = "rgba(214,184,122,.85)"; g.lineWidth = 10; g.strokeRect(40, 40, W - 80, H - 80);
         g.fillStyle = "#e6c98a"; g.font = `800 300px ${FONT}`; g.fillText("금호 80주년", W / 2, H / 2 - 40);
         g.fillStyle = "rgba(230,201,138,.8)"; g.font = `600 70px "Helvetica Neue", Arial, ${FONT}`; g.fillText("KUMHO 80TH ANNIVERSARY", W / 2, H / 2 + 190); });
@@ -7659,7 +7661,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       const facade = (W, H, cols, base, glass, frame, opt) => { const low = opt.low != null ? opt.low : lowOn;
         const tw = 512, th = 2048;
         const rs = opt.sign || opt.band ? 0.5 : 0.35;   // plain side faces need less detail
-        const draw = (lit) => canvasTex(Math.round(tw * rs), Math.round(th * rs), (g) => { g.scale(rs, rs);
+        const fkey = JSON.stringify([cols, base, glass, frame, low, Object.assign({}, opt, { seed: 0 })]); if (facade.C && facade.C[fkey]) { const c = facade.C[fkey]; const m = new THREE.MeshLambertMaterial({ map: c.map, emissive: 0xffffff, emissiveMap: c.em, emissiveIntensity: 0.1 }); OUT.aptMats.push(m); OUT.arteraMats.push(m); return m; }   /* the same face twice: drawn once, shared */
+        const draw = (lit) => { const k = lit ? rs * 0.5 : rs; return canvasTex(Math.round(tw * k), Math.round(th * k), (g) => { g.scale(k, k);   /* the night-light map at half the size: lit windows need no fine detail */
           g.fillStyle = lit ? "#000" : base; g.fillRect(0, 0, tw, th);
           const rows = opt.rows || FL, rh = th / rows, cw = tw / cols;
           if (low && !lit) { g.fillStyle = "#8b857e"; g.fillRect(0, th - 4 * rh, tw, 4 * rh); g.fillStyle = "#6f6a64"; g.fillRect(0, th - 4 * rh - 3, tw, 6); }   // the lowest four floors: warm grey stone, a dark line above
@@ -7678,8 +7681,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
             if (opt.sign2) { g.font = `700 ${opt.sign2.size}px ${FONT}`; g.fillText(opt.sign2.text, opt.sign2.x * tw, opt.sign2.y * th); }
             g.restore(); }
           g.fillStyle = lit ? "#000" : frame; g.fillRect(0, 0, tw, 10);   // parapet line
-        });
-        const map = draw(false), em = draw(true); map.anisotropy = ANISO; em.anisotropy = ANISO;
+        }); };
+        const map = draw(false), em = draw(true); map.anisotropy = ANISO; em.anisotropy = ANISO; (facade.C = facade.C || {})[fkey] = { map, em };
         const m = new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: em, emissiveIntensity: 0.1 }); OUT.aptMats.push(m); OUT.arteraMats.push(m); return m;
       };
       const tower = (x, z, W, D, H, base, glass, frame, front, side) => {
@@ -7812,7 +7815,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
            on the right, half grey with beige vertical strips, half a white grid over grey-beige panels, a two-storey open pilotis. Through the gateway the drive runs to a little roundabout with a pine on its island,
            and on to the car park's way in under the white podium (the same car park as the left slab's); MOM'S STATION stands to its right, and beyond it the right-hand slab */
         const NF = 15, FHd = 2.9, HD = NF * FHd + 1.2, glam = (h) => new THREE.MeshLambertMaterial({ color: new THREE.Color(h).convertSRGBToLinear() });   /* greens and timber in true colour (plain lam() reads pale out here) */
-        const mkFace = (kind, Wm) => { const draw = (lit) => canvasTex(1024, 1024, (g, W, H) => { const top = H * 0.045, rh = (H - top) / NF; let q = kind === "L" ? 31 : 37; const rr = () => (q = (q * 16807) % 2147483647) / 2147483647;
+        const mkFace = (kind, Wm) => { if (mkFace.C && mkFace.C[kind]) { const c = mkFace.C[kind]; const m = new THREE.MeshLambertMaterial({ map: c.map, emissive: 0xffffff, emissiveMap: c.em, emissiveIntensity: 0.1 }); OUT.aptMats.push(m); OUT.arteraMats.push(m); return m; }   /* both faces of a kind share one drawing */ const draw = (lit) => canvasTexS(1024, 1024, lit ? 0.5 : 1, (g, W, H) => { const top = H * 0.045, rh = (H - top) / NF; let q = kind === "L" ? 31 : 37; const rr = () => (q = (q * 16807) % 2147483647) / 2147483647;
             /* a balcony window: blue-grey glass with the sky in its top, a dark frame, a slim railing across its lower part; at night some of them lit */
             const win = (x, y, w, h, rail) => { if (lit) { if (rr() < 0.5) { g.fillStyle = `rgb(255,${220 + Math.floor(rr() * 30)},${160 + Math.floor(rr() * 50)})`; g.fillRect(x, y, w, h); } return; }
               g.fillStyle = "#3a3f44"; g.fillRect(x - 1.5, y - 1.5, w + 3, h + 3); const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, "#a9bcc6"); gr.addColorStop(0.45, "#7d939f"); gr.addColorStop(1, "#4d5e68"); g.fillStyle = gr; g.fillRect(x, y, w, h);
@@ -7846,7 +7849,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
                 g.fillStyle = "#ecebe8"; g.fillRect(px0 - 8, py0 - 10, px1 - px0 + 16, 12); g.fillRect(px0 - 8, py0, 10, rh * 2); g.fillRect(px1 - 2, py0, 10, rh * 2); g.fillRect(px0 + cw * 1.9, py0, cw * 0.25, rh * 2);   /* the pilotis' white frame and its pillar */
                 g.fillStyle = "rgba(40,44,48,.9)"; g.fillRect(px0, py0 - rh * 0.45, px1 - px0, 2); for (let k = px0; k < px1; k += 6) g.fillRect(k, py0 - rh * 0.45, 1, rh * 0.45);
                 g.fillStyle = "#f4f4f2"; g.fillRect(0, 0, W, top * 0.5); g.fillStyle = "#d2d2cf"; g.fillRect(0, top * 0.5, W, top * 0.5); g.fillStyle = "#f4f4f2"; for (let x = 10; x < W; x += cw) g.fillRect(x, top * 0.4, 5, top * 0.6); } } });
-          const map = draw(false), em = draw(true); map.anisotropy = ANISO; const m = new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: em, emissiveIntensity: 0.1 }); OUT.aptMats.push(m); OUT.arteraMats.push(m); return m; };
+          const map = draw(false), em = draw(true); map.anisotropy = ANISO; (mkFace.C = mkFace.C || {})[kind] = { map, em }; const m = new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: em, emissiveIntensity: 0.1 }); OUT.aptMats.push(m); OUT.arteraMats.push(m); return m; };
         const sideD = (() => { const t = canvasTex(256, 1024, (g, W, H) => { g.fillStyle = "#8d9094"; g.fillRect(0, 0, W, H); g.fillStyle = "#f2f2f0"; g.fillRect(0, 0, 18, H); g.fillRect(W - 18, 0, 18, H); g.fillRect(0, 0, W, H * 0.035);
             const rh = (H * 0.965) / NF; for (let r = 0; r < NF; r++) { g.fillStyle = "#56666f"; g.fillRect(W * 0.36, H * 0.035 + r * rh + rh * 0.2, W * 0.28, rh * 0.6); } }); const m = new THREE.MeshLambertMaterial({ map: t }); OUT.arteraMats.push(m); return m; })();
         const fL = mkFace("L", 48), fR = mkFace("R", 38), fL2 = mkFace("L", 40), fR2 = mkFace("R", 36);
@@ -8025,7 +8028,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         houseJ: { house: "J", bay: 3, fl: 3, nb: 4, nf: 2 },
         houseW: { house: "W", bay: 3, fl: 3, nb: 4, nf: 2 },
         houseD: { house: "D", bay: 3, fl: 3, nb: 4, nf: 2 } };
-      const drawFac = (F, lit) => canvasTex(512, 512, (g, W, H) => {
+      const drawFac = (F, lit) => canvasTexS(512, 512, lit ? 0.5 : 1, (g, W, H) => {   /* night lights at half size */
         const cw = W / F.nb, rh = H / F.nf; let s = 11 + F.nb * 7 + F.nf; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
         if (F.shop) {   // shop fronts: tall glass between pale piers, a sign band above
           g.fillStyle = lit ? "#000" : "#e6e5e1"; g.fillRect(0, 0, W, H);
@@ -8397,7 +8400,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
           const smp = (g, c) => { const d = g.getImageData(0, 0, c.width, c.height).data; return (x, z) => { const px = Math.round((x - LX + LW / 2) * PPM), py = Math.round((z - LZ + LD / 2) * PPM); return px >= 0 && py >= 0 && px < c.width && py < c.height && d[(py * c.width + px) * 4 + 3] > 120; }; };
           const inL = smp(c2, cv), inT = smp(c3, cvT);
           // the ground: a framing walk round the lawn, and dark mulch under the letter beds
-          const lt = canvasTex(2048, 668, (g, W, H) => { g.clearRect(0, 0, W, H); const ppm = W / LW; g.lineJoin = "round";
+          const lt = canvasTexS(2048, 668, 0.5, (g, W, H) => {   /* the lawn letters: half size is plenty for ground seen at a slant */ g.clearRect(0, 0, W, H); const ppm = W / LW; g.lineJoin = "round";
             const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
             const tint = (src, col) => { const o = document.createElement("canvas"); o.width = W; o.height = H; const q = o.getContext("2d"); q.drawImage(src, 0, 0, W, H); q.globalCompositeOperation = "source-in"; q.fillStyle = col; q.fillRect(0, 0, W, H); g.drawImage(o, 0, 0); };
             tint(cv, "#1a2546");   // ARTERA beds: dark navy mulch, the logo colour
