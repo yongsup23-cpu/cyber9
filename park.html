@@ -13577,7 +13577,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (w < 1 || h < 1) return false;
     lastW = w; lastH = h;
     // Limit the drawing buffer even on large iPads and in desktop-site mode.
-    if (APPLE_TOUCH) renderer.setPixelRatio(Math.min(1, Math.sqrt(700000 / (w * h))));
+    if (APPLE_TOUCH) renderer.setPixelRatio(Math.min(1, Math.sqrt((archiveReturn ? 460000 : 700000) / (w * h))));
     renderer.setSize(w, h, false);
     if (REF.rt) { const pr = renderer.getPixelRatio(); REF.rt.setSize(Math.max(256, Math.round(w * pr * 0.5)), Math.max(256, Math.round(h * pr * 0.5))); }
     camera.aspect = w / h;
@@ -13743,14 +13743,23 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   }
   const arrive = (() => { let g = null; try { g = JSON.parse(sessionStorage.getItem("kumhoPageGo") || "null"); sessionStorage.removeItem("kumhoPageGo"); } catch (e) {}
     if (g && Date.now() - g.t > 120000) g = null; if (IS_PARK) return g || { park: true, sound: true }; return g && !g.park ? g : null; })();   // how this page was reached
+  const archiveReturn = APPLE_TOUCH && IS_PARK && arrive?.from === "archive";
   const start = () => { BOOTED = true; resize(); if (!IS_PARK) buildLobby(); requestAnimationFrame(frame);
-    if (IS_PARK && arrive && arrive.sound !== false) { try { setSound(true); } catch (e) {} }   /* the park's tune starts as the page opens, not only once every model has loaded */
+    if (IS_PARK && arrive && arrive.sound !== false && !archiveReturn) { try { setSound(true); } catch (e) {} }   /* the park's tune starts as the page opens, not only once every model has loaded */
     preloadEssentials().then(() => { if (window.__archiveReady) window.__archiveReady(); if (!arrive) return;
       if (arrive.ride) RIDE.ok = true;
       if (IS_PARK) { leaveEasel(); buildOutside(); if (arrive.from === "library") moveTo({ x: -55, z: -113, yaw: -Math.PI / 2, pitch: 0.02 }, true); else if (arrive.from === "bounce") moveTo({ x: BOUNCE_AT[0], z: BOUNCE_AT[1] + 8.4, yaw: 0, pitch: 0.04 }, true); else if (arrive.from === "tower") moveTo({ x: TOWER_AT[0], z: TOWER_AT[1] + 4.8, yaw: 0, pitch: 0.04 }, true); else if (arrive.from === "spot") moveTo({ x: SPOT_AT[0], z: SPOT_AT[1] + 3.6, yaw: 0, pitch: 0.02 }, true); else if (arrive.from === "coin") moveTo({ x: TRACK_AT[0], z: TRACK_AT[1] + 4.6, yaw: 0, pitch: -0.08 }, true); else if (arrive.from === "home") moveTo({ x: 22, z: -164, yaw: Math.PI, pitch: 0.04 }, true); else if (arrive.from === "bus") moveTo({ x: 240, z: -8 + UZ, yaw: 0, pitch: 0.04 }, true); else if (arrive.from === "usqYard" && isFinite(arrive.x) && isFinite(arrive.z)) moveTo({ x: arrive.x, z: arrive.z, yaw: isFinite(arrive.yaw) ? arrive.yaw : 0, pitch: 0.04, fy: 0, y: EYE }, true);   /* out of U-square's coach yard on foot: on the same spot of the road out, in the park's own copy of the yard */ else if (arrive.from === "usquare") { const th = Math.asin(12.5 / 25.55); moveTo({ x: 240 + 22.35 * Math.sin(th), z: -36 + UZ - 22.35 * Math.cos(th), yaw: Math.PI - th, pitch: 0.02, fy: 0, y: EYE }, true); }   /* out of the ground-floor door to the right of the stair, facing out */ else if (arrive.from === "valueHall") { const hd = OUT.hallDoor || [-59.9, -24.9]; moveTo({ x: hd[0], z: hd[1], yaw: Math.PI, pitch: 0.02 }, true); }   /* the city (and the hall) may still be building: its door's place is known anyway */
         const viaDoor = (arrive.from === "library" || arrive.from === "valueHall" || arrive.from === "home" || arrive.from === "usquare" || arrive.from === "bus") && window.doorFx; if (viaDoor) doorFx.closed();   /* out through the doors: they open on the park */
         let seen = true; try { seen = sessionStorage.getItem("kumhoParkIntro") === "1"; } catch (e) {} const welcome = !arrive.from && !seen;
-        warmOutside(() => { if (viaDoor) setTimeout(() => doorFx.open(), 700); requestAnimationFrame(() => { const f = $("fade"); f.classList.remove("on"); f.innerHTML = ""; }); setTimeout(() => document.documentElement.classList.add("arrived"), 350);
+        warmOutside(() => {
+          if (archiveReturn && arrive.sound !== false) {
+            const wakeMusic = () => {
+              document.removeEventListener("pointerdown", wakeMusic);
+              if (!freeGL.done && !window.__pageLeaving && !SND.on) setSound(true);
+            };
+            document.addEventListener("pointerdown", wakeMusic, { once: true });
+          }
+          if (viaDoor) setTimeout(() => doorFx.open(), 700); requestAnimationFrame(() => { const f = $("fade"); f.classList.remove("on"); f.innerHTML = ""; }); setTimeout(() => document.documentElement.classList.add("arrived"), 350);
           try { sessionStorage.setItem("kumhoParkIntro", "1"); } catch (e) {}
           if (welcome) setTimeout(() => { if (!$("npcDlg") || $("npcDlg").hidden) parkTut(); }, 450); }, welcome); }   /* the first time out of the archive (once a visit): a welcome in the same speech box as the library grandpa's; the cover stays up until the park is fully ready (warmOutside) */
       else if (arrive.hall != null) { leaveEasel(); go(() => { buildHall(arrive.hall); if (arrive.photo != null) { const si = stops.findIndex((s) => s.kind === "photo" && s.idx === arrive.photo); if (si >= 0) { cur = si; moveTo(focusFor(stops[si]), true); showCard(); syncChips(); refreshHiRes(); } } }); }
