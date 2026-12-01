@@ -4333,8 +4333,8 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
 
   /* ---------- renderer ---------- */
   const canvas = $("stage");
-  { const IOSC = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   /* iPhone/iPad: no texture larger than 1024 px. three.js shrinks any bigger picture before it goes to the GPU, so the park's many 2048 px pictures take a quarter of the memory (Safari closes a page that runs out) */
-    if (IOSC) [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach((C) => { if (!C || C.prototype.__cap) return; const gp = C.prototype.getParameter; C.prototype.getParameter = function (p) { const v = gp.call(this, p); return p === 0x0D33 || p === 0x851C ? Math.min(v, 1024) : v; }; C.prototype.__cap = 1; }); }
+  { const IOSC = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   /* iPhone/iPad: no texture larger than 768 px. three.js shrinks any bigger picture before it goes to the GPU, so the park's many 2048 px pictures take a quarter of the memory (Safari closes a page that runs out) */
+    if (IOSC) [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach((C) => { if (!C || C.prototype.__cap) return; const gp = C.prototype.getParameter; C.prototype.getParameter = function (p) { const v = gp.call(this, p); return p === 0x0D33 || p === 0x851C ? Math.min(v, 768) : v; }; C.prototype.__cap = 1; }); }
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); { const IOSP = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); if (IOSP) { window.addEventListener("unload", () => {}); window.addEventListener("pagehide", () => { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }); } }   /* iPhone/iPad: never keep this page in the back-forward cache, and free its 3D memory the moment it is left, so the next page (park ↔ game) has room */
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputEncoding = THREE.sRGBEncoding;
@@ -7370,10 +7370,10 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       pick(0, 6.0, 60, 9.6, { gbGrid: true });   /* one invisible sheet over the whole grid (not 1386 of them): where it is hit says which square */
       GB.fromUV = (uv) => { if (!uv) return -1; const c = Math.floor(uv.x * 100), r = Math.floor(uv.y * 16), k = GB.at[c + "," + ROWY[r]]; return k == null ? -1 : k; };
       GB.front = { x: 10, z: Z - 9.5, yaw: Math.PI, pitch: 0.18 };
-      { const re = () => { GB.load(); }; try { new BroadcastChannel("kumhoGB").onmessage = re; } catch (e) {} window.addEventListener("storage", (e) => { if (e.key === "kumhoGBsaved") re(); });
+      { let reT = 0; const re = () => { const n = performance.now(); if (n - reT < 2500) return; reT = n; GB.load(); };   /* one refresh, even when the save message and the return to this tab both ask for it */ try { new BroadcastChannel("kumhoGB").onmessage = re; } catch (e) {} window.addEventListener("storage", (e) => { if (e.key === "kumhoGBsaved") re(); });
         document.addEventListener("visibilitychange", () => { if (!document.hidden && GB.winOpen) { GB.winOpen = false; setTimeout(re, 300); } }); }   /* a note saved in the writing page: fetch the wall again */
       GB.load = () => { try { fetch(GB_API + "?g=gb&_=" + Date.now()).then((r) => r.json()).then((j) => { if (j && j.ok && Array.isArray(j.list)) GB.set(j.list); }).catch(() => {}); } catch (e) {} };
-      GB.load();
+      if (!(/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) GB.load(); else { const w = setInterval(() => { if (!window.__parkReady) return; clearInterval(w); setTimeout(GB.load, 3000); }, 300); }   /* iPhone/iPad: the notes on the wall are fetched and drawn 3 s after the park has opened, not while it loads */
       GB.css = () => { if ($("gbCSS")) return; const st = document.createElement("style"); st.id = "gbCSS"; st.textContent = `#gbBox{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}#gbBox[hidden]{display:none}
 #gbBox .bx{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 40px);max-height:calc(100dvh - 24px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:linear-gradient(180deg,#1d1b18,#11100e);border:2px solid #c9a35a;border-radius:18px;padding:22px 20px 16px;color:#f3e6c4;box-sizing:border-box;position:relative;font-family:inherit}
 #gbBox h3{margin:0 0 12px;font-size:20px;color:#e9c25e;text-align:center}#gbBox .big{font-size:26px;font-weight:800;line-height:1.5;text-align:center;word-break:keep-all;background:linear-gradient(180deg,#fff1b8,#e9c25e 50%,#b9852c);-webkit-background-clip:text;background-clip:text;color:transparent;padding:10px 4px}
@@ -13657,7 +13657,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);   // behind the card: every part drawn once
         off.forEach((o) => { o.frustumCulled = true; }); Z.forEach((z, i) => { z.g.visible = zv[i]; }); renderer.shadowMap.needsUpdate = true; } catch (e) { console.warn("warm", e); } };
     const open = () => { if (opened) return; opened = true; if (window.__archiveProgress) window.__archiveProgress(1); done(); };
-    const finish = () => { if (fin) return; fin = true; gardens(); if (IOSW) { open(); setTimeout(warm, 1200); } else { warm(); open(); } OUT.readyAt = performance.now(); window.__parkReady = true; };
+    const finish = () => { if (fin) return; fin = true; gardens(); if (IOSW) open(); else { warm(); open(); }   /* iPhone/iPad: no all-at-once preparation pass at all; each part readies itself the first time it comes into view */ OUT.readyAt = performance.now(); window.__parkReady = true; };
     const tick = () => { if (fin) return; const now = performance.now(), n = count(); if (n !== last) { last = n; still = now; }
       if (quick && !opened) open();   /* open at once: the full pass (every part drawn once) waits until the models are in, while the welcome is being read */
       if ((LDM.n === 0 && now - still > 600) || now - t0 > (quick ? 20000 : 5000)) finish(); else setTimeout(tick, 200); };   /* nothing left to fetch and nothing new added for a moment */
