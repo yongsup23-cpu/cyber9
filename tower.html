@@ -37,6 +37,7 @@
 #story.on{animation:sty 2.8s ease forwards}@keyframes sty{0%{opacity:0;transform:translate(-50%,-10px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 @media (max-width:600px){#story{top:112px}#story b{font-size:20px}#story span{font-size:13px}}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}</style>
+<script src="kr.js?v=2"></script>
 </head>
 <body>
 <canvas id="stage"></canvas>
@@ -4003,7 +4004,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const best = () => { try { return +(localStorage.getItem("kumhoTowerBest") || 0); } catch (e) { return 0; } };
   const yTop = () => 1.2 + G.n * FH;   /* the roof of the building so far */
   function spawn() { const band = (G.n + 1) % 10 === 0 ? "art" : (G.n + 1) % 5 === 0;   /* every 10th floor is the orange ARTERA floor */ const o = slab(G.w, band); scene.add(o); G.cur = o; G.t = Math.random() * Math.PI * 2; G.st = "swing"; G.band = band; place(0); }
-  const swingSpeed = () => G.n < 60 ? 0.85 * Math.pow(1.1, Math.floor(G.n / 10)) : 0.85 * Math.pow(1.1, 6) * (G.rnd || 1);   /* 10 % quicker every 10 floors up to 60; past 60 the pace holds, but now and then it suddenly goes slow or fast */
+  const swingSpeed = () => G.n < 60 ? 0.8925 * Math.pow(1.1, Math.floor(G.n / 10)) : 0.8925 * Math.pow(1.1, 6) * (G.rnd || 1);   /* 0.8925 = 0.85 + 5 % */   /* 10 % quicker every 10 floors up to 60; past 60 the pace holds, but now and then it suddenly goes slow or fast */
   let AMP = 5.0;
   function place(dt) { if (G.n >= 60) { G.rt = (G.rt || 0) - dt; if (G.rt <= 0) { const r = Math.random(); G.rnd = r < 0.3 ? 0.55 : r < 0.6 ? 1.6 : 1; G.rt = G.rnd === 1 ? 1 + Math.random() * 1.5 : 0.5 + Math.random() * 0.9; } } else G.rnd = 1;
     G.t += dt * swingSpeed(); G.x = Math.sin(G.t) * AMP; const hy = yTop() + 2.6; G.cur.position.set(G.x, hy, 0); G.cur.rotation.z = Math.cos(G.t) * 0.03; }
@@ -4027,17 +4028,14 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     el.querySelector(".t").textContent = G.n >= TOP ? "🚀 100층 완성! 우주까지 닿은 금호 타워" : G.n >= 90 ? "우주가 코앞이에요!" : G.n >= 60 ? "🎉 60층 돌파! 금호건설 60주년" : G.n >= 20 ? "멋진 아테라 타워!" : "공사 끝!";
     el.querySelector(".big").textContent = `${G.n}층`;
     el.querySelector(".s").innerHTML = (nb ? '<span class="nb">🎉 내 최고 기록!</span><br>' : `내 최고 ${Math.max(b, G.n)}층<br>`) + `PERFECT ${G.perf}번` + (G.n >= 5 ? ` · ${YEARS[Math.min(YEARS.length - 1, Math.floor(G.n / 5) - 1)][0]}까지 쌓았어요` : "");
-    $("save").hidden = G.n < 1; $("sv").disabled = false; $("sv").textContent = "등록"; $("ini").value = ""; G.saved = G.n; el.hidden = false; $("best").textContent = `최고 ${Math.max(b, G.n)}층`; hofPull(); }
+    $("save").hidden = G.n < 1; $("sv").disabled = false; $("sv").textContent = "🏆 기록 남기기"; G.saved = G.n; el.hidden = false; $("best").textContent = `최고 ${Math.max(b, G.n)}층`; hofPull(); }
   /* the tower's own hall of fame (g=tower): the highest towers first */
-  const API = "https://script.google.com/macros/s/AKfycbw6777msJb8edBZmP4jcZdVHNX66hhUOz2Tl9bKNwXFveiKg43RcOIFtVJybMtGTmi_Gg/exec";
-  const hofGet = (q) => fetch(API + "?g=tower&" + q + "&_=" + Date.now(), { cache: "no-store" }).then((r) => r.json());
+  /* the tower's hall of fame is now the 금호타운 ranking (kr.js): one record per name and PIN */
   const hofTable = (top, me) => !top || !top.length ? '<div class="no">아직 기록이 없어요 · 첫 번째 주인공이 되어 보세요!</div>' : `<table><tr><th>순위</th><th>이니셜</th><th>층수</th></tr>${top.map((r, i) => `<tr class="${i === me ? "me" : ""}"><td>${i + 1}</td><td>${String(r.n).replace(/[<>&]/g, "")}</td><td>${+r.t}층</td></tr>`).join("")}</table>`;
-  function hofPull() { $("tb").innerHTML = '<div class="no">순위를 불러오는 중…</div>'; hofGet("action=top").then((j) => { $("tb").innerHTML = hofTable(j && j.top, -1); }).catch(() => { $("tb").innerHTML = '<div class="no">순위를 불러오지 못했어요</div>'; }); }
-  $("ini").addEventListener("input", () => { $("ini").value = $("ini").value.toUpperCase().replace(/[^A-Z0-9가-힣]/g, "").slice(0, 3); });
+  function hofPull() { $("tb").innerHTML = '<div class="no">순위를 불러오는 중…</div>'; (window.KR ? KR.top("tower") : Promise.reject()).then((top) => { $("tb").innerHTML = hofTable(top.slice(0, 10), -1); }).catch(() => { $("tb").innerHTML = '<div class="no">순위를 불러오지 못했어요</div>'; }); }
+  $("ini").style.display = "none";
   ["pointerdown", "keydown"].forEach((ev) => $("over").addEventListener(ev, (e) => { if (e.target.closest && e.target.closest(".save")) e.stopPropagation(); }));
-  $("sv").onclick = () => { const v = $("ini").value.trim(), n = G.saved; if (!v) { $("ini").focus(); return; } $("sv").disabled = true; $("sv").textContent = "저장 중…";
-    hofGet("action=add&n=" + encodeURIComponent(v) + "&t=" + n).then((j) => { const top = (j && j.top) || []; let me = -1; top.forEach((r, i) => { if (me < 0 && r.n === v && +r.t === n) me = i; }); $("tb").innerHTML = hofTable(top, me) + (me < 0 ? '<div class="no">아쉽게도 TOP 10 밖이에요</div>' : ""); $("save").hidden = true; })
-      .catch(() => { $("sv").disabled = false; $("sv").textContent = "등록"; $("tb").innerHTML = '<div class="no">저장하지 못했어요 · 잠시 후 다시 눌러 주세요</div>'; }); };
+  $("sv").onclick = () => { if (!window.KR) return; KR.panel("tower", G.saved, { done: (j) => { $("tb").innerHTML = hofTable((j.top || []).slice(0, 10), j.rank < 10 ? j.rank : -1); $("save").hidden = true; } }); };
   function reset() { G.stack.forEach((s) => scene.remove(s.o)); FALL.forEach((f) => scene.remove(f.o)); FALL.length = 0; if (G.cur) scene.remove(G.cur); G.stack = []; G.n = 0; G.perf = 0; G.combo = 0; G.w = W0; G.cur = null; G.over = 0; G.won = false; $("floors").textContent = "🏢 0층"; $("time").textContent = "0"; $("best").textContent = `최고 ${best()}층`; }
   function start() { reset(); $("start").hidden = true; $("over").hidden = true; spawn(); }
 
