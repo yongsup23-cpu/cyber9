@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v597 · 2026.12.01</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v598 · 2026.12.01</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -8626,7 +8626,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         const glass = (g, Wc, Hc, y0, y1, k) => { const wg = g.createLinearGradient(0, Hc * y0, 0, Hc * y1); wg.addColorStop(0, "#23292f"); wg.addColorStop(1, BLK); g.fillStyle = wg; g.fillRect(0, Hc * y0, Wc, Hc * (y1 - y0));
           g.fillStyle = "rgba(255,255,255,.07)"; for (let x = 0; x < Wc; x += 5.5 * k) { g.beginPath(); g.moveTo(x, Hc * y0); g.lineTo(x + 2 * k, Hc * y0); g.lineTo(x + 0.8 * k, Hc * y1); g.lineTo(x - 1.2 * k, Hc * y1); g.fill(); }
           g.fillStyle = "#0b0d0f"; for (let x = 0; x < Wc; x += 2.2 * k) g.fillRect(x, Hc * y0, Math.max(2, 0.1 * k), Hc * (y1 - y0)); };
-        const sideT = (frontRight) => canvasTex(2048, Math.round(2048 * H / L), (g, Wc, Hc) => { const k = Wc / L; g.save(); if (frontRight) { g.translate(Wc, 0); g.scale(-1, 1); }   // drawn with the front at the left, as in the coach photo
+        const sideT = (frontRight) => canvasTexS(2048, Math.round(2048 * H / L), 0.5, (g, Wc, Hc) => {   /* half size: about 90 px a metre along the bus */ const k = Wc / L; g.save(); if (frontRight) { g.translate(Wc, 0); g.scale(-1, 1); }   // drawn with the front at the left, as in the coach photo
           g.fillStyle = WHT; g.fillRect(0, 0, Wc, Hc);
           g.fillStyle = RED; g.beginPath(); g.moveTo(Wc * 0.5, Hc); g.lineTo(Wc * 0.72, Hc * 0.1); g.lineTo(Wc, Hc * 0.1); g.lineTo(Wc, Hc); g.fill();   // red behind the diagonal, up to the roof
           g.fillStyle = GRY; g.beginPath(); g.moveTo(Wc * 0.36, Hc); g.lineTo(Wc * 0.5, Hc * 0.48); g.lineTo(Wc * 0.58, Hc * 0.48); g.lineTo(Wc * 0.44, Hc); g.fill();   // the grey slash ahead of it
@@ -8684,7 +8684,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
           OUT.brandLogos = LOGOS; const BR = OUT.brands = [["1988", "금호타운", ""], ["1999", "금호베스트빌", ""], ["2001", "리첸시아", ""], ["2003", "어울림", ""], ["2017", "어울림", ""], ["2024 —", "아테라", ""]];
           const BZ = -106.4, X0 = -10, DX = 6.8, stone = lam(0xd9d3c7), navy = new THREE.MeshBasicMaterial({ color: 0x1d2a5a });
           { const ln = new THREE.Mesh(new THREE.PlaneGeometry(DX * 5 + 4, 0.32), navy); ln.rotation.x = -Math.PI / 2; ln.position.set(X0 + DX * 2.5, 0.06, BZ + 0.8); world.add(ln); }   // the timeline on the lawn
-          const bTex = (i, cb) => { const W = 512, H = 640, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"), last = i === 5;
+          const bTex = (i, cb) => { const W = 512, H = 640, c = document.createElement("canvas"); c.width = 384; c.height = 480; const g = c.getContext("2d"), last = i === 5; g.scale(0.75, 0.75);   /* drawn at three-quarter size: still crisp at reading distance */
             const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO;
             const paint = (im) => { g.fillStyle = "#fbfaf7"; g.fillRect(0, 0, W, H); g.fillStyle = last ? "#1d2a5a" : "#c9a86a"; g.fillRect(0, 0, W, 12);
               if (im) { const s = Math.min(400 / im.width, 300 / im.height); g.imageSmoothingQuality = "high"; g.drawImage(im, (W - im.width * s) / 2, 60 + (300 - im.height * s) / 2, im.width * s, im.height * s); }
@@ -8694,7 +8694,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
             paint(null); const im = new Image(); im.onload = () => paint(im); im.src = LOGOS[i]; return t; };
           /* the back of each sign, toward the ARTERA blocks: 금호건설 상호 변천사, 1967 → 2021, post by post with the brands on the front */
           const CN = [["1967", "제일토목건축(주)"], ["1978", "금호건설(주)"], ["1984", "광주고속(주)"], ["1993", "(주)금호건설"], ["1999", "금호산업(주)"], ["2021 —", "금호건설(주)"]]; OUT.cnames = CN;
-          const cTex = (k) => canvasTex(512, 640, (g, W, H) => { const last = k === 5; g.fillStyle = "#fbfaf7"; g.fillRect(0, 0, W, H); g.fillStyle = last ? "#1d2a5a" : "#c9a86a"; g.fillRect(0, 0, W, 12);
+          const cTex = (k) => canvasTexS(512, 640, 0.75, (g, W, H) => { const last = k === 5; g.fillStyle = "#fbfaf7"; g.fillRect(0, 0, W, H); g.fillStyle = last ? "#1d2a5a" : "#c9a86a"; g.fillRect(0, 0, W, 12);
             g.fillStyle = "#9a8f7c"; g.textAlign = "center"; g.font = `600 30px ${FONT}`; g.fillText("상호", W / 2, 150); g.fillStyle = last ? "#1d2a5a" : "#2a2c30"; g.font = `800 66px ${FONT}`;
             const nm = CN[k][1]; let fs = 66; while (g.measureText(nm).width > W - 60 && fs > 30) { fs -= 2; g.font = `800 ${fs}px ${FONT}`; } g.fillText(nm, W / 2, 290);
             g.fillStyle = "rgba(29,42,90,.18)"; g.fillRect(60, 400, W - 120, 3); g.fillStyle = last ? "#1d2a5a" : "#2a2c30"; g.font = `800 96px "Helvetica Neue", Arial, ${FONT}`; g.fillText(CN[k][0], W / 2, 510); });
@@ -8712,7 +8712,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
             OUT.bldRects && OUT.bldRects.push([x - 1.0, x + 1.0, BZ - 0.15, BZ + 0.15]); });
           /* the title sign, low like the rest, at the start of the line: the brands on the front, the company names on the back */
           const tSign = (x, front, backT, bg = "#1d2a5a", bar = "#c9a86a") => { const st = new THREE.Group(); st.position.set(x, 0, BZ); world.add(st);
-            const mk = (t1, t2) => canvasTex(1024, 360, (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = bar; g.fillRect(0, 0, W, 10); g.textAlign = "center"; g.fillStyle = "#fff"; g.font = `800 78px ${FONT}`; g.fillText(t1, W / 2, 175); g.fillStyle = bg === "#1d2a5a" ? "#cfd5e6" : "#ffe1d6"; g.font = `500 40px ${FONT}`; g.fillText(t2, W / 2, 270); });
+            const mk = (t1, t2) => canvasTexS(1024, 360, 0.75, (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = bar; g.fillRect(0, 0, W, 10); g.textAlign = "center"; g.fillStyle = "#fff"; g.font = `800 78px ${FONT}`; g.fillText(t1, W / 2, 175); g.fillStyle = bg === "#1d2a5a" ? "#cfd5e6" : "#ffe1d6"; g.font = `500 40px ${FONT}`; g.fillText(t2, W / 2, 270); });
             [-2.1, 2.1].forEach((lx) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.25, 0.1), legM); l.position.set(lx, 1.125, 0); st.add(l); });
             const fm = new THREE.MeshBasicMaterial({ map: mk(front[0], front[1]), toneMapped: false }), bm = new THREE.MeshBasicMaterial({ map: mk(backT[0], backT[1]), toneMapped: false });
             const m = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.62, 0.14), [stone, stone, stone, stone, fm, bm]); m.position.y = 0.62 + 0.81; m.castShadow = true; st.add(m);
@@ -8720,7 +8720,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
           tSign(X0 - 5.6, ["금호건설 주거 브랜드 변천사", "1988 — 2024   ·   표지판을 누르면 크게 보여요"], ["금호건설 상호 변천사", "1967 — 2021"]);
           { /* beside it, on along the same line: 금호고속 거북이 로고 변천사, the same low signs, the turtle mark of each era (1970 · 1975 · 1984 · 1985) */
             const TL = [["1970", "assets/turtle/t1970.png"], ["1975", "assets/turtle/t1975.png"], ["1984", "assets/turtle/t1984.png"], ["1985", "assets/turtle/t1985.png"]], XB = X0 + 5 * DX + 23.6, DB = 6.8,   /* three times the old gap after 금호건설's last sign, so the two lines read apart */ org = new THREE.MeshBasicMaterial({ color: 0xf26a1f });
-            const tTex = (k) => { const W = 512, H = 640, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO;
+            const tTex = (k) => { const W = 512, H = 640, c = document.createElement("canvas"); c.width = 384; c.height = 480; const g = c.getContext("2d"); g.scale(0.75, 0.75); const gg = g, t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO;
               const paint = (im) => { g.fillStyle = "#fbfaf7"; g.fillRect(0, 0, W, H); g.fillStyle = "#f26a1f"; g.fillRect(0, 0, W, 12);
                 if (im) { const s = Math.min(400 / im.width, 260 / im.height); g.imageSmoothingQuality = "high"; g.drawImage(im, (W - im.width * s) / 2, 80 + (260 - im.height * s) / 2, im.width * s, im.height * s); }
                 g.fillStyle = "rgba(242,106,31,.35)"; g.fillRect(60, 400, W - 120, 3); g.fillStyle = "#2a2c30"; g.textAlign = "center"; g.font = `800 96px "Helvetica Neue", Arial, ${FONT}`; g.fillText(TL[k][0], W / 2, 510);
@@ -8729,7 +8729,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
             const TT = TL.map((_, k) => new THREE.MeshBasicMaterial({ map: tTex(k), toneMapped: false }));
             /* the back, toward the ARTERA blocks: 금호고속 상호 변천사, two (or three) names a sign, read left to right from that side */
             const BK = [[["1946", "광주택시"], ["1948", "광주여객자동차(주)"]], [["1972", "(주)광주고속"], ["1993", "(주)금호건설"]], [["1999", "금호산업(주) 고속사업부"], ["2011", "금호고속(주)"]], [["2017", "금호홀딩스(주)"], ["2018", "금호고속(주)"], ["2020 —", "금호익스프레스(주)"]]]; OUT.turtles = TL; OUT.knames = BK.flat(); OUT.kOff = BK.map((_, j) => BK.slice(0, j).flat().length);
-            const kTex = (k) => canvasTex(512, 640, (g, W, H) => { g.fillStyle = "#fbfaf7"; g.fillRect(0, 0, W, H); g.fillStyle = "#f26a1f"; g.fillRect(0, 0, W, 12); g.textAlign = "center";
+            const kTex = (k) => canvasTexS(512, 640, 0.75, (g, W, H) => { g.fillStyle = "#fbfaf7"; g.fillRect(0, 0, W, H); g.fillStyle = "#f26a1f"; g.fillRect(0, 0, W, 12); g.textAlign = "center";
               const L = BK[k], n = L.length, top = 48, span = (H - top - 24) / n;
               L.forEach(([y, nm], j) => { const cy = top + span * j; if (j) { g.fillStyle = "rgba(242,106,31,.35)"; g.fillRect(70, cy, W - 140, 3); }
                 g.fillStyle = "#2a2c30"; g.font = `800 ${n > 2 ? 70 : 84}px "Helvetica Neue", Arial, ${FONT}`; g.fillText(y, W / 2, cy + span * (n > 2 ? 0.48 : 0.42));
@@ -9136,7 +9136,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
             const d = new THREE.Mesh(new THREE.PlaneGeometry(w * s, h * s), mt); d.position.set(hit.point.x, hit.point.y, hit.point.z + sd * 0.012); d.rotation.y = sd > 0 ? 0 : Math.PI; DG.add(d); }));
             BA.forEach((a) => { const [x, z] = pp(RAp + 9.4, a), g = DG.clone(); g.position.set(x, 0.07, z); g.rotation.y = a; Y.add(g); }); }
           /* every other coach is the gold premium coach, as inside U-square */
-          L.load("assets/gold-bus.glb?v=4", (g2) => { if (world !== ow) return; const r2 = g2.scene; r2.updateMatrixWorld(true); let s2 = null; r2.traverse((o) => { if (o.isMesh && !s2) s2 = o; }); if (!s2) return;
+          L.load("assets/gold-bus.glb?v=5", (g2) => { if (world !== ow) return; const r2 = g2.scene; r2.updateMatrixWorld(true); let s2 = null; r2.traverse((o) => { if (o.isMesh && !s2) s2 = o; }); if (!s2) return;
             const b2 = new THREE.Box3().setFromObject(r2), z2 = b2.getSize(new THREE.Vector3()), c2 = b2.getCenter(new THREE.Vector3()), k2 = 12 / Math.max(z2.x, z2.z), ax2 = z2.x >= z2.z, m2 = Array.isArray(s2.material) ? s2.material[0] : s2.material;
             const gm = new THREE.InstancedMesh(s2.geometry, (() => { const mm = m2.clone(); mm.side = THREE.DoubleSide; return mm; })(), BG.length); gm.castShadow = true; gm.frustumCulled = false; Y.add(gm);
             const f2 = new THREE.Matrix4().makeTranslation(-c2.x, -b2.min.y, -c2.z), sc2 = new THREE.Matrix4().makeScale(k2, k2, k2), M2 = new THREE.Matrix4();
@@ -12362,7 +12362,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   function girlLoad(S) { S.loading = true;
     if (!gltfLoader && THREE.GLTFLoader) { gltfLoader = new THREE.GLTFLoader(); if (window.MeshoptDecoder) gltfLoader.setMeshoptDecoder(window.MeshoptDecoder); }
     if (!gltfLoader) return;
-    gltfLoader.load(R("assets/girl.glb?v=5"), (g) => { S.loading = false; if (mode !== "outside") return;
+    gltfLoader.load(R("assets/girl.glb?v=6"), (g) => { S.loading = false; if (mode !== "outside") return;
       { const SH = girlLoad.tex = girlLoad.tex && girlLoad.tex.world === world ? girlLoad.tex : { world, m: {} };   /* the two 아라 (crossing and fountain) share one set of pictures: the second's own copy is thrown away (saves a 2048 px picture) */
         g.scene.traverse((o) => { if (!o.isMesh) return; const ms = [].concat(o.material); ms.forEach((mt, i) => { const k = (o.name || "") + "|" + (mt.name || "") + "|" + i; if (SH.m[k]) { for (const kk of ["map", "normalMap", "emissiveMap", "roughnessMap", "metalnessMap", "aoMap"]) if (mt[kk] && SH.m[k][kk] && mt[kk] !== SH.m[k][kk]) { mt[kk].dispose(); mt[kk] = SH.m[k][kk]; } mt.needsUpdate = true; } else SH.m[k] = mt; }); }); }
       const m = g.scene, G = new THREE.Group(); { let hh = 0; m.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; hh = Math.max(hh, b.max.y - b.min.y); } }); m.scale.setScalar(hh > 0.2 && hh < 5 ? 1.36 / hh : 1.05); }   /* as tall as 쿠모 out here (1.35 m), scaled evenly: height and build together */   /* as tall as 쿠모 */ m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (o.material && o.material.map) { o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.3; } } }); G.add(m);   /* a soft glow of her own, as she looks under the library lamps, so the face reads clean outdoors too */
@@ -13726,7 +13726,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     const packs = PACKS && !IS_PARK ? [...new Set(keys.map((k) => PACKS.map[k]).filter((n) => n !== undefined))] : [];   // the lobby's wall pictures: not in the park (the kiosk fetches its own when used)
     const ext = IS_PARK ? [] : [ATL(6)];
     if (!IS_PARK) DATA.forEach((h) => { const f = h.door || ""; if (f.startsWith("special/")) ext.push(f); });
-    const glbs = IS_PARK && !APPLE_TOUCH ? ["assets/character.glb?v=4", "assets/staff.glb?v=4", "assets/lite-bus.glb", "assets/gold-bus.glb?v=4", "assets/outside-bus.glb", "assets/outside-taxi.glb"] : [];   // the park's models fetched while the bar runs, so they come from the cache, not the network, once the park is built
+    const glbs = IS_PARK && !APPLE_TOUCH ? ["assets/character.glb?v=4", "assets/staff.glb?v=4", "assets/lite-bus.glb", "assets/gold-bus.glb?v=5", "assets/outside-bus.glb", "assets/outside-taxi.glb"] : [];   // the park's models fetched while the bar runs, so they come from the cache, not the network, once the park is built
     const total = packs.length + ext.length + glbs.length + 1; let done = 0;
     // the bar eases toward the real progress and takes at least ~4.5 s, so everything is warm when it reaches 100%
     const t0 = performance.now(), MIN = IS_PARK ? 1500 : 4500; let shown = Math.max(0, +((document.getElementById("introBar") || {}).style || {}).width?.replace("%", "") / 100 || 0);
