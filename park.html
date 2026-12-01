@@ -377,7 +377,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v624 · 2026.12.02</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v626 · 2026.12.02</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -7215,7 +7215,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       trees.push([x, z, 5.6 + rnd() * 1.8, 0.8]); n++; }
     for (let i = 0, n = 0; i < 900 && n < 55; i++) {   // the archive's side: open meadow with groves of trees instead of buildings
       const g = Math.floor(rnd() * 9), gx = (g % 2 ? 1 : -1) * (56 + (g * 37) % 150), gz = 28 + (g * 23) % 60;
-      const x = gx + (rnd() - 0.5) * 30, z = gz + (rnd() - 0.5) * 24; if (Math.abs(x) < 50 && z < 44) continue;
+      const x = gx + (rnd() - 0.5) * 30, z = gz + (rnd() - 0.5) * 24; if (Math.abs(x) < 50 && z < 44) continue; if (x > 66 && x < 94 && z > HZ + 6 && z < HZ + 34) continue;   /* the lawn in front of the ranking board stays open */
       trees.push([x, z, 6 + rnd() * 1.8, 0.85]); n++; }
     { // U-square's trees, drawn as the park's own (they were plain balls on sticks): two at the plaza front, screens down both sides, a row along the back
       const CX = 240, CZ = -36 + UZ, RO = 38, PZ = CZ - RO - 15;
@@ -7336,7 +7336,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       OUT.treeSign = { x: SX, z: SZ, r: RY }; OUT.walls && OUT.walls.push([SX - 0.95, SX + 0.95, SZ - 0.45, SZ + 0.45]); }
     { /* 아테라 타운 종합 순위: a scoreboard on the open lawn to the left of the archive's front (past the great tree), facing the street. Its face is one
          1024 × 640 picture, drawn from the ranking sheet only while 쿠모 is near and handed back when he walks away (iPhone/iPad), so it costs the town almost nothing */
-      const BX = 60, BZ = HZ + 14, RY = Math.PI + 0.12, W = 12.8, H = 8, Y0 = 0.9, G = new THREE.Group(); G.position.set(BX, 0.02, BZ); G.rotation.y = RY; world.add(G);
+      const BX = 80, BZ = HZ + 29, RY = Math.PI + 0.12, W = 16.6, H = 10.4, Y0 = 0.9, G = new THREE.Group(); G.position.set(BX, 0.02, BZ); G.rotation.y = RY; world.add(G);
       const metal = lam(0x2a2d33), gold = new THREE.MeshLambertMaterial({ color: 0xc9a35a });
       [-W / 2 + 0.5, W / 2 - 0.5].forEach((x) => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.22, Y0 + 0.2, 0.22), metal); p.position.set(x, (Y0 + 0.2) / 2, -0.06); p.castShadow = true; G.add(p); });
       const back = new THREE.Mesh(new THREE.BoxGeometry(W + 0.3, H + 0.3, 0.22), metal); back.position.set(0, Y0 + H / 2, -0.06); back.castShadow = true; G.add(back);
@@ -11953,7 +11953,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (o.userData.idx === "gbWall" && OUT.gb) { const G = OUT.gb, F = G.front;   /* the wall of congratulations: first tap walks up in front of it; then a note opens large, or the plate opens the writing box */
       if (o.userData.gbGrid) { const k = G.fromUV(hitUV); if (G.touchDev()) { if (k >= 0) G.show(k); return; } G.wall(k); return; }   /* tablets and phones: just the tapped message (the full-wall view is for computers) */   /* a tap on the wall: the whole wall square on, zoomed a little round the tapped square; then a square on its own */
       if (Math.hypot(cam.x - F.x, cam.z - F.z) > 4.5) { moveTo(F); return; } if (o.userData.gbAll) { G.write(); return; } return; }   /* a written tile opens large; an empty one opens the writing box for that very tile */
-    if (o.userData.idx === "rankBoard") { const R = OUT.rankB, nx = Math.sin(R.r), nz = Math.cos(R.r), fx = R.x + nx * 13, fz = R.z + nz * 13;   /* first tap: walk round to stand square in front of the board; once there, a tap opens it large */
+    if (o.userData.idx === "rankBoard") { const R = OUT.rankB, nx = Math.sin(R.r), nz = Math.cos(R.r), fx = R.x + nx * 17, fz = R.z + nz * 17;   /* first tap: walk round to stand square in front of the board; once there, a tap opens it large */
       if (Math.hypot(cam.x - fx, cam.z - fz) > 3) { cam.fy = 0; moveTo({ x: fx, z: fz, yaw: Math.atan2(-(R.x - fx), -(R.z - fz)), pitch: 0.14 }, false, 1400); return; }
       if (window.KR) KR.board(); return; }
     if (o.userData.idx === "treeSign") { const B = OUT.treeSign, FP = { x: B.x + Math.sin(B.r) * 3.0, z: B.z + Math.cos(B.r) * 3.0, yaw: B.r, pitch: 0.1 };   /* first tap: stand square in front of the board; again: its words as a card */
@@ -12279,7 +12279,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     return false; }
   /* the bounce house on the lawn beside the big screen: a green inflatable base, a yellow-netted cage on yellow posts and a round yellow canopy,
      yellow steps at its front; through it, 바운스 대시 (bounce.html) */
-  const BOUNCE_AT = [101, -34], BOUNCE_S = 1.2;   /* 20 % larger, further from the big screen */
+  const BOUNCE_AT = [92, -34], BOUNCE_S = 1.2;   /* 20 % larger, further from the big screen */
   function bounceHouse(X, Z) { const G = new THREE.Group(); G.position.set(X, 0.02, Z); G.scale.setScalar(BOUNCE_S); world.add(G); const L = 7.5, W = 3.6, H0 = 0.75, PH = 2.25;
     /* the real thing's surfaces, drawn: glossy PVC tarpaulin with welded seams and stitching on the base, foam-padded posts, a woven trampoline mat, a vinyl canopy with sewn panels and a scalloped valance */
     const pvc = (base, hi, lo, label, cw, ch) => canvasTex(cw || 512, ch || 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, hi); gr.addColorStop(0.5, base); gr.addColorStop(1, lo); g.fillStyle = gr; g.fillRect(0, 0, w, h);
@@ -12612,7 +12612,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       { k: "brandK", n: "금호고속 변천사", d: "거북이 로고(앞면)와 상호(뒷면)의 변천을 표지판으로 볼 수 있어요. 표지판을 누르면 연도별로 크게 보여요.", r: [812, 290, 1052, 354], at: [57.8, -106.4], st: [57.8, -100.5] },
       { k: "sign", n: "홈페이지 이정표", d: "화살표를 누르면 금호 계열사 홈페이지가 새 창으로 열려요.", r: [868, 648, 996, 724], at: OUT.signPos ? [OUT.signPos[0], OUT.signPos[1]] : [60, -40], st: OUT.signPos ? [OUT.signPos[0] + 0.6, OUT.signPos[1] + 3.6] : [60, -36] },
       { k: "archive", n: "금호 아카이브", d: "금호 80년의 기록. 1관부터 특별관까지 둘러볼 수 있어요.", r: [300, 822, 1240, 918], at: [0, 27], st: [0, 11] },
-      (() => { const B = OUT.rankB || { x: 60, z: 31 }, [u, v] = RANK_UV; return { k: "rank", n: "🏆 아테라 타운 종합 순위판", d: "레이스·바운스·타워·퀴즈·농구·퍼즐·소원 동전, 축하글과 아이템 점수를 모두 합친 종합 순위 1~20등이 나와요. 판을 누르면 크게 볼 수 있어요.", r: [u - 52, v - 40, u + 52, v + 30], at: [B.x, B.z], st: [B.x - 2, B.z - 11] }; })() ]; };
+      (() => { const B = OUT.rankB || { x: 80, z: 46 }, [u, v] = RANK_UV; return { k: "rank", n: "🏆 아테라 타운 종합 순위판", d: "레이스·바운스·타워·퀴즈·농구·퍼즐·소원 동전, 축하글과 아이템 점수를 모두 합친 종합 순위 1~20등이 나와요. 판을 누르면 크게 볼 수 있어요.", r: [u - 52, v - 40, u + 52, v + 30], at: [B.x, B.z], st: [B.x - 2, B.z - 11] }; })() ]; };
   // world (x, z) → picture: the picture is simplified, so 쿠모's spot is blended from fixed matching points (inverse-distance weighting)
   const MAP_ANCH = [[0, 1, 760, 780], [-100, 1, 70, 780], [200, 1, 1330, 780], [0, 27, 760, 880], [-84, -113, 130, 300], [-65, -37, 135, 610], [-31, -33, 400, 610], [-14.5, -40.2, 350, 410],
     [-4, -63, 585, 425], [57.5, -64.6, 775, 480], [119, -114.5, 1085, 470], [240, -34, 1390, 340], [52, -200, 760, 190], [-40, -150, 290, 200], [140, -20, 1240, 700], [12.5, -63.5, 555, 520], [0, -18, 740, 705], [60, -18, 1000, 705], [-40, -18, 300, 705], [100, -60, 1040, 640]];
@@ -12741,7 +12741,7 @@ ${IT("어디서 보나요?", "아카이브관 정면에서 봤을 때 왼편, �
   function screenBuild() {   // a square four-sided screen tower in the open lawn between the basketball court and the street the Kumho coach runs along: the same photo on every face
     const F = fountainAt(); if (!F) return false;
     const g = new THREE.Group(); g.position.set(124, 0, -28); g.scale.setScalar(1.44); world.add(g); SCR.g = g;   // ~17 m a side, its top ~14 m up (60 % of before), the screen a wide band
-    const bronze = new THREE.MeshLambertMaterial({ color: 0xb59c7a }), steel = gml(0xb9bab6), conc = gml(0xcfccc4), W = 12, H = 4.6, Y = 5.0;
+    const bronze = new THREE.MeshLambertMaterial({ color: 0xb59c7a }), steel = gml(0xb9bab6), conc = gml(0xcfccc4), W = 12, H = 4.6, Y = 6.4;   /* raised (was 5.0) so the screen clears the bounce house in front of it */
     const box = (w, h, d, x, y, zz, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, zz); o.castShadow = true; g.add(o); return o; };
     box(1.7, Y, 1.7, 0, Y / 2, 0, steel); box(3.4, 0.5, 3.4, 0, 0.25, 0, conc); box(2.6, 0.3, 2.6, 0, Y - 0.15, 0, bronze);   // one thick column on a concrete footing
     { const pb = new THREE.Mesh(new THREE.BoxGeometry(W + 3.6, H + 0.6, W + 3.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pb.position.set(0, Y + H / 2, 0); pb.userData.idx = "bigScreen"; g.add(pb); pickables.push(pb); SCR.top = (Y + H / 2) * g.scale.y; SCR.half = (W / 2) * g.scale.x; }   // a click on it: stand square in front of the nearest face
