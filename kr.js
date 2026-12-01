@@ -19,7 +19,7 @@
   var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var idGet = function () { try { var o = JSON.parse(localStorage.getItem("kumhoID") || "null"); return o && o.n && /^\d{4}$/.test(o.p) ? o : null; } catch (e) { return null; } };
   var idSet = function (n, p) { try { localStorage.setItem("kumhoID", JSON.stringify({ n: n, p: p })); } catch (e) {} };
-  var call = function (q) { var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+  var call = function (q) { var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);   /* the sheet script can take a while to wake up */
     return fetch(API + "?g=rk&" + q + "&_=" + Date.now(), { cache: "no-store", signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.json(); })
       .then(function (j) { clearTimeout(tm); if (!j || j.g !== "rk") throw new Error("noboard"); return j; }, function (e) { clearTimeout(tm); throw e; }); };
   var norm = function (v) { return String(v || "").toUpperCase().replace(/[^A-Z0-9가-힣]/g, "").slice(0, 3); };
