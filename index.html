@@ -4269,13 +4269,14 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
 <script>
 (function(){
  const original=THREE.GLTFLoader.prototype.load;let queue=Promise.resolve();window.__qualityGeneration=0;
+ const appleTouch=/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
  window.releaseArchiveModel=function(root){const released=new Set();root.traverse(o=>{if(!o.isMesh)return;if(o.geometry)o.geometry.dispose();for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(!m)continue;for(const k of ['map','normalMap','metalnessMap','roughnessMap','aoMap','emissiveMap']){const t=m[k];if(t&&!released.has(t)){released.add(t);t.dispose();}}m.dispose();}});};
  THREE.GLTFLoader.prototype.load=function(url,onLoad,onProgress,onError){
-  if(!/assets\/stable-/.test(url))return original.call(this,url,onLoad,onProgress,onError);
+  if(!appleTouch && !/assets\/stable-/.test(url))return original.call(this,url,onLoad,onProgress,onError);
   const loader=this,generation=window.__qualityGeneration;
   const task=()=>new Promise(resolve=>{
    if(generation!==window.__qualityGeneration){resolve();return;}
-   original.call(loader,url,g=>{if(generation!==window.__qualityGeneration)window.releaseArchiveModel(g.scene);else onLoad(g);setTimeout(resolve,100);},onProgress,e=>{if(onError)onError(e);resolve();});
+   original.call(loader,url,g=>{try { if(generation!==window.__qualityGeneration)window.releaseArchiveModel(g.scene);else if(onLoad)onLoad(g); } finally { setTimeout(resolve,100); }},onProgress,e=>{if(onError)onError(e);resolve();});
   });
   queue=queue.then(task).catch(e=>{console.error(e);if(onError)onError(e);});
  };
@@ -4332,10 +4333,11 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
 
   /* ---------- renderer ---------- */
   const canvas = $("stage");
-  { const IOSC = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   /* iPhone/iPad: no texture larger than 768 px. three.js shrinks any bigger picture before it goes to the GPU, so the park's many 2048 px pictures take a quarter of the memory (Safari closes a page that runs out) */
-    if (IOSC) [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach((C) => { if (!C || C.prototype.__cap) return; const gp = C.prototype.getParameter; C.prototype.getParameter = function (p) { const v = gp.call(this, p); return p === 0x0D33 || p === 0x851C ? Math.min(v, 768) : v; }; C.prototype.__cap = 1; }); }
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); { const IOSP = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); if (IOSP) { window.addEventListener("unload", () => {}); window.addEventListener("pagehide", () => { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }); } }   /* iPhone/iPad: never keep this page in the back-forward cache, and free its 3D memory the moment it is left, so the next page (park ↔ game) has room */
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  const APPLE_TOUCH = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  {   /* iPhone/iPad: no texture larger than 768 px. three.js shrinks any bigger picture before it goes to the GPU, so the park's many 2048 px pictures take a quarter of the memory (Safari closes a page that runs out) */
+    if (APPLE_TOUCH) [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach((C) => { if (!C || C.prototype.__cap) return; const gp = C.prototype.getParameter; C.prototype.getParameter = function (p) { const v = gp.call(this, p); return p === 0x0D33 || p === 0x851C ? Math.min(v, 768) : v; }; C.prototype.__cap = 1; }); }
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !APPLE_TOUCH });
+  if (!APPLE_TOUCH) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputEncoding = THREE.sRGBEncoding;
   const scene = new THREE.Scene();
   const C = (hex) => new THREE.Color(hex).convertSRGBToLinear();
@@ -4441,7 +4443,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   /* quality tier: phones get the lighter effects */
   const COARSE = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
-  const HQ = !COARSE && Math.min(screen.width, screen.height) > 600;
+  const HQ = !APPLE_TOUCH && !COARSE && Math.min(screen.width, screen.height) > 600;
 
   /* volumetric light cone under each lamp (fresnel-faded, additive) */
   const beamMat = new THREE.ShaderMaterial({
@@ -4870,7 +4872,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     if (DIO.holder && DIO.holder.parent === world && window.releaseArchiveModel) window.releaseArchiveModel(DIO.holder);
     const released=new Set();
     world.traverse(o=>{if(!o.userData.archiveQualityModel||o.userData.taxiShared)return;for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(!m)continue;for(const key of ['map','normalMap','metalnessMap','roughnessMap','aoMap','emissiveMap']){const t=m[key];if(t&&!released.has(t)){released.add(t);t.dispose();}}m.dispose();}});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+    if (!APPLE_TOUCH) renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
     scene.remove(world);
     world.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.isLight && o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } });   // the park sun's 2048 shadow map too (it was left on the graphics card at every visit)
     for (const k in atlasUsers) atlasUsers[k].forEach((m) => m.dispose());
@@ -7042,7 +7044,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({ uniforms: u, vertexShader: "varying vec3 vW; void main(){ vec4 w = vec4(position + cameraPosition, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }", fragmentShader: OUT_SKY_FS, side: THREE.BackSide, depthWrite: false }));
     // the sky dome follows the camera: centred on the street it fell past the far plane once you walked deep into the park, and the gap drew black
     sky.frustumCulled = false; sky.renderOrder = -10; world.add(sky); OUT.sky = u;
-    camera.far = 1000; camera.updateProjectionMatrix(); const TAB = matchMedia("(pointer: coarse)").matches; renderer.setPixelRatio(TAB ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));   // the street needs a far horizon (the halls use 160)
+    camera.far = 1000; camera.updateProjectionMatrix(); const TAB = APPLE_TOUCH || matchMedia("(pointer: coarse)").matches; if (!APPLE_TOUCH) renderer.setPixelRatio(TAB ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));   // the street needs a far horizon (the halls use 160)
     scene.fog = new THREE.Fog(0x9fb0c2, 70, 520);
     OUT.hemi = new THREE.HemisphereLight(0xeef3ff, 0x4b4a40, 1.0); world.add(OUT.hemi);
     OUT.sun = new THREE.DirectionalLight(0xfff0d8, 1.0); OUT.sun.position.set(30, 60, 40); world.add(OUT.sun);
@@ -10078,7 +10080,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     const h = DATA[hi];
     VISITED.add(hi);
     clearWorld(); mode = "hall"; hallIndex = hi; RT = true; DR = !!h.ring2;
-    if(h.key === "works") renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+    if(!APPLE_TOUCH && h.key === "works") renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
     if (SR.el || kWrap) { if ($("kQ")) $("kQ").value = ""; if ($("srQ")) $("srQ").value = ""; srIndex(); } // each hall's kiosk opens on the index
     // rotunda: big halls hang their photos in 2–3 tiers so the circle stays compact;
     // double-ring halls get a second (inner) wall instead, so they need one tier fewer
@@ -10492,10 +10494,38 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   }
   // The archive is two pages: index.html (lobby and halls) and park.html (the park outside). Going between them loads the other page in the
   // same window, so each starts with clean memory; what must carry over (the mini-bus pass, the music on or off) goes in sessionStorage.
-  function freeGL() { if (freeGL.done) return; freeGL.done = true;   // leaving the page: hand back every texture, buffer and the GL context itself, so the next page (on an iPad above all) starts with the memory free
-    try { if (SND.bgmEl) SND.bgmEl.pause(); if (SND.ctx && SND.ctx.close) SND.ctx.close(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } m.dispose(); }); });
-      renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }
-  addEventListener("pagehide", freeGL); addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });   // never come back to a page whose GL was handed back
+  function freeGL() {
+    if (freeGL.done) return;
+    freeGL.done = true;
+    window.__qualityGeneration++;
+    try { if (SND.bgmEl) SND.bgmEl.pause(); if (SND.ctx && SND.ctx.close) SND.ctx.close().catch(() => {}); } catch (e) {}
+    const released = new Set();
+    const dispose = (asset) => {
+      if (!asset || released.has(asset)) return;
+      released.add(asset);
+      try { asset.dispose(); } catch (e) {}
+    };
+    scene.traverse((o) => {
+      dispose(o.geometry);
+      if (o.shadow) dispose(o.shadow.map);
+      for (const material of [].concat(o.material || [])) {
+        if (!material) continue;
+        for (const value of Object.values(material)) if (value && value.isTexture) dispose(value);
+        dispose(material);
+      }
+    });
+    dispose(REF.rt);
+    dispose(scene.background && scene.background.isTexture ? scene.background : null);
+    if (APPLE_TOUCH) {
+      THREE.Cache.clear();
+      for (const key of Object.keys(texCache)) delete texCache[key];
+    }
+    try { renderer.dispose(); } catch (e) {}
+    try { renderer.forceContextLoss(); } catch (e) {}
+    if (APPLE_TOUCH) canvas.width = canvas.height = 1;
+  }
+  addEventListener("pagehide", freeGL);
+  addEventListener("pageshow", (e) => { if (e.persisted && freeGL.done) location.reload(); });
   // ---- a brand post, large: the logo, the year, the name ----
   function brandShow(i, k = "brand") { const S = { brand: { L: OUT.brands, t: "금호건설 주거 브랜드 변천사", img: (j) => OUT.brandLogos[j], c: "#c9a86a", a: "#1d2a5a" },
         cname: { L: OUT.cnames, t: "금호건설 상호 변천사", c: "#c9a86a", a: "#1d2a5a" },
@@ -10537,12 +10567,19 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     let onCourt = false; setInterval(() => { if (mode !== "outside" || AIR.on || AIR.out || document.hidden) return; const CC = OUT.courtC || [119, -114.5], inC = Math.abs(cam.x - CC[0]) < 16 && Math.abs(cam.z - CC[1]) < 10;   /* the court where it really stands (its zone may be moved) */   /* each time 쿠모 steps onto the basketball court */
       if (inC && !onCourt && !HOOP && !busy && !document.querySelector(".tutBox")) { taxiCSS(); taxiToast("🏀 농구 백보드를 클릭하면 농구게임을 할 수 있어!", 6000); } onCourt = inC; }, 500); }
   function pageGo(to) {
+    if (window.__pageLeaving) return;
     window.__pageLeaving = true; busy = true;
     try { if (RIDE.ok) sessionStorage.setItem("kumhoBusGot", "1"); } catch (e) {}
     try { sessionStorage.setItem("kumhoPageGo", JSON.stringify(Object.assign({ ride: !!RIDE.ok, sound: !!SND.on, t: Date.now() }, to))); } catch (e) {}
     if ((to.library || to.valueHall || to.home || to.usquare) && window.doorFx) { doorFx.close(() => { freeGL(); kumhoHop(); location.replace(to.library ? "library.html" : to.home ? "kumohome.html" : to.usquare ? "usquare.html" : "valuehall.html"); }); return; }   // through the doors: they swing shut, then the room
     const f = $("fade"); if (f) { f.classList.add("on"); f.innerHTML = `<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#e8c98c;font:600 16px/1.6 inherit;font-family:inherit;text-align:center;letter-spacing:.04em">${to.library ? "금호 도서관으로 이동 중…" : to.valueHall ? "금호 가치체계 전시관으로 이동 중…" : to.bounce ? "금호 바운스로 이동 중…" : to.tower ? "금호 타워 쌓기로 이동 중…" : to.coin ? "금호고속 레이스로 이동 중…" : to.park ? "아테라 타운으로 이동 중…" : "금호 아카이브로 이동 중…"}</div>`; }
-    setTimeout(() => { freeGL(); kumhoHop(); location.href = to.library ? "library.html" : to.valueHall ? "valuehall.html" : to.bounce ? "bounce.html" : to.tower ? "tower.html" : to.coin ? "coin.html" : to.park ? "park.html" : "index.html"; }, 160);
+    const target = to.library ? "library.html" : to.valueHall ? "valuehall.html" : to.bounce ? "bounce.html" : to.tower ? "tower.html" : to.coin ? "coin.html" : to.park ? "park.html" : "index.html";
+    setTimeout(() => {
+      freeGL();
+      kumhoHop();
+      if (APPLE_TOUCH) setTimeout(() => { location.href = target; }, 480);
+      else location.href = target;
+    }, 160);
   }
   function enterTarget(target) {
     if (target.outside && !IS_PARK) { pageGo({ park: true }); return; }
@@ -13528,7 +13565,10 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (w === lastW && h === lastH) return false;
+    if (w < 1 || h < 1) return false;
     lastW = w; lastH = h;
+    // Limit the drawing buffer even on large iPads and in desktop-site mode.
+    if (APPLE_TOUCH) renderer.setPixelRatio(Math.min(1, Math.sqrt(700000 / (w * h))));
     renderer.setSize(w, h, false);
     if (REF.rt) { const pr = renderer.getPixelRatio(); REF.rt.setSize(Math.max(256, Math.round(w * pr * 0.5)), Math.max(256, Math.round(h * pr * 0.5))); }
     camera.aspect = w / h;
@@ -13541,6 +13581,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   camera.rotation.order = "YXZ";
   function frame(now) {
     if (freeGL.done) return;
+    if (document.hidden) { lastNow = now; requestAnimationFrame(frame); return; }
     const dt = Math.min(RIDE.on ? 0.1 : 0.05, lastNow ? (now - lastNow) / 1000 : 0.016); lastNow = now;   /* aboard the mini bus or taxi a slow frame still covers its full distance, so both keep the same pace on any device */
     stepHold(dt); stepTilt(dt); stepVK(dt); doorBump(dt); stepAir(dt); stepHoop(dt); stepSwing(dt); stepThumbs(dt); stepCoins(dt); npcStep(dt); girlStep(dt); staffStep(dt); npcArrows(dt); cgStep(dt); if (mapGot && $("mapBtn")) $("mapBtn").hidden = mode !== "outside"; if ((NPC.bt = (NPC.bt || 0) + dt) > 0.5) { NPC.bt = 0; bookBtns(); } busCallStep(dt); screenStep(dt); pzStep(dt); tpStep(dt); placeVK();
     const taxiControls = document.getElementById("taxiControls");
@@ -13631,7 +13672,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   // so entering the archive no longer stalls on decoding it
   let bgmPre = null;
   function predecodeBgm() {
-    if (IS_PARK) return Promise.resolve();   // the park streams its tune from a file instead
+    if (IS_PARK || APPLE_TOUCH) return Promise.resolve();   // avoid eager audio decoding on iPad
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OAC) return Promise.resolve();
     bgmPre = fetch(R("audio/bgm2.mp3")).then((r) => { if (!r.ok) throw new Error("bgm"); return r.arrayBuffer(); })
       .then((ab) => new Promise((res, rej) => { const oc = new OAC(2, 44100, 44100); oc.decodeAudioData(ab, res, rej); }));
@@ -13668,7 +13709,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     const packs = PACKS && !IS_PARK ? [...new Set(keys.map((k) => PACKS.map[k]).filter((n) => n !== undefined))] : [];   // the lobby's wall pictures: not in the park (the kiosk fetches its own when used)
     const ext = IS_PARK ? [] : [ATL(6)];
     if (!IS_PARK) DATA.forEach((h) => { const f = h.door || ""; if (f.startsWith("special/")) ext.push(f); });
-    const glbs = IS_PARK ? ["assets/character.glb?v=4", "assets/staff.glb?v=4", "assets/lite-bus.glb", "assets/gold-bus.glb?v=4", "assets/outside-bus.glb", "assets/outside-taxi.glb"] : [];   // the park's models fetched while the bar runs, so they come from the cache, not the network, once the park is built
+    const glbs = IS_PARK && !APPLE_TOUCH ? ["assets/character.glb?v=4", "assets/staff.glb?v=4", "assets/lite-bus.glb", "assets/gold-bus.glb?v=4", "assets/outside-bus.glb", "assets/outside-taxi.glb"] : [];   // the park's models fetched while the bar runs, so they come from the cache, not the network, once the park is built
     const total = packs.length + ext.length + glbs.length + 1; let done = 0;
     // the bar eases toward the real progress and takes at least ~4.5 s, so everything is warm when it reaches 100%
     const t0 = performance.now(), MIN = IS_PARK ? 1500 : 4500; let shown = Math.max(0, +((document.getElementById("introBar") || {}).style || {}).width?.replace("%", "") / 100 || 0);

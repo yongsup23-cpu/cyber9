@@ -3903,7 +3903,8 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
 (function () {
   const $ = (id) => document.getElementById(id), FONT = '"Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
   const API = "https://script.google.com/macros/s/AKfycbw6777msJb8edBZmP4jcZdVHNX66hhUOz2Tl9bKNwXFveiKg43RcOIFtVJybMtGTmi_Gg/exec", GOAL = 80, TMAX = 300;
-  const canvas = $("stage"), renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); { const IOSP = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); if (IOSP) { window.addEventListener("unload", () => {}); window.addEventListener("pagehide", () => { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }); } }   /* iPhone/iPad: never keep this page in the back-forward cache, and free its 3D memory the moment it is left, so the next page (park ↔ game) has room */
+  const appleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const canvas = $("stage"), renderer = new THREE.WebGLRenderer({ canvas, antialias: !appleTouch }); { const IOSP = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); if (IOSP) { window.addEventListener("unload", () => {}); window.addEventListener("pagehide", () => { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }); } }   /* iPhone/iPad: never keep this page in the back-forward cache, and free its 3D memory the moment it is left, so the next page (park ↔ game) has room */
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) ? 1.25 : innerWidth < 900 ? 1.5 : 1.75));   /* iPhone/iPad: a lighter drawing buffer */ renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xffe6c4, 90, 260);
@@ -4120,14 +4121,14 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       .catch(() => { $("sv").disabled = false; $("sv").textContent = "등록"; $("tb").innerHTML = '<div class="b">저장하지 못했어요 · 잠시 후 다시 눌러 주세요</div>'; }); };
   $("ini").addEventListener("input", () => { $("ini").value = $("ini").value.toUpperCase().replace(/[^A-Z0-9가-힣]/g, "").slice(0, 3); });
   $("goBtn").onclick = start; $("againBtn").onclick = start;
-  function leave() { try { sessionStorage.setItem("kumhoPageGo", JSON.stringify({ park: true, from: "coin", t: Date.now() })); } catch (e) {} if (window.kumhoHop) kumhoHop(); $("fade").classList.add("on");
+  function leave() { if (window.__leaving) return; window.__leaving = true; try { sessionStorage.setItem("kumhoPageGo", JSON.stringify({ park: true, from: "coin", t: Date.now() })); } catch (e) {} if (window.kumhoHop) kumhoHop(); $("fade").classList.add("on");
     setTimeout(() => { window.__leaving = true; try { scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } m.dispose(); }); }); renderer.dispose(); renderer.forceContextLoss(); canvas.width = canvas.height = 1; } catch (e) {}   /* hand every texture, buffer and the GL context back first, and give the iPad a moment to free them, before the heavy park loads */
       setTimeout(() => location.replace("park.html"), 450); }, 250); }
   ["exitBtn", "exit2", "exit3"].forEach((id) => { const b = $(id); if (b) b.onclick = leave; });
 
   // ---- every frame ----
   const ck = new THREE.Clock(); const tmpV = new THREE.Vector3();
-  let FOV0 = 58; function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; FOV0 = w / h < 0.8 ? 72 : 58; camera.fov = FOV0; camera.updateProjectionMatrix(); }
+  let FOV0 = 58; function resize() { const w = innerWidth, h = innerHeight; if (!w || !h || window.__leaving) return; if (appleTouch) renderer.setPixelRatio(Math.min(1, Math.sqrt(700000 / (w * h)))); renderer.setSize(w, h, false); camera.aspect = w / h; FOV0 = w / h < 0.8 ? 72 : 58; camera.fov = FOV0; camera.updateProjectionMatrix(); }
   addEventListener("resize", resize); resize();
   function frame() { if (window.__leaving) return; requestAnimationFrame(frame); const dt = Math.min(0.05, ck.getDelta()); if (document.hidden) return; const now = performance.now();
     if (G.st === "count") { const left = 3 - (now - G.cd) / 1000, k = Math.ceil(left), el = $("count"); el.hidden = false; const txt = k > 0 ? String(k) : "GO!"; if (el.dataset.k !== txt) { el.dataset.k = txt; el.querySelector("b").textContent = txt; blip(k > 0 ? 660 : 990, k > 0 ? 660 : 1480, 0.15, "sine", 0.1); } if (left < -0.5) { el.hidden = true; G.st = "run"; G.t0 = now; G.t = 0; } }
