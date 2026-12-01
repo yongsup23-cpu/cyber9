@@ -10519,6 +10519,14 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (APPLE_TOUCH) {
       THREE.Cache.clear();
       for (const key of Object.keys(texCache)) delete texCache[key];
+      /* the halls' photos stay in this page's memory as long text strings (the photo packs) and decoded pictures; let them all go before the next page loads,
+         so coming out of the halls (photos, spoken guides) and on to the park does not stack both pages' memory on an iPad */
+      for (const key of Object.keys(STORE)) delete STORE[key];
+      document.querySelectorAll('script[src*="packs/"]').forEach((el) => el.remove());
+      try { DOC_AUD.pause(); DOC_AUD.removeAttribute("src"); DOC_AUD.load(); } catch (e) {}
+      try { if (SND.bgmEl) { SND.bgmEl.pause(); SND.bgmEl.removeAttribute("src"); SND.bgmEl.load(); } } catch (e) {}
+      document.querySelectorAll("img, video, audio").forEach((el) => { try { if (el.pause) el.pause(); if (/^(data|blob):/.test(el.currentSrc || el.src || "")) { el.removeAttribute("src"); if (el.load) el.load(); } } catch (e) {} });
+      document.querySelectorAll("canvas").forEach((c) => { if (c !== canvas) { c.width = c.height = 1; } });
     }
     try { renderer.dispose(); } catch (e) {}
     try { renderer.forceContextLoss(); } catch (e) {}
@@ -10577,7 +10585,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     setTimeout(() => {
       freeGL();
       kumhoHop();
-      if (APPLE_TOUCH) setTimeout(() => { location.href = target; }, 480);
+      if (APPLE_TOUCH) setTimeout(() => { location.href = target; }, 900);   /* iPad: a moment longer for the memory just handed back to be freed */
       else location.href = target;
     }, 160);
   }
