@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v666 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v667 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -9614,14 +9614,14 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     const kumoBox = () => { const r = canvas.getBoundingClientRect(), v = new THREE.Vector3(), sc = (y) => { v.set(cam.x, y, cam.z).project(camera); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };   /* 쿠모 on the screen, as a box */
       const f = sc(0), h = sc(1.35), ht = Math.max(20, f[1] - h[1]), hw = ht * 0.26, rc = { left: f[0] - hw, right: f[0] + hw, top: h[1], bottom: Math.min(innerHeight - 4, f[1]) }; return { hidden: !TP.k, getClientRects: () => [rc], getBoundingClientRect: () => rc }; };
     const items = () => ["slMap", "slHb", "slEz", "slBus", "slTk", "slGd", "slAir", "mapBtn", "hbBtn", "ezBtn", "invTk", "guideBtn"].map(q);
-    tutRun([{ t: "아테라 타운에 온 걸 환영해요! 이곳에서는 자유롭게 돌아다니며 금호의 이야기를 둘러볼 수 있어요. 가치체계관과 금호도서관, 실제 아테라 아파트를 반영한 쿠모의 집, 유·스퀘어가 있고 곳곳에 즐길거리도 숨어 있어요." },
-      { el: items, side: "left", t: "오른쪽은 아이템 칸이에요. 빈 칸을 누르면 그 아이템을 어떻게 얻는지 알려 줘요. ✈ 항공뷰도 여기 있어요. 소원 분수대 앞 아라의 퀴즈 1단계를 통과하면 열려요. 하나씩 모아 보세요!" },
-      { el: () => [document.querySelector("#vkeys .joy")], side: "left", t: "오른쪽 아래 조이스틱을 밀면 쿠모가 걸어가요. 가고 싶은 곳을 누르면 그쪽으로 걸어가고, 그 방향을 꾹 누르고 있으면 뛰어가요." },
+    tutRun([{ t: "아테라 타운에 온 걸 환영해요! 이곳에서는 자유롭게 돌아다니며 금호의 이야기를 둘러볼 수 있어요." },
+      { el: items, side: "left", t: "오른쪽은 아이템 칸이에요. 빈 칸을 누르면 그 아이템을 어떻게 얻는지 알려 줘요." },
+      { el: () => [document.querySelector("#vkeys .joy")], side: "left", t: "오른쪽 아래 조이스틱을 밀면 쿠모가 걸어가요. 키보드 방향키나, 클릭해도 움직여요." },
       (() => { const sc = q("skyChip"), wide = sc && sc.getClientRects().length && getComputedStyle(sc).display !== "none" && sc.getBoundingClientRect().width > 40;   /* phones have no weather chips at the top left: the view buttons at the top instead */
         return wide ? { el: () => [q("skyChip")], side: "right", t: "왼쪽 위에서는 날씨 지역과 시간, 계절을 바꿔 볼 수 있어요." }
           : { el: () => [q("tpBtn2")], side: "below", t: "위쪽 버튼으로 1인칭 시점으로 바꿔 볼 수 있어요." }; })(),
       { el: () => [kumoBox()], side: "above", t: "캐릭터를 누르면 캐릭터 설명도 볼 수 있어요." },
-      { t: "아카이브관 외벽 전체는 ‘축하의 벽’이에요. 벽의 칸을 누르면 그 칸만 크게 보여요. 금빛 점이 반짝이는 빈 칸에서 구글 계정으로 로그인하고 축하 글을 쓰면, 그 칸에 황금 글씨로 새겨져요. 정류장 유리의 ‘축하 글 남기기’ 안내판이나 횡단보도의 아라에게 말을 걸어도 시작할 수 있어요." },
+      { t: "아카이브관 외벽 전체는 ‘축하의 벽’이에요. 앞에 보이는 정류장의 축하글 남기기를 클릭하면 외벽에 축하글을 남길 수 있어요." },
       { t: "자, 이제 처음 할 일! 먼저 아카이브관 외벽에 축하 글을 남기고, 길 건너편 캐릭터에게 말을 걸어 지도를 받아 보세요~!", last: "시작하기 ▶" }], "아테라 타운 안내"); }
   const lobbyHome = () => Math.max(0, stops.findIndex((t) => t.kind === "overview"));
   /* the Kumho E&C wing mark, laid out as a mosaic of the archive photos (1946 at the tail, today at the tip) */
