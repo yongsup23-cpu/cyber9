@@ -3,7 +3,7 @@
    the race, the bounce and the tower. Nothing here draws in 3D, so it costs the iPad no picture memory. */
 (function () {
   if (window.KR) return;
-  var API = "https://script.google.com/macros/s/AKfycbxnKWEPtMA8MjN4HQmSNsrafqtmBkVGnhU78xPAKIcW6zx1sPutWmpwn9RUL66AMUpaBg/exec";
+  var API = "https://script.google.com/macros/s/AKfycbxqql3Z9B8DVgj-6h6J7DsN2PL1MKQGP3fdBSJ-Qlo5x0yDvZNFM3q_8wUFdNTIlrUO/exec";
   var mmss = function (t) { var m = Math.floor(t / 60), r = t - m * 60; return m ? m + "분 " + r.toFixed(2).padStart(5, "0") + "초" : t.toFixed(2) + "초"; };
   var GM = {
     race:   { name: "금호고속 레이스", ico: "🚌", f: mmss },
