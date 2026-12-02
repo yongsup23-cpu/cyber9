@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v673 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v675 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -12470,8 +12470,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
      Not drawn when the park opens: each is fetched only when 쿠모 comes within 70 m, and handed back (iPhone/iPad memory) past 110 m. 1024 px colour picture only, ~0.55 MB each */
   var ZOD = null;
   function zodList() { return [
-    { k: "horse", url: "assets/red-horse.glb?v=6", x: 96.5, z: HZ + 27.5, ry: Math.PI, h: 2.7, walk: [[-4, 0], [4, 0]], who: "붉은 말", lines: ["안녕, 쿠모! 나는 붉은 말이야 🐎", "2026년은 병오년, 붉은 말의 해야. 그리고 금호그룹이 창립 80주년을 맞는 뜻깊은 해이기도 해!", "금호는 1946년 택시 두 대로 길을 달리기 시작해서, 고속버스와 건설로 이 땅 곳곳을 이어 왔잖아. 쉬지 않고 달려온 80년이 꼭 나를 닮았어!", "말은 한번 달리기 시작하면 먼 길도 지치지 않고 끝까지 내달려. 앞을 똑바로 보고 힘차게 박차고 나가지.", "그래서 금호그룹이 나의 힘찬 도약과 지치지 않는 기운을 받아, 100년을 향해 더 멀리, 더 높이 달려 나가길 바라!", "붉은 기운처럼 뜨거운 열정으로, 금호 가족 모두가 한마음으로 함께 달렸으면 좋겠어. 내가 힘껏 응원할게!"] },
-    { k: "sheep", url: "assets/red-sheep.glb?v=2", x: 52, z: -151, ry: 0, h: 1.33, walk: [[-3.5, 0], [3.5, 0]], who: "붉은 양", lines: ["안녕, 쿠모! 나는 붉은 양이야 🐑", "2027년은 정미년, 붉은 양의 해야. 그리고 금호건설이 창립 60주년을 맞는 해이기도 해!", "양은 언제나 무리 지어 함께 다녀. 서로 기대고 지켜 주며 먼 길도 끝까지 같이 가지.", "그래서 금호건설이 협력사와 한 무리처럼 손잡고 상생하면서, 모두가 서로를 지켜 주는 안전한 현장을 만들어 가길 바라.", "그리고 내 털처럼 포근한 온기가 있는 공간을 짓는 건설사가 되었으면 좋겠어!", "붉은 양의 따뜻한 기운을 듬뿍 줄 테니, 다음 60년도 힘차게 나아가길 응원할게!", "아, 내 뒤에 있는 아테라 아파트는 쿠모네 집이잖아! 한번 들러 보는 건 어때? 아테라 아파트를 클릭해 봐!"] } ]; }
+    { k: "horse", url: "assets/red-horse.glb?v=6", x: 96.5, z: HZ + 27.5, ry: Math.PI, h: 3.5, walk: [[-4, 0], [4, 0]], who: "붉은 말", lines: ["안녕, 쿠모! 나는 붉은 말이야 🐎", "2026년은 병오년, 붉은 말의 해야. 그리고 금호그룹이 창립 80주년을 맞는 뜻깊은 해이기도 해!", "금호는 1946년 택시 두 대로 길을 달리기 시작해서, 고속버스와 건설로 이 땅 곳곳을 이어 왔잖아. 쉬지 않고 달려온 80년이 꼭 나를 닮았어!", "말은 한번 달리기 시작하면 먼 길도 지치지 않고 끝까지 내달려. 앞을 똑바로 보고 힘차게 박차고 나가지.", "그래서 금호그룹이 나의 힘찬 도약과 지치지 않는 기운을 받아, 100년을 향해 더 멀리, 더 높이 달려 나가길 바라!", "붉은 기운처럼 뜨거운 열정으로, 금호 가족 모두가 한마음으로 함께 달렸으면 좋겠어. 내가 힘껏 응원할게!"] },
+    { k: "sheep", url: "assets/red-sheep.glb?v=3", x: 52, z: -151, ry: 0, h: 1.95, walk: [[-3.5, 0], [3.5, 0]], who: "붉은 양", lines: ["안녕, 쿠모! 나는 붉은 양이야 🐑", "2027년은 정미년, 붉은 양의 해야. 그리고 금호건설이 창립 60주년을 맞는 해이기도 해!", "양은 언제나 무리 지어 함께 다녀. 서로 기대고 지켜 주며 먼 길도 끝까지 같이 가지.", "그래서 금호건설이 협력사와 한 무리처럼 손잡고 상생하면서, 모두가 서로를 지켜 주는 안전한 현장을 만들어 가길 바라.", "그리고 내 털처럼 포근한 온기가 있는 공간을 짓는 건설사가 되었으면 좋겠어!", "붉은 양의 따뜻한 기운을 듬뿍 줄 테니, 다음 60년도 힘차게 나아가길 응원할게!", "아, 내 뒤에 있는 아테라 아파트는 쿠모네 집이잖아! 한번 들러 보는 건 어때? 아테라 아파트를 클릭해 봐!"] } ]; }
   function zodStep() { if (!ZOD || ZOD.world !== world) { ZOD = { world, list: zodList() }; } const t = performance.now() / 1000, dt = Math.min(0.1, ZOD.t ? t - ZOD.t : 0); ZOD.t = t;
     for (const C of ZOD.list) { const d = Math.hypot(cam.x - C.x, cam.z - C.z);
       if (d < 70 && !C.g && !C.loading) { if (!gltfLoader && THREE.GLTFLoader) { gltfLoader = new THREE.GLTFLoader(); if (window.MeshoptDecoder) gltfLoader.setMeshoptDecoder(window.MeshoptDecoder); } if (!gltfLoader) continue;
@@ -12489,9 +12489,9 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         let want = C.ry, moving = false;
         if (near) want = Math.atan2(cam.x - G.position.x, cam.z - G.position.z);
         else if (C.walk) { if (C.wi == null) { C.wi = 1; C.pause = 0; } const [ox, oz] = C.walk[C.wi], tx = C.x + ox, tz = C.z + oz, dx = tx - G.position.x, dz = tz - G.position.z, dd = Math.hypot(dx, dz);
-          if (C.pause > 0) C.pause -= dt; else if (dd < 0.1) { C.wi = 1 - C.wi; C.pause = 2.5; } else { const st = Math.min(dd, 0.75 * dt); G.position.x += dx / dd * st; G.position.z += dz / dd * st; want = Math.atan2(dx, dz); moving = true; }
+          if (C.pause > 0) C.pause -= dt; else if (dd < 0.1) { C.wi = 1 - C.wi; C.pause = 2.5; } else { const st = Math.min(dd, 0.45 * dt);   /* v675: an unhurried amble */ G.position.x += dx / dd * st; G.position.z += dz / dd * st; want = Math.atan2(dx, dz); moving = true; }
           if (!moving) want = C.ry; }
-        if (C.mix) { if (moving) C.mix.update(dt); else if (C.aW.time > 0.01) { C.aW.time = 0; C.mix.update(0); } }
+        if (C.mix) { if (moving) C.mix.update(dt * 0.6); else if (C.aW.time > 0.01) { C.aW.time = 0; C.mix.update(0); } }
         else { C.body.position.y = moving ? Math.abs(Math.sin(t * 7 + C.x)) * 0.09 : Math.abs(Math.sin(t * 1.6 + C.x)) * 0.03; C.body.rotation.z = moving ? Math.sin(t * 7 + C.x) * 0.05 : 0; }
         G.rotation.y += wrapAngle(want - G.rotation.y) * Math.min(1, dt * 5);
         if (C.wall) { const r = C.r * 0.7; C.wall[0] = G.position.x - r; C.wall[1] = G.position.x + r; C.wall[2] = G.position.z - r; C.wall[3] = G.position.z + r; } } } }
