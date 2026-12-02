@@ -377,7 +377,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v651 · 2026.12.02</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v653 · 2026.12.02</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -12465,27 +12465,37 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   function talkMove(G, dist, go) { const gx = G.position.x, gz = G.position.z, d = Math.hypot(cam.x - gx, cam.z - gz) || 1, ux = (cam.x - gx) / d, uz = (cam.z - gz) / d, a = 0.5;
     const rx = ux * Math.cos(a) - uz * Math.sin(a), rz = ux * Math.sin(a) + uz * Math.cos(a), sx = gx + rx * dist, sz = gz + rz * dist;
     moveTo({ x: sx, z: sz, yaw: Math.atan2(-(gx - sx), -(gz - sz)) + 0.42, pitch: 0.06 }); setTimeout(go, d > dist + 1.2 ? 1300 : 450); }
-  /* 붉은 말 (2026, 금호그룹 80주년) by the ranking board, on the U-square side, and 붉은 양 (2027, 금호건설 60주년) between the library and the park.
+  /* 붉은 말 (2026, 금호그룹 80주년) by the ranking board, on the U-square side, and 붉은 양 (2027, 금호건설 60주년) between the giant ARTERA hedge lettering and the Artera homes (쿠모의 집).
      Not drawn when the park opens: each is fetched only when 쿠모 comes within 70 m, and handed back (iPhone/iPad memory) past 110 m. 1024 px colour picture only, ~0.55 MB each */
   var ZOD = null;
   function zodList() { return [
-    { k: "horse", url: "assets/red-horse.glb?v=1", x: 96.5, z: HZ + 27.5, ry: Math.PI, h: 2.3, who: "붉은 말", lines: ["안녕, 쿠모! 나는 붉은 말이야 🐎", "2026년은 병오년, 붉은 말의 해야. 그리고 금호그룹이 창립 80주년을 맞는 뜻깊은 해이기도 해!", "80년 동안 쉬지 않고 달려온 금호처럼, 나도 힘차게 달리는 게 특기야.", "힘찬 붉은 말의 기운을 받아서 금호그룹이 앞으로도 쭉 잘되었으면 좋겠어! 히히힝~"] },
-    { k: "sheep", url: "assets/red-sheep.glb?v=1", x: -44, z: -101, ry: Math.PI / 2, h: 1.9, who: "붉은 양", lines: ["안녕, 쿠모! 나는 붉은 양이야 🐑", "2027년은 정미년, 붉은 양의 해야. 그리고 금호건설이 창립 60주년을 맞는 해이기도 해!", "양은 따뜻하고 넉넉한 마음으로 무리를 함께 이끈대.", "나의 따뜻한 기운을 받아서 금호건설이 더욱 잘되었으면 좋겠어! 매~"] } ]; }
-  function zodStep() { if (!ZOD || ZOD.world !== world) { ZOD = { world, list: zodList() }; } const t = performance.now() / 1000;
+    { k: "horse", url: "assets/red-horse.glb?v=1", x: 96.5, z: HZ + 27.5, ry: Math.PI, h: 1.6, walk: [[-4, 0], [4, 0]], who: "붉은 말", lines: ["안녕, 쿠모! 나는 붉은 말이야 🐎", "2026년은 병오년, 붉은 말의 해야. 그리고 금호그룹이 창립 80주년을 맞는 뜻깊은 해이기도 해!", "80년 동안 쉬지 않고 달려온 금호처럼, 나도 힘차게 달리는 게 특기야.", "힘찬 붉은 말의 기운을 받아서 금호그룹이 앞으로도 쭉 잘되었으면 좋겠어!"] },
+    { k: "sheep", url: "assets/red-sheep.glb?v=2", x: 52, z: -151, ry: 0, h: 1.33, walk: [[-3.5, 0], [3.5, 0]], who: "붉은 양", lines: ["안녕, 쿠모! 나는 붉은 양이야 🐑", "2027년은 정미년, 붉은 양의 해야. 그리고 금호건설이 창립 60주년을 맞는 해이기도 해!", "양은 따뜻하고 넉넉한 마음으로 무리를 함께 이끈대.", "나의 따뜻한 기운을 받아서 금호건설이 더욱 잘되었으면 좋겠어!"] } ]; }
+  function zodStep() { if (!ZOD || ZOD.world !== world) { ZOD = { world, list: zodList() }; } const t = performance.now() / 1000, dt = Math.min(0.1, ZOD.t ? t - ZOD.t : 0); ZOD.t = t;
     for (const C of ZOD.list) { const d = Math.hypot(cam.x - C.x, cam.z - C.z);
       if (d < 70 && !C.g && !C.loading) { if (!gltfLoader && THREE.GLTFLoader) { gltfLoader = new THREE.GLTFLoader(); if (window.MeshoptDecoder) gltfLoader.setMeshoptDecoder(window.MeshoptDecoder); } if (!gltfLoader) continue;
         C.loading = true; const W0 = world; gltfLoader.load(R(C.url), (g) => { C.loading = false; if (W0 !== world || mode !== "outside") return; const m = g.scene;
           const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), k = C.h / Math.max(0.01, sz.y); m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
-          m.traverse((o) => { if (o.isMesh) { o.castShadow = true; if (o.material && o.material.map) { o.material.map.anisotropy = ANISO; } } });
+          m.traverse((o) => { if (o.isMesh) { o.castShadow = true; if (o.isSkinnedMesh) o.frustumCulled = false; if (o.material && o.material.map) { o.material.map.anisotropy = ANISO; } } });
+          { const wc = (g.animations || []).find((c) => /walk/i.test(c.name)); if (wc) { C.mix = new THREE.AnimationMixer(m); C.aW = C.mix.clipAction(wc); C.aW.play(); C.mix.update(0); } }   /* a rigged model with its own walk (붉은 양): the legs walk while it moves */
           const G = new THREE.Group(), body = new THREE.Group(); body.add(m); G.add(body); G.position.set(C.x, 0.02, C.z); G.rotation.y = C.ry; world.add(G);
           { const sh = new THREE.Mesh(new THREE.CircleGeometry(Math.max(sz.x, sz.z) * k * 0.55, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.03; G.add(sh); }
           const pk = new THREE.Mesh(new THREE.BoxGeometry(sz.x * k + 0.5, C.h + 0.4, sz.z * k + 0.5), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.y = (C.h + 0.4) / 2; pk.userData.idx = "zodiac"; pk.userData.zk = C.k; G.add(pk); pickables.push(pk);
           C.g = G; C.body = body; C.pk = pk; C.r = Math.max(sz.x, sz.z) * k * 0.5; OUT.walls && (C.wall = [C.x - C.r * 0.7, C.x + C.r * 0.7, C.z - C.r * 0.7, C.z + C.r * 0.7], OUT.walls.push(C.wall)); }, undefined, () => { C.loading = false; C.fail = true; C.loading = true; }); }
       else if (d > 110 && C.g) { const G = C.g; world.remove(G); G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((mt) => { if (mt.map) mt.map.dispose(); mt.dispose(); }); });
-        const i = pickables.indexOf(C.pk); if (i >= 0) pickables.splice(i, 1); if (OUT.walls && C.wall) { const j = OUT.walls.indexOf(C.wall); if (j >= 0) OUT.walls.splice(j, 1); } C.g = C.body = C.pk = C.wall = null; }
-      if (C.g) { C.body.position.y = Math.abs(Math.sin(t * 1.6 + C.x)) * 0.06; const want = d < 9 ? Math.atan2(cam.x - C.x, cam.z - C.z) : C.ry; C.g.rotation.y += wrapAngle(want - C.g.rotation.y) * 0.05; } } }
-  function zodTalk(k) { const C = ZOD && ZOD.list.find((c) => c.k === k); if (!C || !C.g) return; const a = C.ry, r = (C.r || 1) + 2.4, FP = { x: C.x + Math.sin(a) * r, z: C.z + Math.cos(a) * r, yaw: a, pitch: 0.06 };   /* first tap: stand in front; then it talks */
-    if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.2) { moveTo(FP); return; } npcSay(C.lines, null, C.who); }
+        const i = pickables.indexOf(C.pk); if (i >= 0) pickables.splice(i, 1); if (OUT.walls && C.wall) { const j = OUT.walls.indexOf(C.wall); if (j >= 0) OUT.walls.splice(j, 1); } if (C.mix) C.mix.stopAllAction(); C.g = C.body = C.pk = C.wall = C.mix = C.aW = null; }
+      if (C.g) { const G = C.g, dc = Math.hypot(cam.x - G.position.x, cam.z - G.position.z), near = dc < 6 || C.talk;   /* no legs to animate (one solid model): it ambles to and fro with a little hop, and stops to face 쿠모 when he comes close */
+        let want = C.ry, moving = false;
+        if (near) want = Math.atan2(cam.x - G.position.x, cam.z - G.position.z);
+        else if (C.walk) { if (C.wi == null) { C.wi = 1; C.pause = 0; } const [ox, oz] = C.walk[C.wi], tx = C.x + ox, tz = C.z + oz, dx = tx - G.position.x, dz = tz - G.position.z, dd = Math.hypot(dx, dz);
+          if (C.pause > 0) C.pause -= dt; else if (dd < 0.1) { C.wi = 1 - C.wi; C.pause = 2.5; } else { const st = Math.min(dd, 0.75 * dt); G.position.x += dx / dd * st; G.position.z += dz / dd * st; want = Math.atan2(dx, dz); moving = true; }
+          if (!moving) want = C.ry; }
+        if (C.mix) { if (moving) C.mix.update(dt); else if (C.aW.time > 0.01) { C.aW.time = 0; C.mix.update(0); } }
+        else { C.body.position.y = moving ? Math.abs(Math.sin(t * 7 + C.x)) * 0.09 : Math.abs(Math.sin(t * 1.6 + C.x)) * 0.03; C.body.rotation.z = moving ? Math.sin(t * 7 + C.x) * 0.05 : 0; }
+        G.rotation.y += wrapAngle(want - G.rotation.y) * Math.min(1, dt * 5);
+        if (C.wall) { const r = C.r * 0.7; C.wall[0] = G.position.x - r; C.wall[1] = G.position.x + r; C.wall[2] = G.position.z - r; C.wall[3] = G.position.z + r; } } } }
+  function zodTalk(k) { const C = ZOD && ZOD.list.find((c) => c.k === k); if (!C || !C.g) return; const P = C.g.position, a = C.ry, r = (C.r || 1) + 2.2, FP = { x: P.x + Math.sin(a) * r, z: P.z + Math.cos(a) * r, yaw: a, pitch: 0.06 };   /* first tap: stand in front; then it talks */
+    if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.2) { moveTo(FP); return; } C.talk = true; npcSay(C.lines, () => { C.talk = false; }, C.who); }
   /* 아라's 4th chat of the visit — wherever she is (the crossing, the fountain, the library) — is a little secret instead of her usual lines; the count is shared with library.html */
   const ARA4 = "그거 알아? 이 금호아카이브를 금호건설 직원이 혼자서 만들었대! 대단하지?";
   const araFourth = () => { let n = 0; try { n = (+sessionStorage.getItem("kumhoAraN") || 0) + 1; sessionStorage.setItem("kumhoAraN", String(n)); } catch (e) {} return n === 4; };
