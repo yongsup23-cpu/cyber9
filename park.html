@@ -320,7 +320,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
 .iwpin>.iw{position:absolute;left:30px;top:-18px;transform:translateY(-50%)}
 #mapDetail .iwpin{width:auto;height:auto}#mapDetail .iwpin>.iw{position:static;transform:none}
 </style>
-<script src="kr.js?v=17"></script>
+<script src="kr.js?v=18"></script>
 </head>
 <body>
 <div class="app">
@@ -377,7 +377,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v667 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v668 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -7364,7 +7364,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     { /* 축하의 벽: the archive's whole street front is the wall of congratulations. It is laid out in equal tiles, 1.8 × 1.2 m (half a stone panel, so the grid falls on the brass joints).
          An empty tile is flecked with gold. Tap it to walk up to it, then tap again to write there (Google sign-in, so a rude note can be traced and hidden by the keeper).
          A written tile carries its words in gold and opens large. Tiles stay clear of the door and the name board. The writing sign is on the bus stop's back glass too, and 아라 at the crossing explains it */
-      const GB_API = "https://script.google.com/macros/s/AKfycbznyCOYtAQxp2dLz7pccdtxYow9uVKBa5A9PVod5wOa2oCj-oeHTfqSc_X-W7356E05sw/exec", GB_CLIENT = window.KUMHO_GOOGLE_CLIENT_ID || "";
+      const GB_API = "https://script.google.com/macros/s/AKfycbzwgxPZwGGqJ54EdpNL_m69W2z_8560BRTofDYUsg_kXQkmb9vKIVmEHc8g1Eq3hUSPuQ/exec", GB_CLIENT = window.KUMHO_GOOGLE_CLIENT_ID || "";
       const Z = HZ - 0.03, TWm = 0.6, THm = 0.6, NC = 99, ROWY = Array.from({ length: 16 }, (_, i) => +(1.2 + i * 0.6).toFixed(1));   /* each 1.8 × 1.2 m panel split in six: 0.6 m squares; columns from x = 30 leftward (as seen from the street, left to right); row bottoms */
       const colX = (c) => 30 - TWm * (c + 0.5), bigC = (c) => Math.floor(c / 3), bigY = (y) => +(1.2 + Math.floor((y - 1.2 + 0.01) / 1.2) * 1.2).toFixed(1), skip = (c, y) => bigC(c) === 0 || (bigC(c) >= 14 && bigC(c) <= 18 && y < 7.2);   /* the end pilaster; the door and the name board above it */
       const TL = []; ROWY.forEach((y) => { for (let c = 0; c < NC; c++) if (!skip(c, y)) TL.push({ c, y, x: colX(c), cy: y + THm / 2, C: bigC(c), Y: bigY(y) }); });
@@ -12194,7 +12194,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   const cgFlag = (k) => { try { return sessionStorage.getItem(k) === "1"; } catch (e) { return false; } };
   const cgTaxi = () => cgFlag("kumhoTicket") || cgFlag("kumhoTaxiGot");
   function cgReq() { return [["미니버스 또는 미니택시", cgFlag("kumhoBusGot") || cgTaxi()]]; }   /* the race needs one of the two rides */
-  const CG_API = "https://script.google.com/macros/s/AKfycbznyCOYtAQxp2dLz7pccdtxYow9uVKBa5A9PVod5wOa2oCj-oeHTfqSc_X-W7356E05sw/exec";   /* the shared hall of fame: a Google Sheet behind an Apps Script web app (action=top for the best ten, action=add&n=&t= to enter a time); every visitor sees the same list */
+  const CG_API = "https://script.google.com/macros/s/AKfycbzwgxPZwGGqJ54EdpNL_m69W2z_8560BRTofDYUsg_kXQkmb9vKIVmEHc8g1Eq3hUSPuQ/exec";   /* the shared hall of fame: a Google Sheet behind an Apps Script web app (action=top for the best ten, action=add&n=&t= to enter a time); every visitor sees the same list */
   function cgLocal() { try { const r = JSON.parse(localStorage.getItem("kumhoCoinRankT") || "[]"); return Array.isArray(r) ? r.slice(0, 10) : []; } catch (e) { return []; } }
   function cgLocalSave(n, t) { const r = cgLocal(), me = { n, t, d: Date.now() }; r.push(me); r.sort((a, b) => a.t - b.t || a.d - b.d); const top = r.slice(0, 10); try { localStorage.setItem("kumhoCoinRankT", JSON.stringify(top)); } catch (e) {} return { top, rank: top.indexOf(me) }; }
   function cgRank() { return CG.top || cgLocal(); }
