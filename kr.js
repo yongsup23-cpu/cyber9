@@ -79,14 +79,14 @@
 
   /* the whole ranking, large: KR.board() */
   KR.board = function () { var id = idGet();
-    var el = box('<div class="k">ARTERA TOWN RANKING</div><h3>🏆 아테라 타운 종합 순위</h3><div class="ds">게임별 1~20등에 20~1점 · 소원 동전 완료 20점 · 축하글 20점 · 아이템 하나에 5점</div><div class="mine">' + meLine(KR.me) + '</div><div class="tb"><div class="no">순위를 불러오는 중…</div></div><div style="font-weight:800;color:#1d2a5a;margin-top:10px">항목별 점수</div><div class="ds" style="margin:0">각 항목의 점수 기준과 현재 1등' + (KR.me ? ' · 그리고 내 점수' : '') + '이에요</div><div class="ch"></div>' +
+    var el = box('<div class="k">ARTERA TOWN RANKING</div><h3>🏆 아테라 타운 종합 순위</h3><div class="mine">' + meLine(KR.me) + '</div><div class="tb"><div class="no">순위를 불러오는 중…</div></div><div style="font-weight:800;color:#1d2a5a;margin-top:10px">항목별 점수</div><div class="ds" style="margin:0">각 항목의 점수 기준과 현재 1등' + (KR.me ? ' · 그리고 내 점수' : '') + '이에요</div><div class="ch"></div>' +
       (id ? "" : '<div style="font-weight:800;color:#1d2a5a;margin-top:12px">내 점수 보기</div>' + fields() + '<div class="msg"></div><div class="row"><button type="button" class="go lg">내 점수 불러오기</button></div>'));
     KR.dash().then(function (j) { var mi = -1; (j.top || []).forEach(function (r, i) { if (KR.me && r.n === KR.me.n) mi = i; }); el.querySelector(".tb").innerHTML = table(j.top, mi);
       var me = KR.me, mine = function (t) { return me ? '<i style="display:block;font-style:normal;color:#c4161c;font-weight:800;margin-top:2px">내 점수 ' + t + "</i>" : ""; };
       el.querySelector(".ch").innerHTML = Object.keys(GM).map(function (g) { var c = j.champ && j.champ[g], m = me && me.g && me.g[g];
-          return "<div>" + GM[g].ico + " " + GM[g].name + '<span style="display:block;font-size:11px;color:#8a7a62">' + (g === "coin" ? "10개 다 던지면 20점" : "1~20등에 20~1점") + "</span><b>" + (g === "coin" ? (c ? "완료한 사람 있음" : "—") : c ? "1등 " + esc(c.n) + " · " + KR.fmt(g, c.t) : "—") + "</b>" + mine(m ? m.pt + "점" + (g === "coin" ? "" : " (" + m.r + "등)") : "0점") + "</div>"; }).join("") +
-        '<div>✍ 축하글 남기기<span style="display:block;font-size:11px;color:#8a7a62">순위 이니셜로 남기면 20점 (한 번)</span><b>축하의 벽</b>' + mine(me && me.gb ? "20점" : "0점") + "</div>" +
-        '<div>🎒 아이템<span style="display:block;font-size:11px;color:#8a7a62">하나에 5점 (8개, 최대 40점)</span><b>오른쪽 위 아이템 칸</b>' + mine(me ? (me.it || 0) * 5 + "점 (" + (me.it || 0) + "개)" : "0점") + "</div>"; })
+          return "<div>" + GM[g].ico + " " + GM[g].name + "<b>" + (g === "coin" ? (c ? "완료한 사람 있음" : "—") : c ? "1등 " + esc(c.n) + " · " + KR.fmt(g, c.t) : "—") + "</b>" + mine(m ? m.pt + "점" + (g === "coin" ? "" : " (" + m.r + "등)") : "0점") + "</div>"; }).join("") +
+        '<div>✍ 축하글 남기기<b>축하의 벽</b>' + mine(me && me.gb ? "20점" : "0점") + "</div>" +
+        '<div>🎒 아이템<b>오른쪽 위 아이템 칸</b>' + mine(me ? (me.it || 0) * 5 + "점 (" + (me.it || 0) + "개)" : "0점") + "</div>"; })
       .catch(function () { el.querySelector(".tb").innerHTML = '<div class="no">순위표에 연결할 수 없어요 · 잠시 뒤 다시 해 보세요</div>'; });
     if (!id) { var msg = el.querySelector(".msg"), lg = el.querySelector(".lg"), F;
       var go = function () { var n = norm(F.ini.value), p = F.pin.value; if (!n || !/^\d{4}$/.test(p)) { msg.textContent = "이니셜과 숫자 4자리 비밀번호를 넣어 주세요"; return; } lg.disabled = true;

@@ -319,7 +319,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
 .iwpin>.iw{position:absolute;left:30px;top:-18px;transform:translateY(-50%)}
 #mapDetail .iwpin{width:auto;height:auto}#mapDetail .iwpin>.iw{position:static;transform:none}
 </style>
-<script src="kr.js?v=7"></script>
+<script src="kr.js?v=8"></script>
 </head>
 <body>
 <div class="app">
@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v635 · 2026.12.02</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v636 · 2026.12.02</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -7041,7 +7041,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     return out;
   }
   function buildOutside() {
-    clearWorld(); mode = "outside"; document.documentElement.classList.add("park");   /* the park: no caption card at the foot of the screen */ hallIndex = -1; RT = false; DR = false; WALL_H = 12; HX = 26; HZ = 17;   /* the archive stands 3 m further back than it used to: a wider pavement in front of the wall of congratulations, clear of the bus shelter */ ticker = null; DOME = null;
+    clearWorld(); mode = "outside"; document.documentElement.classList.add("park");   /* the park: no caption card at the foot of the screen */ hallIndex = -1; RT = false; DR = false; WALL_H = 12; HX = 26; HZ = 18.35;   /* HZ: the archive facade; 18.35 (was 17) gives the pavement in front of it 10% more width */    /* the archive stands 3 m further back than it used to: a wider pavement in front of the wall of congratulations, clear of the bus shelter */ ticker = null; DOME = null;
     if (document.fonts) try { GATES.forEach((G) => { document.fonts.load(`700 100px "Noto Sans KR"`, G.big); document.fonts.load(`700 70px "Noto Sans KR"`, G.sub); }); } catch (e) {}
     const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
     let seed = 2026; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
