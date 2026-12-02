@@ -319,7 +319,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
 .iwpin>.iw{position:absolute;left:30px;top:-18px;transform:translateY(-50%)}
 #mapDetail .iwpin{width:auto;height:auto}#mapDetail .iwpin>.iw{position:static;transform:none}
 </style>
-<script src="kr.js?v=13"></script>
+<script src="kr.js?v=14"></script>
 </head>
 <body>
 <div class="app">
@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v645 · 2026.12.02</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v650 · 2026.12.02</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -7132,7 +7132,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       const bk = new THREE.Mesh(new THREE.BoxGeometry(6.56, 1.36, 0.12), lam(0x6f5c3c)); bk.position.set(0, 6.1, HZ - 0.02); world.add(bk);
       [sg, bk].forEach((m) => { m.userData.idx = "outGate"; pickables.push(m); }); }   // the name board: a click brings the visitor to the door
     // the bus stop: a glass shelter on the pavement just past the bus, with a bench, a lit route board and the Kumho stop sign
-    { const S = new THREE.Group(); S.position.set(2.6, 0.15, 5.6); world.add(S);   // beside the bus where it stops (moved 1.6 m left, as seen from the archive door, to give the fingerpost room)
+    { const SK = 0.8, S = new THREE.Group(); S.position.set(2.6, 0.15, 4.8); S.scale.setScalar(SK); world.add(S);   /* v647: drawn at 80% and moved 0.8 m toward the road, so the archive's wall shows behind it */   // beside the bus where it stops (moved 1.6 m left, as seen from the archive door, to give the fingerpost room)
       const frame = lam(0x2f3236), roofM = lam(0x3a3d42), wood = WOOD_M;
       const glass = new THREE.MeshBasicMaterial({ color: 0xcfe0e6, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
       const W = 5.4, D = 1.9, H = 2.6;
@@ -7164,9 +7164,9 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         { const gl = new THREE.Mesh(new THREE.PlaneGeometry(PW + 0.9, 0.5), new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.18, depthWrite: false })); gl.rotation.x = -Math.PI / 2; gl.position.set(PX0, 0.02, D / 2 - 0.4); S.add(gl); }   /* its warm spill on the paving */
         [PX0 - PW / 2 + 0.3, PX0 + PW / 2 - 0.3].forEach((x) => { const rd = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, H - (PY + PH / 2 + 0.08), 6), frame); rd.position.set(x, (H + PY + PH / 2 + 0.08) / 2, D / 2); S.add(rd); });
         const pk = new THREE.Mesh(new THREE.BoxGeometry(PW + 0.2, PH + 0.2, 0.4), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(PX0, PY, D / 2); pk.userData.idx = "gbSign"; S.add(pk); pickables.push(pk);
-        OUT.gbSign = { x: S.position.x + PX0, z: S.position.z + D / 2, y: PY + S.position.y }; }   /* on the left of the back glass, the bench beside it */   /* big, in the middle of the back glass */
+        OUT.gbSign = { x: S.position.x + PX0 * SK, z: S.position.z + D / 2 * SK, y: PY * SK + S.position.y }; }   /* on the left of the back glass, the bench beside it */   /* big, in the middle of the back glass */
       // (the 금호건설TV screen was removed at the user's request)
-      { const p0 = S.position; OUT.walls = [[p0.x - W / 2, p0.x + W / 2, p0.z + D / 2 - 0.05, p0.z + D / 2 + 0.05], [p0.x + W / 2 - 0.05, p0.x + W / 2 + 0.05, p0.z - D / 2 + 0.2, p0.z + D / 2 + 0.05]]; }
+      { const p0 = S.position, w = W * SK, d = D * SK; OUT.walls = [[p0.x - w / 2, p0.x + w / 2, p0.z + d / 2 - 0.05, p0.z + d / 2 + 0.05], [p0.x + w / 2 - 0.05, p0.x + w / 2 + 0.05, p0.z - d / 2 + 0.2 * SK, p0.z + d / 2 + 0.05]]; }
     }
     // street lamps on both pavements
     const poleM = lam(0x3a3a3c), lampM = basic(0xfff2d6);
@@ -8373,8 +8373,10 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         for (let x = -36; x <= 144; x += 15) { if (Math.abs(x - 43) < 6 || Math.abs(x + 3) < 6 || Math.abs(x - 63) < 6 || Math.abs(x - 109) < 6 || Math.abs(x - 9) < 6) continue; bench(x, -19.4, Math.PI); if ((x / 15 | 0) % 2) bin(x + 1.6, -18.7); }   // turned round: the sitter looks into the park, at the Artera towers
         for (let x = -29; x <= 150; x += 15) lampP(x, -18.6);
         { /* 아테라 타운 지도 표시판: on the lamp post just inside the park, right of the walk in from the street — the town map, with a line at the foot sending you to 아라 for the detailed one */
-          const LX = 16, LZ = -18.6, RY = -0.3, W = 2.0, H = 1.9, Y = 2.35, G = new THREE.Group(); G.position.set(LX, 0, LZ); G.rotation.y = RY; world.add(G);
-          const iron = lam(0x2f3236), back = new THREE.Mesh(new THREE.BoxGeometry(W + 0.14, H + 0.14, 0.07), iron); back.position.set(0, Y, 0.16); back.castShadow = true; G.add(back);
+         const mapSign = (LX, LZ, RY, post, hint) => { const W = 2.0, H = hint ? 1.9 : 1.56, Y = 2.35, G = new THREE.Group(); G.position.set(LX, 0, LZ); G.rotation.y = RY; world.add(G);
+          const iron = lam(0x2f3236); if (post) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, Y + H / 2 + 0.1, 10), iron); pl.position.set(0, (Y + H / 2 + 0.1) / 2, 0); pl.castShadow = true; G.add(pl);   /* its own post (the first hangs on a lamp) */
+            const ft = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.2, 10), iron); ft.position.set(0, 0.1, 0); G.add(ft); OUT.walls && OUT.walls.push([LX - 0.3, LX + 0.3, LZ - 0.3, LZ + 0.3]); }
+          const back = new THREE.Mesh(new THREE.BoxGeometry(W + 0.14, H + 0.14, 0.07), iron); back.position.set(0, Y, 0.16); back.castShadow = true; G.add(back);
           for (const y of [Y + H / 2 - 0.25, Y - H / 2 + 0.25]) { const br = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.16), iron); br.position.set(0, y, 0.08); G.add(br); }
           const fm = new THREE.MeshBasicMaterial({ color: 0xf3ede0, toneMapped: false }), face = new THREE.Mesh(new THREE.PlaneGeometry(W, H), fm); face.position.set(0, Y, 0.2); G.add(face);
           const CW = APPLE_TOUCH ? 640 : 1024, CH = Math.round(CW * H / W), cv = document.createElement("canvas"); cv.width = CW; cv.height = CH; const g = cv.getContext("2d"), u = CW / 1024;
@@ -8382,11 +8384,12 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
             g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffffff"; g.font = `900 ${64 * u}px ${FONT}`; g.fillText("🗺 아테라 타운 지도", CW / 2, 62 * u);
             const mw = CW - 40 * u, mh = mw / 1.5, my = 132 * u; if (img) g.drawImage(img, 20 * u, my, mw, mh); else { g.fillStyle = "#dcd4c2"; g.fillRect(20 * u, my, mw, mh); }
             g.strokeStyle = "#1e3a6e"; g.lineWidth = 4 * u; g.strokeRect(20 * u, my, mw, mh);
-            g.fillStyle = "#1e2433"; g.font = `800 ${40 * u}px ${FONT}`; g.fillText("자세한 지도는 왼편에 있는 캐릭터에", CW / 2, my + mh + 52 * u); g.fillText("말을 걸어보세요.", CW / 2, my + mh + 104 * u);
+            if (hint) { g.fillStyle = "#1e2433"; g.font = `800 ${40 * u}px ${FONT}`; g.fillText("자세한 지도는 왼편에 있는 캐릭터에", CW / 2, my + mh + 52 * u); g.fillText("말을 걸어보세요.", CW / 2, my + mh + 104 * u); }
             if (!fm.map) { const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; fm.map = t; fm.color.set(0xffffff); fm.needsUpdate = true; } else fm.map.needsUpdate = true; };
           paint(null); { const im = new Image(); im.onload = () => paint(im); im.src = R("assets/park-map.jpg") + "?v=14"; }
-          const pk = new THREE.Mesh(new THREE.BoxGeometry(W + 0.5, H + 0.5, 0.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(0, Y, 0.2); pk.userData.idx = "mapSign"; G.add(pk); pickables.push(pk);
-          OUT.mapSign = { x: LX, z: LZ, r: RY }; }
+          const pk = new THREE.Mesh(new THREE.BoxGeometry(W + 0.5, H + 0.5, 0.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(0, Y, 0.2); pk.userData.idx = "mapSign"; pk.userData.ms = { x: LX, z: LZ, r: RY, hint }; G.add(pk); pickables.push(pk); };
+          mapSign(16, -18.6, -0.3, false, true);   /* on the lamp post just inside the park, right of the walk in from the street */
+          mapSign(65.2, -27.5, 0, true, false); }   /* and on a post of its own beside the homepage fingerpost (61.5, -27.5) */
         // ===== ARTSIS: the park as Kumho's landscape brand (art + oasis) — the spaces of the attached landscape guide =====
         // Each space is built at its authored place inside its own group (moved by ZOFF), on a floor painted like its master plan.
         const sph = (x, y, z, rx, ry, rz, col, seg = 12) => add(new THREE.SphereGeometry(1, seg, Math.max(6, Math.round(seg * 0.6))).scale(rx, ry, rz), x, y, z, 0, col);
@@ -11964,7 +11967,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (o.userData.idx === "tower") { const FP = { x: TOWER_AT[0], z: TOWER_AT[1] + 4.8, yaw: 0, pitch: 0.05 }; if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.2) { moveTo(FP); const t0 = performance.now(), w = setInterval(() => { const near = Math.hypot(cam.x - FP.x, cam.z - FP.z) < 2.2; if (!near && performance.now() - t0 < 15000) return; clearInterval(w); if (near && !busy) { goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = "🏗 금호 타워 쌓기에 들어가겠습니까?"; el.dataset.to = "tower"; } }, 150); return; } goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = "🏗 금호 타워 쌓기에 들어가겠습니까?"; el.dataset.to = "tower"; return; }
     if (o.userData.idx === "npcGrandpa") { npcTalk(); return; }
     if (o.userData.idx === "npcStaff") { staffTalk(); return; } if (o.userData.idx === "npcGirl") { girlTalk(); return; } if (o.userData.idx === "npcGirl2") { girlTalk2(); return; }   // 아라 by the history signs: the Kumho quiz   // 도서관 할아버지 on his walk
-    if (o.userData.idx === "gbSign" && OUT.gb && OUT.gbSign) { const P = OUT.gbSign, out = cam.z > P.z, FP = { x: P.x, z: P.z + (out ? 3.2 : -2.2), yaw: out ? 0 : Math.PI, pitch: out ? 0.0 : 0.02 };   /* first tap: stand square in front of the sign; tap again: the writing box */
+    if (o.userData.idx === "gbSign" && OUT.gb && OUT.gbSign) { const P = OUT.gbSign, out = cam.z > P.z, FP = { x: P.x, z: P.z + (out ? 3.2 : -1.8), yaw: out ? 0 : Math.PI, pitch: out ? 0.0 : 0.02 };   /* first tap: stand square in front of the sign; tap again: the writing box */
       if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 0.8) { moveTo(FP); return; } OUT.gb.write(); return; }
     if (o.userData.idx === "gbWall" && OUT.gb) { const G = OUT.gb, F = G.front;   /* the wall of congratulations: first tap walks up in front of it; then a note opens large, or the plate opens the writing box */
       if (o.userData.gbGrid) { const k = G.fromUV(hitUV); if (k >= 0) G.show(k); return; }   /* every device: just the tapped message, no full-wall view first */   /* a tap on the wall: the whole wall square on, zoomed a little round the tapped square; then a square on its own */
@@ -11972,12 +11975,12 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (o.userData.idx === "rankBoard") { const R = OUT.rankB, nx = Math.sin(R.r), nz = Math.cos(R.r), fx = R.x + nx * 17, fz = R.z + nz * 17;   /* first tap: walk round to stand square in front of the board; once there, a tap opens it large */
       if (Math.hypot(cam.x - fx, cam.z - fz) > 3) { cam.fy = 0; moveTo({ x: fx, z: fz, yaw: Math.atan2(-(R.x - fx), -(R.z - fz)), pitch: 0.14 }, false, 1400); return; }
       if (window.KR) KR.board(); return; }
-    if (o.userData.idx === "mapSign") { const B = OUT.mapSign, FP = { x: B.x + Math.sin(B.r) * 3.2, z: B.z + Math.cos(B.r) * 3.2, yaw: B.r, pitch: 0.12 };   /* first tap: stand square in front of the map sign; again: the map itself once 아라 has handed it over, else where to get it */
+    if (o.userData.idx === "mapSign") { const B = o.userData.ms, FP = { x: B.x + Math.sin(B.r) * 3.2, z: B.z + Math.cos(B.r) * 3.2, yaw: B.r, pitch: 0.12 };   /* first tap: stand square in front of the map sign; again: the map itself once 아라 has handed it over, else where to get it */
       if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.0) { moveTo(FP); return; } if (mapGot) { mapOpen(); return; }   /* not yet given the map: the sign's picture, large, until tapped */
       let el = $("mapSignBig"); if (!el) { el = document.createElement("div"); el.id = "mapSignBig"; el.style.cssText = "position:fixed;inset:0;z-index:100600;background:rgba(0,0,0,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;box-sizing:border-box;cursor:pointer";
-        el.innerHTML = `<div style="font:900 22px/1.3 ${FONT};color:#fff">🗺 아테라 타운 지도</div><img alt="아테라 타운 지도" style="max-width:min(1100px,100%);max-height:calc(100% - 130px);border:3px solid #e9c25e;border-radius:10px;background:#f6f0e2"><div style="font:700 16px/1.5 ${FONT};color:#f4e9d2;text-align:center">자세한 지도는 왼편에 있는 캐릭터에 말을 걸어보세요.<br><span style="font-size:13px;opacity:.75">아무 곳이나 누르면 닫혀요</span></div>`;
+        el.innerHTML = `<div style="font:900 22px/1.3 ${FONT};color:#fff">🗺 아테라 타운 지도</div><img alt="아테라 타운 지도" style="max-width:min(1100px,100%);max-height:calc(100% - 130px);border:3px solid #e9c25e;border-radius:10px;background:#f6f0e2"><div style="font:700 16px/1.5 ${FONT};color:#f4e9d2;text-align:center"><span class="hn">자세한 지도는 왼편에 있는 캐릭터에 말을 걸어보세요.<br></span><span style="font-size:13px;opacity:.75">아무 곳이나 누르면 닫혀요</span></div>`;
         ["pointerdown", "pointerup", "wheel", "touchstart", "touchend"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true })); el.addEventListener("click", (e) => { e.stopPropagation(); el.style.display = "none"; }); document.body.appendChild(el); }
-      el.querySelector("img").src = R("assets/park-map.jpg") + "?v=14"; el.style.display = "flex"; return; }
+      el.querySelector(".hn").style.display = B.hint ? "" : "none"; el.querySelector("img").src = R("assets/park-map.jpg") + "?v=14"; el.style.display = "flex"; return; }
     if (o.userData.idx === "treeSign") { const B = OUT.treeSign, FP = { x: B.x + Math.sin(B.r) * 3.0, z: B.z + Math.cos(B.r) * 3.0, yaw: B.r, pitch: 0.1 };   /* first tap: stand square in front of the board; again: its words as a card */
       if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.0) { moveTo(FP); return; } taxiCSS(); taxiToast("🌳 여든해 금호나무 · 금호와 함께 80년을 자란, 단단한 뿌리의 나무예요", 3600); return; }
     if (o.userData.idx === "signLink") { const lk = o.userData.link, P0 = o.userData.post || OUT.signPos || [0, 0], FP = { x: P0[0] + 0.25, z: P0[1] + 4.4, yaw: 0, pitch: 0.2 };   /* the first tap always walks 쿠모 round to stand square in front of the fingerpost; then a tap on an arrow opens its site */
@@ -12460,16 +12463,21 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   function talkMove(G, dist, go) { const gx = G.position.x, gz = G.position.z, d = Math.hypot(cam.x - gx, cam.z - gz) || 1, ux = (cam.x - gx) / d, uz = (cam.z - gz) / d, a = 0.5;
     const rx = ux * Math.cos(a) - uz * Math.sin(a), rz = ux * Math.sin(a) + uz * Math.cos(a), sx = gx + rx * dist, sz = gz + rz * dist;
     moveTo({ x: sx, z: sz, yaw: Math.atan2(-(gx - sx), -(gz - sz)) + 0.42, pitch: 0.06 }); setTimeout(go, d > dist + 1.2 ? 1300 : 450); }
+  /* 아라's 4th chat of the visit — wherever she is (the crossing, the fountain, the library) — is a little secret instead of her usual lines; the count is shared with library.html */
+  const ARA4 = "그거 알아? 이 금호아카이브를 금호건설 직원이 혼자서 만들었대! 대단하지?";
+  const araFourth = () => { let n = 0; try { n = (+sessionStorage.getItem("kumhoAraN") || 0) + 1; sessionStorage.setItem("kumhoAraN", String(n)); } catch (e) {} return n === 4; };
   function girlTalk() { const G = GIRL.g, nd = $("npcDlg"); if (GIRL.talk && (!nd || nd.hidden)) GIRL.talk = false;   /* 아라 at the crossing: the wall of congratulations */
     if (!G || GIRL.talk) return; GIRL.talk = true;
     const pick = () => { GIRL.talk = false; const G2 = OUT.gb; if (!G2) return; const el = G2.box(`<h3>아라</h3><div class="note" style="font-size:15px;color:#f3e6c4">지금 축하 글 남겨 볼래?</div><div class="row"><button type="button" class="p a1">✍ 축하 글 남기기</button>${G2.touchDev && G2.touchDev() ? "" : '<button type="button" class="a3">벽 전체 보기</button>'}<button type="button" class="a2">다음에</button></div>`);
       el.querySelector(".a1").onclick = () => G2.write(); const a3 = el.querySelector(".a3"); if (a3) a3.onclick = () => { el.hidden = true; G2.wall(); }; el.querySelector(".a2").onclick = () => { el.hidden = true; }; };
     const go = () => npcSay(["야, 쿠모! 금호 80주년 축하 글 남겨 봤어?", "아카이브 벽 전체가 ‘축하의 벽’이야. 벽의 칸을 누르면 그 글을 크게 볼 수 있어. 컴퓨터에서는 벽 전체를 한눈에 볼 수도 있어.", "금빛 점이 반짝이는 빈 칸을 골라 구글 계정으로 로그인하고 이름이랑 축하 글을 쓰면, 그 칸에 황금 글씨로 새겨져! 정류장 유리의 안내판으로도 쓸 수 있어.", "아, 그리고 아테라 타운 활동은 모두 점수로 모여서 순위판에 나와! 축하 글을 쓸 때 순위 이니셜과 비밀번호를 넣으면 20점이 더해져."], pick, "아라");
+    if (araFourth()) { talkMove(G, 2.2, () => npcSay([ARA4], () => { GIRL.talk = false; }, "아라")); return; }
     talkMove(G, 2.2, go); }
   function girlTalk2() { const G = GIRL2.g, qd = $("quizDlg"), nd = $("npcDlg"), qOpen = qd && !qd.hidden; if (GIRL2.talk && !qOpen && (!nd || nd.hidden)) GIRL2.talk = false;   /* 아라 by the wish fountain: her quiz, as it always was */
     if (!G || GIRL2.talk || qOpen) return; GIRL2.talk = true;
     const go = () => airGot() ? girlMenu() : npcSay(quizTried() ? ["또 왔네, 쿠모? 다시 도전해 볼래?", "퀴즈는 4단계야. 1단계를 통과하면 하늘을 나는 물약을 줄게. 맞힌 문제 수로 순위도 남길 수 있어!"]
       : ["야, 쿠모! 너 금호 아카이브에 갔다 왔지?", "쿠모, 하늘에서 아테라 타운 본 적 있어? 나한테 하늘을 나는 물약이 있거든.", "아테라 타운에서 하는 활동은 다 점수가 돼서 아카이브관 왼편 순위판에 나와. 퀴즈도 맞힌 개수만큼 등수가 매겨져!", "내가 금호 역사 퀴즈를 낼게. 1단계는 10문제 중 6개, 2단계는 8개 이상 맞혀야 다음 단계로 갈 수 있어. 1단계를 통과하면 물약 줄게! 준비됐지?"], () => quizStart(), "아라");
+    if (araFourth()) { talkMove(G, 2.2, () => npcSay([ARA4], () => { GIRL2.talk = false; }, "아라")); return; }
     talkMove(G, 2.2, go); }
   // ---- 금호건설 직원 at the front of 아테라 타운: tells 금호건설's story and ARTERA's ----
   const SCORE_TALK = ["아테라 타운에서 하는 활동은 모두 점수로 모여서, 아카이브관 왼편 ‘아테라 타운 종합 순위판’에 나온단다!", "레이스·바운스·타워·퀴즈·농구·사진 퍼즐은 게임마다 1등 20점, 2등 19점 … 20등 1점이야.", "소원 동전 10개를 다 던지면 20점, 축하의 벽에 글을 남기면 20점, 오른쪽 위 아이템은 하나에 5점씩!", "기록할 땐 늘 같은 이니셜과 비밀번호(숫자 4자리)를 쓰면 점수가 모두 합쳐져. 내 점수는 아이템 칸 바로 아래에서 볼 수 있어!"];   /* the characters all explain the town ranking */

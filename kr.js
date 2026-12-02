@@ -27,7 +27,7 @@
   var KR = { GM: GM, items: items, id: idGet, me: null, fmt: function (g, t) { return GM[g] ? GM[g].f(+t) : String(t); } };
   KR.setMe = function (m) { if (m) { KR.me = m; fire(); } };
   KR.top = function (g) { return call("action=top&game=" + g).then(function (j) { return j.top || []; }); };
-  KR.dash = function () { return call("action=dash"); };
+  KR.dash = function () { return call("action=dash").then(function (j) { if (j && j.top) j.top = j.top.filter(function (r) { return +r.s > 0; }); return j; }); };   /* 0점은 종합 순위에 안 보임 */
   KR.sync = function () { var id = idGet(); if (!id) return Promise.resolve(null); KR.lastIt = items();
     return call("action=sync&n=" + encodeURIComponent(id.n) + "&p=" + id.p + "&it=" + KR.lastIt).then(function (j) { if (j.ok) KR.setMe(j.me); else if (j.err === "badpin" || j.err === "none") { try { localStorage.removeItem("kumhoID"); } catch (e) {} KR.me = null; fire(); } return j; }).catch(function () { return null; }); };
   KR.rec = function (g, t, n, p) { return call("action=rec&game=" + g + "&t=" + t + "&n=" + encodeURIComponent(n) + "&p=" + p + "&it=" + items()).then(function (j) { if (j.ok) { idSet(j.n || n, p); KR.setMe(j.me); } return j; }); };
