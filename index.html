@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v636 · 2026.12.02</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v637 · 2026.12.02</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -11950,7 +11950,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (o.userData.idx === "gbSign" && OUT.gb && OUT.gbSign) { const P = OUT.gbSign, out = cam.z > P.z, FP = { x: P.x, z: P.z + (out ? 3.2 : -2.2), yaw: out ? 0 : Math.PI, pitch: out ? 0.0 : 0.02 };   /* first tap: stand square in front of the sign; tap again: the writing box */
       if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 0.8) { moveTo(FP); return; } OUT.gb.write(); return; }
     if (o.userData.idx === "gbWall" && OUT.gb) { const G = OUT.gb, F = G.front;   /* the wall of congratulations: first tap walks up in front of it; then a note opens large, or the plate opens the writing box */
-      if (o.userData.gbGrid) { const k = G.fromUV(hitUV); if (G.touchDev()) { if (k >= 0) G.show(k); return; } G.wall(k); return; }   /* tablets and phones: just the tapped message (the full-wall view is for computers) */   /* a tap on the wall: the whole wall square on, zoomed a little round the tapped square; then a square on its own */
+      if (o.userData.gbGrid) { const k = G.fromUV(hitUV); if (k >= 0) G.show(k); return; }   /* every device: just the tapped message, no full-wall view first */   /* a tap on the wall: the whole wall square on, zoomed a little round the tapped square; then a square on its own */
       if (Math.hypot(cam.x - F.x, cam.z - F.z) > 4.5) { moveTo(F); return; } if (o.userData.gbAll) { G.write(); return; } return; }   /* a written tile opens large; an empty one opens the writing box for that very tile */
     if (o.userData.idx === "rankBoard") { const R = OUT.rankB, nx = Math.sin(R.r), nz = Math.cos(R.r), fx = R.x + nx * 17, fz = R.z + nz * 17;   /* first tap: walk round to stand square in front of the board; once there, a tap opens it large */
       if (Math.hypot(cam.x - fx, cam.z - fz) > 3) { cam.fy = 0; moveTo({ x: fx, z: fz, yaw: Math.atan2(-(R.x - fx), -(R.z - fz)), pitch: 0.14 }, false, 1400); return; }
