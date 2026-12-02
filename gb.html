@@ -39,14 +39,14 @@ textarea{height:110px;resize:none}
 <div class="wrap"><div class="card">
   <div id="form">
     <h1>✍ 금호 80주년 축하 글 남기기</h1>
-    <div class="tl">📍 축하글 위치선정(아카이브 외벽)<span id="lab"></span><div class="grid" id="grid"></div><div class="gh">외벽 그림에서 다른 칸을 눌러 자리를 바꿀 수 있어요</div></div>
+    <div class="tl">📍 축하글 위치 정해주세요(아카이브 외벽 위치)<span id="lab"></span><div class="grid" id="grid"></div><div class="gh">외벽 그림에서 다른 칸을 눌러 자리를 바꿀 수 있어요</div></div>
     <div id="login"><button type="button" class="glog" id="glog"><span>G</span>Google 계정으로 로그인</button></div>
     <div class="me" id="me"></div>
     <input id="nk" maxlength="10" placeholder="이름(닉네임, 10자 이내)" autocomplete="nickname">
     <textarea id="ms" maxlength="60" placeholder="축하의 말을 남겨 주세요 (60자 이내)"></textarea>
     <div class="cnt" id="cnt">0 / 60</div>
-    <div class="krt">🏆 순위 이니셜·비밀번호 <span>아테라 타운 내 모든 활동은 점수로 취합되어 게시됩니다. 순위 등록 시 공통으로 사용할 이니셜과 비밀번호를 정해주세요.(선택사항)<br>넣으면 축하글 20점이 더해지고, 나중에 이 비밀번호로 글을 고칠 수 있어요.</span></div>
-    <div class="krf"><input id="kn" maxlength="3" placeholder="이니셜(영문·한글 3자)" autocomplete="off"><input id="kp" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리" autocomplete="off"></div>
+    <div class="krt">🏆 점수 취합 아이디/비밀번호 <span>아테라 타운 내 모든 활동은 점수로 취합되어 게시됩니다. 순위 등록 시 공통으로 사용할 이니셜과 비밀번호를 정해주세요.(선택사항)<br>아이디/비밀번호를 입력하면 이 비밀번호로 축하 글을 고칠 수 있어요.</span></div>
+    <div class="krf"><input id="kn" maxlength="3" placeholder="아이디(영문·한글 3자)" autocomplete="off"><input id="kp" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리" autocomplete="off"></div>
     <div class="row"><button type="button" class="p" id="sv">황금 글씨로 새기기</button><button type="button" class="cc" id="cc">닫기</button></div>
     <div class="note"><b>구글 계정당 한 개의 축하글만 가능</b>해요.<br>욕설·비방·광고 등 부적절한 글이나 축하의 벽 목적에 맞지 않는 글은 관리자에 의해 예고 없이 삭제될 수 있습니다.</div>
   </div>
@@ -118,7 +118,7 @@ textarea{height:110px;resize:none}
     var m = $("ms").value.trim(), n = $("nk").value.trim();
     if (!cred) { $("me").textContent = "먼저 구글 계정으로 로그인해 주세요"; return; }
     if (!n) { $("nk").focus(); return; } if (m.length < 2) { $("ms").focus(); return; }
-    var kn = $("kn").value, kp = $("kp").value; if ((kn || kp) && !(kn && /^\d{4}$/.test(kp))) { $("me").textContent = "순위 이니셜과 숫자 4자리 비밀번호를 함께 넣어 주세요 (안 넣어도 돼요)"; return; }
+    var kn = $("kn").value, kp = $("kp").value; if ((kn || kp) && !(kn && /^\d{4}$/.test(kp))) { $("me").textContent = "아이디와 숫자 4자리 비밀번호를 함께 넣어 주세요 (안 넣어도 돼요)"; return; }
     var kq = kn ? "&kn=" + encodeURIComponent(kn) + "&kp=" + kp : "";
     var sv = $("sv"); sv.disabled = true; sv.textContent = "새기는 중…";
     var send = function (k) {
