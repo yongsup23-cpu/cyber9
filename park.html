@@ -377,7 +377,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v698 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v699 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -12625,7 +12625,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     C.talk = true; talkMove(C.g, (C.r || 1) + 2.2, () => npcSay(C.lines, () => { C.talk = false; }, C.who)); }
   /* 아라's 4th chat of the visit — wherever she is (the crossing, the fountain, the library) — is a little secret instead of her usual lines; the count is shared with library.html */
   const ARA4 = "그거 알아? 이 금호아카이브를 금호건설 직원이 혼자서 만들었대! 대단하지?";
-  const araFourth = () => { let n = 0; try { n = (+sessionStorage.getItem("kumhoAraN") || 0) + 1; sessionStorage.setItem("kumhoAraN", String(n)); } catch (e) {} return n === 4; };
+  const araFourth = () => { let n = 0; try { n = (+sessionStorage.getItem("kumhoAraN") || 0) + 1; sessionStorage.setItem("kumhoAraN", String(n)); } catch (e) {} return n > 0 && n % 4 === 0; };   /* v699: every 4th talk (4, 8, 12 …), not only the very 4th of the visit */
   function girlTalk() { const G = GIRL.g, nd = $("npcDlg"); if (GIRL.talk && (!nd || nd.hidden)) GIRL.talk = false;   /* 아라 at the crossing: the wall of congratulations */
     if (!G || GIRL.talk) return; GIRL.talk = true;
     const pick = () => { GIRL.talk = false; const G2 = OUT.gb; if (!G2) return; const el = G2.box(`<h3>아라</h3><div class="note" style="font-size:15px;color:#f3e6c4">지금 축하 글 남겨 볼래?</div><div class="row"><button type="button" class="p a1">✍ 축하 글 남기기</button>${G2.touchDev && G2.touchDev() ? "" : '<button type="button" class="a3">벽 전체 보기</button>'}<button type="button" class="a2">다음에</button></div>`);

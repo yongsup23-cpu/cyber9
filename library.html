@@ -4150,7 +4150,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     block(ARA.x - 0.3, ARA.x + 0.3, ARA.z - 0.3, ARA.z + 0.3, MY, MY + 1.4); }
   const ARA_SAY = ["안녕, 쿠모! 나 아라야. 여기서 또 만나네!", "옆에 있는 '쉽게 보는 금호 80년'은 금호 헤리티지북을 읽기 쉽게 만든 책이야.", "그림이랑 쉬운 말로 되어 있어서 너도 잘 이해할 거야. 한번 봐!"];
   function meetAra() { ARA.pend = false; S.tx = null; S.yaw = Math.atan2(-(ARA.x - S.x), -(ARA.z - S.z)) + 0.4; S.pitch = -0.02;
-    { let n = 0; try { n = (+sessionStorage.getItem("kumhoAraN") || 0) + 1; sessionStorage.setItem("kumhoAraN", String(n)); } catch (e) {} if (n === 4) { say(["그거 알아? 이 금호아카이브를 금호건설 직원이 혼자서 만들었대! 대단하지?"], null, "아라"); return; } }   /* 아라's 4th chat of the visit, anywhere: the little secret (count shared with the park) */
+    { let n = 0; try { n = (+sessionStorage.getItem("kumhoAraN") || 0) + 1; sessionStorage.setItem("kumhoAraN", String(n)); } catch (e) {} if (n > 0 && n % 4 === 0) { say(["그거 알아? 이 금호아카이브를 금호건설 직원이 혼자서 만들었대! 대단하지?"], null, "아라"); return; } }   /* 아라's 4th chat of the visit, anywhere: the little secret (count shared with the park) */
     say(ARA_SAY, () => { EASY.hint = true; if (!LIB.easy) toast("아라 옆에서 반짝이는 책을 눌러 보세요 ✨"); }, "아라"); }
   function askAra() { if (S.fy < MY - 0.5) { toast("아라는 2층 오른쪽 끝, 쉬운 책 옆에 있어요. 계단으로 올라가 보세요 ✨"); return; }
     if (Math.hypot(S.x - ARA.x, S.z - ARA.z) < 2.6) return meetAra(); ARA.pend = true; S.tx = ARA.x - 1.2; S.tz = ARA.z + 1.4; S.v = 0; }   // walk up to her first
