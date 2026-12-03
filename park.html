@@ -320,7 +320,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
 .iwpin>.iw{position:absolute;left:30px;top:-18px;transform:translateY(-50%)}
 #mapDetail .iwpin{width:auto;height:auto}#mapDetail .iwpin>.iw{position:static;transform:none}
 </style>
-<script src="kr.js?v=19"></script>
+<script src="kr.js?v=20"></script>
 </head>
 <body>
 <div class="app">
@@ -377,7 +377,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v680 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v684 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -7082,7 +7082,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     const PEB_M = new THREE.MeshLambertMaterial({ map: pebT, color: 0xf4f4f4 }); PEB_M.userData.paveW = 1.6;
     const PEB_RIB = new THREE.MeshLambertMaterial({ map: pebT, color: 0xf4f4f4, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); PEB_RIB.userData.paveW = 1.6;
     const SLAB_M = new THREE.MeshLambertMaterial({ map: slabT, color: 0xf0f0f0 }); SLAB_M.userData.paveW = 2.4;
-    const WOOD_M = new THREE.MeshLambertMaterial({ map: ldT(WOOD_IMG), color: 0xffffff });   /* bench wood: the plank image runs along a slat's length, one plank about 20 cm wide */
+    const WOOD_M = new THREE.MeshLambertMaterial({ map: ldT(WOOD_IMG), color: 0xffffff }); OUT.woodM = WOOD_M;   /* bench wood: the plank image runs along a slat's length, one plank about 20 cm wide */
     const woodUV = (geo, seed = 0) => { const p = geo.attributes.position, n = geo.attributes.normal; let uv = geo.attributes.uv; if (!uv) { uv = new THREE.Float32BufferAttribute(new Float32Array(p.count * 2), 2); geo.setAttribute("uv", uv); }
       geo.computeBoundingBox(); const bb = geo.boundingBox, sx = bb.max.x - bb.min.x, sz = bb.max.z - bb.min.z, alongX = sx >= sz, o = (seed * 0.618) % 1;
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), L = alongX ? x : z, A = alongX ? z : x, ny = Math.abs(n.getY(i)), nl = alongX ? Math.abs(n.getZ(i)) : Math.abs(n.getX(i));
@@ -7364,7 +7364,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     { /* 축하의 벽: the archive's whole street front is the wall of congratulations. It is laid out in equal tiles, 1.8 × 1.2 m (half a stone panel, so the grid falls on the brass joints).
          An empty tile is flecked with gold. Tap it to walk up to it, then tap again to write there (Google sign-in, so a rude note can be traced and hidden by the keeper).
          A written tile carries its words in gold and opens large. Tiles stay clear of the door and the name board. The writing sign is on the bus stop's back glass too, and 아라 at the crossing explains it */
-      const GB_API = "https://script.google.com/macros/s/AKfycbwMCh9hzWRZcOjcRXrBCIHcbOruvlxvOh_oyTPIGpEXcFCuann-MsQBn-kpmi_6K1a44A/exec", GB_CLIENT = window.KUMHO_GOOGLE_CLIENT_ID || "";
+      const GB_API = "https://script.google.com/macros/s/AKfycbz6OXyGmOyKUvw1JSYKNL8EUzGkhJskIlXFhlLXntplDB4PuVEj-cIfYZuWeVtrvAog0w/exec", GB_CLIENT = window.KUMHO_GOOGLE_CLIENT_ID || "";
       const Z = HZ - 0.03, TWm = 0.6, THm = 0.6, NC = 99, ROWY = Array.from({ length: 16 }, (_, i) => +(1.2 + i * 0.6).toFixed(1));   /* each 1.8 × 1.2 m panel split in six: 0.6 m squares; columns from x = 30 leftward (as seen from the street, left to right); row bottoms */
       const colX = (c) => 30 - TWm * (c + 0.5), bigC = (c) => Math.floor(c / 3), bigY = (y) => +(1.2 + Math.floor((y - 1.2 + 0.01) / 1.2) * 1.2).toFixed(1), skip = (c, y) => bigC(c) === 0 || (bigC(c) >= 14 && bigC(c) <= 18 && y < 7.2);   /* the end pilaster; the door and the name board above it */
       const TL = []; ROWY.forEach((y) => { for (let c = 0; c < NC; c++) if (!skip(c, y)) TL.push({ c, y, x: colX(c), cy: y + THm / 2, C: bigC(c), Y: bigY(y) }); });
@@ -9212,7 +9212,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         run(175, -12.8 + UZ, 205.5, -12.8 + UZ); run(274.5, -12.8 + UZ, 300.5, -12.8 + UZ);
         run(300.5, -12.8, 300.5, 9.7); }   /* (the long hedge down the middle of the archive-side walk, from behind the big tree to U-square, is gone) */
       { // the street along the park's left side runs on through the tree belt and meets the main road
-        /* (v671: the short piece of road that stood alone in the pavement here, cut off from both the side street and the main road, is gone) */ }
+        /* (v671: the short piece of road that stood alone in the pavement here, cut off from both the side street and the main road, is gone) */
+        { const pv = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 11.9), PAVE_M); pv.rotation.x = -Math.PI / 2; pv.position.set(-47.75, 0.045, -9.5); pv.receiveShadow = true; world.add(pv); } }   /* v681: one paved square where the side street ends — from the value hall's plaza across to the park's walk and on through the tree belt to the zebra crossing (x -44), no lawn left over the road's end */
       for (const x of [168, 312, 384]) {   // the city's cross streets on the right run on through the paved strip and the pavement to meet the main road
         const sr = new THREE.Mesh(new THREE.PlaneGeometry(12, 20.2), asphM()); sr.rotation.x = -Math.PI / 2; sr.position.set(x, 0.03, -17.6); world.add(sr);   /* flat on the ground, no raised slab with stepped edges; the pavement along the main road runs on across it */
         for (let z = -10; z > -27; z -= 5) { const d = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 2.5), basic(0xf2f2ee)); d.rotation.x = -Math.PI / 2; d.position.set(x, 0.035, z); world.add(d); } }
@@ -9408,7 +9409,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (OUT.parkGlow) OUT.parkGlow.opacity = 0.22 * Math.max(0, 1 - u.uDay.value * 1.6);
     if (OUT.artGlow) { const n = Math.max(0, 1 - u.uDay.value * 1.5); OUT.artGlow.opacity = 0.32 * n; OUT.artFloorGlow.opacity = 0.85 * n; }
     if (OUT.artQ && OUT.artQ.length && cam.z < -4 && (!OUT.qSlow || (performance.now() - (OUT.readyAt || 0) > 2500 && performance.now() - (OUT.qT || 0) > 250))) { OUT.qT = performance.now(); OUT.artQ.shift()();   /* iPhone/iPad: the gardens one at a time a quarter-second apart, and not until the park has settled (arriving back from a game inside the park built them all at once) */ renderer.shadowMap.needsUpdate = true; OUT.colDirty = true; }   // one space a frame, once you are across the road
-    if (OUT.rankB) OUT.rankB.step(); if (mode === "outside") zodStep();
+    if (OUT.rankB) OUT.rankB.step(); if (mode === "outside") { zodStep(); fzStep(); }
     if (OUT.artZones) for (const Z of OUT.artZones) { const d = Math.hypot(cam.x - Z.x, cam.z - Z.z), on = (AIR.on || AIR.out) ? true : Z.on ? d < 150 : d < 135; if (on !== Z.on) { Z.on = on; Z.g.visible = on; renderer.shadowMap.needsUpdate = true; if (!on && APPLE_TOUCH) { const seen = new Set(); Z.g.traverse((o) => { if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); } for (const m of [].concat(o.material || [])) for (const k in m) { const t = m[k]; if (t && t.isTexture && !seen.has(t)) { seen.add(t); t.dispose(); } } }); } } }   /* iPhone/iPad: a garden left far behind hands its graphics memory back (its shapes and pictures stay in the page and go up to the card again when you come near) */
     if (OUT.homeEnt) { const H = OUT.homeEnt, tt = performance.now() / 1000, near = Math.hypot(cam.x - H.wx, cam.z - H.wz) < 6; H.open += ((near ? 1 : 0) - H.open) * Math.min(1, dt * 3);   /* 쿠모의 집 doors slide open as he comes near; the arrow bobs */
       H.doors.forEach((q) => { q.d.position.x = q.x0 + q.sd * (H.dw || 1.15) * 0.95 * H.open; }); H.arr.position.y = (H.y0 || 5.6) + Math.sin(tt * 3) * 0.25; H.arr.rotation.y = tt * 1.5; }
@@ -11985,6 +11986,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         el.innerHTML = `<div style="font:900 22px/1.3 ${FONT};color:#fff">🗺 아테라 타운 지도</div><div class="msc" style="max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;flex:none"><img alt="아테라 타운 지도" style="display:block;max-width:min(1100px,calc(100vw - 32px));max-height:calc(100vh - 170px);border:3px solid #e9c25e;border-radius:10px;background:#f6f0e2"></div><div style="font:700 16px/1.5 ${FONT};color:#f4e9d2;text-align:center"><span class="hn" style="color:#ffd04a;font-weight:900">자세한 지도는 왼편에 있는 할아버지 캐릭터에 말을 걸어보세요.<br></span><span style="font-size:13px;opacity:.75">아무 곳이나 누르면 닫혀요</span></div>`;
         ["pointerdown", "pointerup", "wheel", "touchstart", "touchend"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true })); el.addEventListener("click", (e) => { e.stopPropagation(); el.style.display = "none"; }); document.body.appendChild(el); }
       el.querySelector(".hn").style.display = B.hint ? "" : "none"; { const im = el.querySelector("img"), up = innerHeight > innerWidth && innerWidth < 760; im.style.maxWidth = up ? "none" : "min(1100px,calc(100vw - 32px))"; im.style.height = up ? "calc(100vh - 190px)" : ""; im.style.maxHeight = up ? "none" : "calc(100vh - 170px)"; }   /* upright phone: full height, slide sideways */ { const im = el.querySelector("img"), sc = el.querySelector(".msc"); im.onload = () => { sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2; }; im.src = R("assets/park-map.jpg") + "?v=14"; } el.style.display = "flex"; return; }
+    if (o.userData.idx === "fzBed") { const B = o.userData.fz, m = B.back ? 0 : 1.25, cx = B.x + Math.cos(B.ry) * m, cz = B.z - Math.sin(B.ry) * m, FP = { x: cx + Math.sin(B.ry) * 3.5, z: cz + Math.cos(B.ry) * 3.5, yaw: B.ry, pitch: -0.18 };   /* first tap: stand square in front of the freesia bed and its board; again: its meaning, in a line */
+      if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.0) { moveTo(FP); return; } taxiCSS(); taxiToast("🌼 노란 프리지아 · 꽃말 ‘새로운 시작’ — 여든 해를 지나 다음 100년으로 새 출발하는 금호를 응원해요", 4200); return; }
     if (o.userData.idx === "treeSign") { const B = OUT.treeSign, FP = { x: B.x + Math.sin(B.r) * 3.0, z: B.z + Math.cos(B.r) * 3.0, yaw: B.r, pitch: 0.1 };   /* first tap: stand square in front of the board; again: its words as a card */
       if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.0) { moveTo(FP); return; } taxiCSS(); taxiToast("🌳 여든해 금호나무 · 금호와 함께 80년을 자란, 단단한 뿌리의 나무예요", 3600); return; }
     if (o.userData.idx === "signLink") { const lk = o.userData.link, P0 = o.userData.post || OUT.signPos || [0, 0], FP = { x: P0[0] + 0.25, z: P0[1] + 4.4, yaw: 0, pitch: 0.2 };   /* the first tap always walks 쿠모 round to stand square in front of the fingerpost; then a tap on an arrow opens its site */
@@ -12194,7 +12197,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
   const cgFlag = (k) => { try { return sessionStorage.getItem(k) === "1"; } catch (e) { return false; } };
   const cgTaxi = () => cgFlag("kumhoTicket") || cgFlag("kumhoTaxiGot");
   function cgReq() { return [["미니버스 또는 미니택시", cgFlag("kumhoBusGot") || cgTaxi()]]; }   /* the race needs one of the two rides */
-  const CG_API = "https://script.google.com/macros/s/AKfycbwMCh9hzWRZcOjcRXrBCIHcbOruvlxvOh_oyTPIGpEXcFCuann-MsQBn-kpmi_6K1a44A/exec";   /* the shared hall of fame: a Google Sheet behind an Apps Script web app (action=top for the best ten, action=add&n=&t= to enter a time); every visitor sees the same list */
+  const CG_API = "https://script.google.com/macros/s/AKfycbz6OXyGmOyKUvw1JSYKNL8EUzGkhJskIlXFhlLXntplDB4PuVEj-cIfYZuWeVtrvAog0w/exec";   /* the shared hall of fame: a Google Sheet behind an Apps Script web app (action=top for the best ten, action=add&n=&t= to enter a time); every visitor sees the same list */
   function cgLocal() { try { const r = JSON.parse(localStorage.getItem("kumhoCoinRankT") || "[]"); return Array.isArray(r) ? r.slice(0, 10) : []; } catch (e) { return []; } }
   function cgLocalSave(n, t) { const r = cgLocal(), me = { n, t, d: Date.now() }; r.push(me); r.sort((a, b) => a.t - b.t || a.d - b.d); const top = r.slice(0, 10); try { localStorage.setItem("kumhoCoinRankT", JSON.stringify(top)); } catch (e) {} return { top, rank: top.indexOf(me) }; }
   function cgRank() { return CG.top || cgLocal(); }
@@ -12469,6 +12472,95 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     moveTo({ x: sx, z: sz, yaw: Math.atan2(-(gx - sx), -(gz - sz)) + 0.42, pitch: 0.06 }); setTimeout(go, d > dist + 1.2 ? 1300 : 450); }
   /* 붉은 말 (2026, 금호그룹 80주년) by the ranking board, on the U-square side, and 붉은 양 (2027, 금호건설 60주년) between the giant ARTERA hedge lettering and the Artera homes (쿠모의 집).
      Not drawn when the park opens: each is fetched only when 쿠모 comes within 70 m, and handed back (iPhone/iPad memory) past 110 m. 1024 px colour picture only, ~0.55 MB each */
+  /* 노란 프리지아 화단 (v683): two small round beds, one between the wish fountain and the homepage fingerpost, one on the open paving in front of 유·스퀘어;
+     a rim of white stones and a soil mound (the two pictures given), ~85 freesia plants each: fans of sword leaves (folded along a paler midrib), arching stems whose
+     one-sided spikes carry open funnel blooms (six cupped tepals, golden throat) and closing buds; a little wooden board beside each tells the flower and its meaning.
+     Built only while 쿠모 is near (one bed at a time), and handed back when he walks away. */
+  var FZ = null;
+  function fzList() { return [{ k: "park", x: 57.8, z: -45.5, y: 0.02, ry: 0, seed: 811 }, { k: "usq", x: 240, z: -25.5, y: 0.235, ry: 0, seed: 3301, back: true }]; }
+  function fzBuild(B) {
+    const RB = 1.6, K = 1.25, G = new THREE.Group(); G.position.set(B.x, B.y, B.z); G.rotation.y = B.ry;
+    let sd = B.seed; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const lin = (h) => { const c = new THREE.Color(h); c.convertSRGBToLinear(); return [c.r, c.g, c.b]; }, mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const mh = (r) => 0.07 + 0.09 * Math.max(0, 1 - (r / RB) * (r / RB));   /* the soil heaped a little in the middle */
+    const TL = new THREE.TextureLoader(), tex = (u, rp) => { const t = TL.load(R(u)); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rp, rp); t.anisotropy = ANISO; return t; };
+    { const g = new THREE.RingGeometry(0.001, RB - 0.04, 56, 9), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), r = Math.hypot(x, y); p.setZ(i, mh(r) + (r < RB - 0.1 ? 0.012 * Math.sin(x * 9.1 + y * 4.3) * Math.cos(y * 7.7 - x * 3.1) : 0)); }
+      g.rotateX(-Math.PI / 2); g.computeVertexNormals(); const s = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex("assets/bed-soil.jpg", 1.6) })); s.receiveShadow = true; G.add(s); }
+    { const sg = new THREE.SphereGeometry(1, 12, 8), p = sg.attributes.position;   /* pebbles: a lumpy sphere (the same bump either side of the seam, so it never cracks) */
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), j = 1 + 0.1 * Math.sin(x * 5.1 + y * 3.7) * Math.cos(z * 4.3 + x * 2.1) + 0.05 * Math.sin(z * 9.3 - y * 6.1); p.setXYZ(i, x * j, y * j, z * j); }
+      sg.computeVertexNormals(); const N = 40, st = new THREE.InstancedMesh(sg, new THREE.MeshLambertMaterial({ map: tex("assets/bed-stone.jpg", 1) }), N), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), cl = new THREE.Color();
+      for (let i = 0; i < N; i++) { const a = (i + rnd() * 0.3) / N * Math.PI * 2, rr = RB + 0.03 + (rnd() - 0.5) * 0.04; E.set((rnd() - 0.5) * 0.3, -a + rnd() * 0.4, (rnd() - 0.5) * 0.3); Q.setFromEuler(E);
+        M.compose(new THREE.Vector3(Math.cos(a) * rr, 0.08, Math.sin(a) * rr), Q, new THREE.Vector3(0.12 + rnd() * 0.04, 0.1 + rnd() * 0.035, 0.15 + rnd() * 0.04)); st.setMatrixAt(i, M); cl.setHSL(0.09, 0.06, 0.88 + rnd() * 0.1); st.setColorAt(i, cl); }
+      st.castShadow = true; st.receiveShadow = true; G.add(st); }
+    const PET = { p: [], c: [], i: [] }, GRN = { p: [], c: [], i: [] }, V = new THREE.Vector3();
+    const grid = (A, nu, nv, f, Mx) => { const b = A.p.length / 3;
+      for (let a = 0; a <= nu; a++) for (let c = 0; c <= nv; c++) { const o = f(a / nu, c / nv); V.set(o[0], o[1], o[2]); if (Mx) V.applyMatrix4(Mx); A.p.push(V.x, V.y, V.z); A.c.push(o[3][0], o[3][1], o[3][2]); }
+      for (let a = 0; a < nu; a++) for (let c = 0; c < nv; c++) { const q = b + a * (nv + 1) + c; A.i.push(q, q + nv + 1, q + 1, q + 1, q + nv + 1, q + nv + 2); } };
+    const C = { throat: lin("#e2870a"), gold: lin("#ffbe14"), lemon: lin("#ffe45a"), edge: lin("#fff3a0"), streak: lin("#d4700a"), tubeG: lin("#a9b83a"),
+      stem: lin("#4a7a2a"), stem2: lin("#6f9c3a"), budG: lin("#8fae36"), budY: lin("#f2cf38"), lfB: lin("#2f5a20"), lfM: lin("#4f8c36"), lfT: lin("#7aa846"), rib: lin("#9cca68"), lfE: lin("#3d7029") };
+    const bloom = (Mx, s, open, warm) => {   /* one open bloom along its local +y: a narrow green-gold tube, then six cupped tepals flaring out (the inner three a touch smaller and paler) */
+      grid(PET, 2, 6, (u, v) => { const a = v * Math.PI * 2, r = (0.0045 + 0.0075 * Math.pow(u, 1.4)) * s; return [Math.cos(a) * r, u * 0.026 * s, Math.sin(a) * r, mix(C.tubeG, C.gold, u)]; }, Mx);
+      for (let k = 0; k < 6; k++) { const inner = k % 2, ang = k * Math.PI / 3 + (rnd() - 0.5) * 0.15, Lp = (inner ? 0.026 : 0.03) * s, Wp = (inner ? 0.011 : 0.013) * s, t0 = 0.32, D = (0.45 + 0.9 * open) * (inner ? 0.85 : 1),
+          dx = Math.cos(ang), dz = Math.sin(ang), y0 = 0.023 * s, r0 = 0.0105 * s;
+        grid(PET, 3, 4, (u, v) => { const th = t0 + D * u, rad = r0 + Lp * (Math.cos(t0) - Math.cos(th)) / D, y = y0 + Lp * (Math.sin(th) - Math.sin(t0)) / D, w = Wp * Math.pow(Math.sin(Math.PI * (0.08 + 0.84 * u)), 0.6), vv = v * 2 - 1,
+            cup = 0.32 * Wp * (1 - 0.5 * u) * vv * vv, nx = -Math.cos(th), ny = Math.sin(th);
+          let c = u < 0.35 ? mix(C.throat, C.gold, u / 0.35) : mix(C.gold, C.lemon, (u - 0.35) / 0.65); if (u < 0.4 && Math.abs(vv) < 0.35) c = mix(c, C.streak, 0.45 * (1 - u / 0.4)); if (u > 0.5 && Math.abs(vv) > 0.8) c = mix(c, C.edge, 0.35); if (inner) c = mix(c, C.lemon, 0.18); c = mix(c, C.throat, warm);
+          return [dx * (rad + nx * cup) - dz * vv * w, y + ny * cup, dz * (rad + nx * cup) + dx * vv * w, c]; }, Mx); } };
+    const bud = (Mx, s, ripe) => { const bl = 0.034 * s, bw = 0.0075 * s;   /* a closed bud: a slim spindle, green below, yellowing toward the tip as it ripens */
+      grid(GRN, 4, 6, (u, v) => { const a = v * Math.PI * 2, r = bw * Math.pow(Math.sin(Math.PI * Math.min(0.98, u * 0.92 + 0.04)), 0.8) * (1 - 0.35 * u); return [Math.cos(a) * r, u * bl, Math.sin(a) * r, mix(C.budG, C.budY, ripe * u)]; }, Mx); };
+    const tube = (pts, r0, r1, cA, cB) => { const n = pts.length - 1, up = new THREE.Vector3(0, 1, 0), ax = new THREE.Vector3(1, 0, 0), fr = [];
+      for (let i = 0; i <= n; i++) { const T = new THREE.Vector3().subVectors(pts[Math.min(n, i + 1)], pts[Math.max(0, i - 1)]).normalize(), Nn = new THREE.Vector3().crossVectors(T, Math.abs(T.y) > 0.9 ? ax : up).normalize(); fr.push([Nn, new THREE.Vector3().crossVectors(T, Nn)]); }
+      grid(GRN, n, 5, (u, v) => { const i = Math.round(u * n), a = v * Math.PI * 2, r = r0 + (r1 - r0) * u, P = pts[i], A1 = fr[i][0], B1 = fr[i][1], ca = Math.cos(a) * r, sa = Math.sin(a) * r;
+        return [P.x + A1.x * ca + B1.x * sa, P.y + A1.y * ca + B1.y * sa, P.z + A1.z * ca + B1.z * sa, mix(cA, cB, u)]; }); };
+    const leaf = (bx, by, bz, psi, a0, a1, L, W, tw, shade) => {   /* a sword leaf from the crown: rising, arching out (a = angle from upright), folded along a paler midrib, pointed */
+      const cp = Math.cos(psi), sp = Math.sin(psi), D = a1 - a0;
+      grid(GRN, 7, 2, (u, v) => { const a = a0 + D * u, out = L * (Math.cos(a0) - Math.cos(a)) / D, up = L * (Math.sin(a) - Math.sin(a0)) / D, vv = v * 2 - 1,
+          w = W * (u < 0.72 ? 0.6 + 0.4 * Math.sin(Math.PI * u / 1.44) : (1 - u) / 0.28), nO = -Math.cos(a), nU = Math.sin(a), fold = 0.4 * w * Math.abs(vv), t = tw * u, lx = -sp, lz = cp,
+          la = vv * w * Math.cos(t), ln = vv * w * Math.sin(t) + fold;
+        let c = u < 0.5 ? mix(C.lfB, C.lfM, u / 0.5) : mix(C.lfM, C.lfT, (u - 0.5) / 0.5); if (Math.abs(vv) < 0.01) c = mix(c, C.rib, 0.5); else c = mix(c, C.lfE, 0.25); c = mix(c, C.lfB, shade);
+        return [bx + cp * (out + nO * ln) + lx * la, by + up + nU * ln, bz + sp * (out + nO * ln) + lz * la, c]; }); };
+    const NP = 86, Mx = new THREE.Matrix4(), Qb = new THREE.Quaternion(), Qs = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+    for (let i = 0; i < NP; i++) {
+      const r = (RB - 0.24) * Math.sqrt((i + 0.6) / NP), an = i * 2.39996 + rnd() * 0.3, px = Math.cos(an) * r + (rnd() - 0.5) * 0.05, pz = Math.sin(an) * r + (rnd() - 0.5) * 0.05, py = mh(r) - 0.01, fan = rnd() * Math.PI;
+      const nl = 4 + (rnd() < 0.5 ? 1 : 0); for (let j = 0; j < nl; j++) { const psi = fan + (j % 2 ? Math.PI : 0) + (rnd() - 0.5) * 0.9, a0 = 0.12 + rnd() * 0.25;
+        leaf(px, py, pz, psi, a0, a0 + 0.45 + rnd() * 0.7, (0.2 + rnd() * 0.14) * K, (0.011 + rnd() * 0.005) * K, (rnd() - 0.5) * 1.2, rnd() * 0.25); }
+      const ns = rnd() < 0.38 ? 2 : 1;
+      for (let s = 0; s < ns; s++) {
+        const phi = rnd() * Math.PI * 2, cph = Math.cos(phi), sph = Math.sin(phi), Hs = (0.27 + 0.11 * (1 - r / RB) + rnd() * 0.07 - s * 0.04) * K, Ls = (0.09 + rnd() * 0.05) * K, lean = (rnd() - 0.5) * 0.06;
+        const b0 = new THREE.Vector3(px + (rnd() - 0.5) * 0.02, py, pz + (rnd() - 0.5) * 0.02), bend = b0.clone().add(new THREE.Vector3(cph * 0.03 + lean, Hs, sph * 0.03 + lean * 0.5));
+        const cur = new THREE.CatmullRomCurve3([b0, b0.clone().add(new THREE.Vector3(lean * 0.5, Hs * 0.5, lean * 0.3)), bend.clone().add(new THREE.Vector3(-cph * 0.012, -0.02, -sph * 0.012)), bend,
+          bend.clone().add(new THREE.Vector3(cph * Ls * 0.5, 0.008, sph * Ls * 0.5)), bend.clone().add(new THREE.Vector3(cph * Ls, 0.022, sph * Ls))]);
+        const pts = cur.getSpacedPoints(14); tube(pts, 0.0034 * K, 0.0019 * K, C.stem, C.stem2);
+        const tb = Hs / (Hs + Ls * 1.05), nOpen = 2 + Math.floor(rnd() * 3), nBud = 2 + Math.floor(rnd() * 2), nT = nOpen + nBud, warm = rnd() * 0.12;
+        for (let k = 0; k < nT; k++) { const t = Math.min(0.995, tb + (1 - tb) * (k + 0.3) / nT), P = cur.getPointAt(t), Tg = cur.getTangentAt(t), side = (k % 2 ? 1 : -1) * (0.12 + rnd() * 0.15);
+          const ax = new THREE.Vector3(0, 1, 0).multiplyScalar(0.85).addScaledVector(Tg, k < nOpen ? 0.42 : 0.75).add(new THREE.Vector3(-sph * side, 0, cph * side)).normalize();
+          Qb.setFromUnitVectors(Y, ax); Qs.setFromAxisAngle(Y, rnd() * Math.PI * 2); Qb.multiply(Qs); Mx.compose(P.clone().addScaledVector(ax, 0.002), Qb, one);
+          if (k < nOpen) bloom(Mx, K * (1.08 - k * 0.09) * (0.92 + rnd() * 0.12), Math.max(0.25, 1 - k * 0.22), warm); else bud(Mx, K * (0.95 - (k - nOpen) * 0.18), k === nOpen ? 1 : 0.45); } } }
+    const geo = (A) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(A.p, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(A.c, 3)); g.setIndex(A.i); g.computeVertexNormals(); return g; };
+    { const pm = new THREE.Mesh(geo(PET), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x2a1c00 })); pm.castShadow = false; pm.receiveShadow = true; G.add(pm);
+      const gm = new THREE.Mesh(geo(GRN), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); gm.castShadow = true; gm.receiveShadow = true; G.add(gm); }
+    { /* the board beside the bed (to its right as one faces it): a small slanted wooden lectern */
+      const S = new THREE.Group(); S.position.set(B.back ? 0 : RB + 0.95, 0, B.back ? -(RB + 0.7) : 0.15);   /* (in the round lawn before 유·스퀘어: behind the bed, its face above the flowers) */ G.add(S); const wood = OUT.woodM || new THREE.MeshLambertMaterial({ color: 0x8a6238 });
+      [-0.48, 0.48].forEach((x) => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.86, 0.08), wood); p.position.set(x, 0.43, -0.06); p.castShadow = true; S.add(p); });
+      const T = canvasTex(1024, 680, (g, W, H) => { g.fillStyle = "#fbf5e3"; g.fillRect(0, 0, W, H); g.fillStyle = "#f2c230"; g.fillRect(0, 0, W, 120); g.strokeStyle = "#7a5a2c"; g.lineWidth = 8; g.strokeRect(4, 4, W - 8, H - 8);
+        g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#3b2a08"; g.font = `900 74px ${FONT}`; g.fillText("🌼 노란 프리지아", W / 2, 64);
+        g.fillStyle = "#b5700a"; g.font = `900 44px ${FONT}`; g.fillText("꽃말 · 새로운 시작 · 천진난만", W / 2, 180);
+        g.fillStyle = "#2c3a1e"; g.font = `600 34px ${FONT}`; ["1946년, 택시 두 대로 첫걸음을 뗀 금호가", "어느덧 여든 해를 맞았습니다.", "노란 프리지아의 꽃말 ‘새로운 시작’처럼,", "금호는 80주년을 다음 100년의 새 출발로 삼아", "밝고 순수한 마음으로 다시 걸어갑니다."].forEach((t, i) => g.fillText(t, W / 2, 262 + i * 58));
+        g.fillStyle = "#7a5a2c"; g.font = `800 28px ${FONT}`; g.fillText("금호 80주년 기념 화단 · 1946 — 2026", W / 2, 620); });
+      const bd = new THREE.Group(); bd.position.set(0, 0.9, 0); bd.rotation.x = -0.42; S.add(bd);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 0.05), wood); back.castShadow = true; bd.add(back);
+      const fc = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.744), new THREE.MeshBasicMaterial({ map: T, toneMapped: false })); fc.position.z = 0.027; bd.add(fc);
+      const pk = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.2, 0.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(0, 0.7, 0); pk.userData.idx = "fzBed"; pk.userData.fz = B; S.add(pk); pickables.push(pk); }
+    { const pk = new THREE.Mesh(new THREE.CylinderGeometry(RB + 0.1, RB + 0.1, 0.7, 16), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.y = 0.35; pk.userData.idx = "fzBed"; pk.userData.fz = B; G.add(pk); pickables.push(pk); }
+    world.add(G); return G; }
+  function fzStep() { if (!FZ || FZ.world !== world) { FZ = { world, list: fzList() }; if (OUT.walls) for (const B of FZ.list) { const rx = Math.cos(B.ry), rz = -Math.sin(B.ry), sx = B.back ? B.x - Math.sin(B.ry) * 2.3 : B.x + rx * 2.55, sz = B.back ? B.z - Math.cos(B.ry) * 2.3 : B.z + rz * 2.55;
+        if (B.back && OUT.uGroup) OUT.uGroup.children.filter((o) => o.geometry && o.geometry.type === "ConeGeometry" && Math.hypot(o.position.x - B.x, o.position.z + OUT.uGroup.position.z - B.z) < 2.1).forEach((o) => OUT.uGroup.remove(o));   /* the lawn's grass tufts under the bed: pulled up */
+        OUT.walls.push([B.x - 1.55, B.x + 1.55, B.z - 1.55, B.z + 1.55], [sx - 0.6, sx + 0.6, sz - 0.35, sz + 0.35]); } }
+    for (const B of FZ.list) { const d = Math.hypot(cam.x - B.x, cam.z - B.z);
+      if (d < 70 && !B.g) { try { B.g = fzBuild(B); } catch (e) { console.warn("freesia", e); B.g = new THREE.Group(); } }
+      else if (d > 110 && B.g) { const G = B.g; B.g = null; world.remove(G); G.traverse((o) => { if (o.userData.idx === "fzBed") { const i = pickables.indexOf(o); if (i >= 0) pickables.splice(i, 1); }
+          if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== OUT.woodM) [].concat(o.material).forEach((mt) => { if (mt.map) mt.map.dispose(); mt.dispose(); }); }); } } }
   var ZOD = null;
   function zodList() { return [
     { k: "horse", url: "assets/red-horse.glb?v=7", x: 96.5, z: HZ + 27.5, ry: Math.PI, h: 1.6, walk: [[-4, 0], [4, 0]], who: "붉은 말", lines: ["안녕, 쿠모! 나는 붉은 말이야 🐎", "2026년은 병오년, 붉은 말의 해야. 그리고 금호그룹이 창립 80주년을 맞는 뜻깊은 해이기도 해!", "금호는 1946년 택시 두 대로 길을 달리기 시작해서, 고속버스와 건설로 이 땅 곳곳을 이어 왔잖아. 쉬지 않고 달려온 80년이 꼭 나를 닮았어!", "말은 한번 달리기 시작하면 먼 길도 지치지 않고 끝까지 내달려. 앞을 똑바로 보고 힘차게 박차고 나가지.", "그래서 금호그룹이 나의 힘찬 도약과 지치지 않는 기운을 받아, 100년을 향해 더 멀리, 더 높이 달려 나가길 바라!", "붉은 기운처럼 뜨거운 열정으로, 금호 가족 모두가 한마음으로 함께 달렸으면 좋겠어. 내가 힘껏 응원할게!"] },
