@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v684 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v685 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -8586,6 +8586,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         later(() => { zoneBegin("nature");
         { const cx = -22, cz = -47, W = 24, D = 22, X = (x) => (x - (cx - W / 2)) * 9, Zp = (z) => (z - (cz - D / 2)) * 9, OR = "#ec7428";
           const SX = -28, SZ = -41.5, PAD = [-25.5, -16.5, -45.5, -52.5];
+          const PW = { P: [], N: [], U: [] }, rw = (x, y, z, w, h, d, ry = 0, rx = 0) => { const g0 = woodUV(new THREE.BoxGeometry(w, h, d), PW.P.length % 97).toNonIndexed(); M4.compose(V4.set(x, y, z), Q4.setFromEuler(E4.set(rx, ry, 0, "YXZ")), S4.set(1, 1, 1)); g0.applyMatrix4(M4);
+            PW.P.push(...g0.attributes.position.array); PW.N.push(...g0.attributes.normal.array); PW.U.push(...g0.attributes.uv.array); g0.dispose(); };   /* v685: the playground's timber (the parents' shelter, the sandpit's edge) in the park's own wood texture, batched as one mesh */
           floor(cx, cz, W, D, 9, (g, w, h, s) => { g.fillStyle = "#e4e0d6"; g.fillRect(0, 0, w, h);
             g.fillStyle = "#86b25e"; g.fillRect(X(-33), Zp(-57), 22 * s, 20 * s); g.fillStyle = "rgba(255,255,255,0.05)"; for (let i = 0; i < 900; i++) g.fillRect((i * 97) % w, (i * 53) % h, 2, 1);
             g.fillStyle = "#d9714a"; g.fillRect(X(-18), Zp(-42.8), 7 * s, 5.2 * s);   // soft rubber under the swings
@@ -8595,7 +8597,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
             g.fillStyle = "#b9a98c"; g.fillRect(X(-16.2), Zp(-57), 5.6 * s, 4.4 * s); });
           // the sandpit, edged in timber
           const sandS = new THREE.Shape(); sandS.absellipse(0, 0, 4.4, 3.0, 0, Math.PI * 2, false); const sand = new THREE.Mesh(new THREE.ShapeGeometry(sandS, 40), new THREE.MeshLambertMaterial({ color: 0xcdb98c })); sand.rotation.x = -Math.PI / 2; sand.position.set(SX, 0.09, SZ); sand.receiveShadow = true; ZG.add(sand);
-          for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, b = (i + 1) / 40 * Math.PI * 2, x0 = SX + Math.cos(a) * 4.5, z0 = SZ + Math.sin(a) * 3.1, x1 = SX + Math.cos(b) * 4.5, z1 = SZ + Math.sin(b) * 3.1; rb((x0 + x1) / 2, 0.12, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) + 0.04, 0.24, 0.22, "#9a7048", Math.atan2(-(z1 - z0), x1 - x0)); }
+          for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, b = (i + 1) / 40 * Math.PI * 2, x0 = SX + Math.cos(a) * 4.5, z0 = SZ + Math.sin(a) * 3.1, x1 = SX + Math.cos(b) * 4.5, z1 = SZ + Math.sin(b) * 3.1; rw((x0 + x1) / 2, 0.12, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) + 0.04, 0.24, 0.22, Math.atan2(-(z1 - z0), x1 - x0)); }
           for (const [x, z, r] of [[-29.5, -42.2, 0.5], [-26.6, -40.6, 0.35]]) sph(x, 0.1, z, r, r * 0.45, r, "#c4ad7c", 10);   // little sand hills
           { const sx = -14.5, sz = -40.2;   // swings (click a seat to sit on it, facing the Artera)
             for (const a of [-0.7, 0.7]) { const pb = new THREE.Mesh(new THREE.BoxGeometry(0.75, 2.2, 1.0), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pb.position.set(sx + a, 1.2, sz); ZG.add(pb); pb.userData.idx = "swing"; pb.userData.seat = [sx + a + ZA.ox, sz + ZA.oz]; pickables.push(pb); }
@@ -8603,8 +8605,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
             rb(sx, 2.5, sz, 3.4, 0.1, 0.1, "#4f8a5a"); for (const a of [-0.7, 0.7]) { rb(sx + a - 0.25, 1.5, sz, 0.02, 2.0, 0.02, "#888888"); rb(sx + a + 0.25, 1.5, sz, 0.02, 2.0, 0.02, "#888888"); rb(sx + a, 0.5, sz, 0.6, 0.06, 0.25, "#d9483b"); } }
           { const x = -29.5, z = -53.5;   // a see-saw
             rc(x, 0.25, z, 0.15, 0.2, 0.5, "#3b3e42", 8); rb(x, 0.55, z, 3.4, 0.1, 0.35, "#3f78b8", 0, 0, 0.12); for (const d of [-1, 1]) rb(x + d * 1.35, 0.72 + d * 0.16, z, 0.05, 0.32, 0.32, "#f2c14e"); }
-          { const px = -13.4, pz = -54.8; for (const [a, b] of [[-1.5, -1.1], [1.5, -1.1], [-1.5, 1.1], [1.5, 1.1]]) rb(px + a, 1.25, pz + b, 0.14, 2.5, 0.14, "#6a4f3a");   // the parents' shelter
-            for (let a = -1.6; a <= 1.6; a += 0.32) rb(px + a, 2.55, pz, 0.08, 0.12, 2.6, "#8a6a4e"); rb(px, 2.45, pz, 3.4, 0.1, 2.6, "#6a4f3a"); rb(px, 0.45, pz - 0.6, 2.6, 0.08, 0.5, "#c69a68"); rb(px, 0.2, pz - 0.6, 0.12, 0.4, 0.4, "#55585c"); }
+          { const px = -13.4, pz = -54.8; for (const [a, b] of [[-1.5, -1.1], [1.5, -1.1], [-1.5, 1.1], [1.5, 1.1]]) rw(px + a, 1.25, pz + b, 0.14, 2.5, 0.14);   // the parents' shelter
+            for (let a = -1.6; a <= 1.6; a += 0.32) rw(px + a, 2.55, pz, 0.08, 0.12, 2.6); rw(px, 2.45, pz, 3.4, 0.1, 2.6); rw(px, 0.45, pz - 0.6, 2.6, 0.08, 0.5); rb(px, 0.2, pz - 0.6, 0.12, 0.4, 0.4, "#55585c"); }
           // outdoor workout frames on the navy pad, spaced apart
           for (const x of [-24.4, -22.2]) rb(x, 1.3, -47, 0.12, 2.6, 0.12, OR); rb(-23.3, 2.45, -47, 2.3, 0.07, 0.07, OR); rb(-23.3, 1.75, -47, 2.3, 0.06, 0.06, OR);   // pull-up bars
           for (const z of [-46.7, -47.5]) { rb(-19.4, 1.05, z, 2.2, 0.06, 0.06, OR); for (const x of [-20.4, -18.4]) rb(x, 0.52, z, 0.08, 1.05, 0.08, OR); }   // parallel bars
@@ -8614,7 +8616,9 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
           // flowers round the edge, open at the front walk
           for (let x = -33, i = 0; x <= -11; x += 1.1, i++) { if (Math.abs(x + 22) > 1.8) flowerBush(x, -36.4, 0.55, i % 3 ? PINKS : WHITES, 10); flowerBush(x, -57.6, 0.6, i % 2 ? PINKS : HYD, 10); }
           for (let z = -37.5, i = 0; z >= -56.5; z -= 1.1, i++) { flowerBush(-33.6, z, 0.6, i % 3 ? PINKS : HYD, 10); if (i % 2) tuft(-10.4, z, 0.6); else flowerBush(-10.4, z, 0.55, WHITES, 10); }
-          for (const [x, z] of [[-21, -44], [-15, -45], [-31, -47.5]]) { rc(x, 0.42, z, 0.25, 0.25, 0.08, "#c69a68", 10); rc(x, 0.2, z, 0.08, 0.08, 0.4, "#55585c", 6); } }
+          for (const [x, z] of [[-21, -44], [-15, -45], [-31, -47.5]]) { rc(x, 0.42, z, 0.25, 0.25, 0.08, "#c69a68", 10); rc(x, 0.2, z, 0.08, 0.08, 0.4, "#55585c", 6); }
+          { const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(PW.P, 3)); wg.setAttribute("normal", new THREE.Float32BufferAttribute(PW.N, 3)); wg.setAttribute("uv", new THREE.Float32BufferAttribute(PW.U, 2));
+            const wm = new THREE.Mesh(wg, WOOD_M); wm.castShadow = true; wm.receiveShadow = true; ZG.add(wm); } }
         zoneEnd(); });
 
 
@@ -11985,7 +11989,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
         el.innerHTML = `<div style="font:900 22px/1.3 ${FONT};color:#fff">🗺 아테라 타운 지도</div><div class="msc" style="max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;flex:none"><img alt="아테라 타운 지도" style="display:block;max-width:min(1100px,calc(100vw - 32px));max-height:calc(100vh - 170px);border:3px solid #e9c25e;border-radius:10px;background:#f6f0e2"></div><div style="font:700 16px/1.5 ${FONT};color:#f4e9d2;text-align:center"><span class="hn" style="color:#ffd04a;font-weight:900">자세한 지도는 왼편에 있는 할아버지 캐릭터에 말을 걸어보세요.<br></span><span style="font-size:13px;opacity:.75">아무 곳이나 누르면 닫혀요</span></div>`;
         ["pointerdown", "pointerup", "wheel", "touchstart", "touchend"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true })); el.addEventListener("click", (e) => { e.stopPropagation(); el.style.display = "none"; }); document.body.appendChild(el); }
       el.querySelector(".hn").style.display = B.hint ? "" : "none"; { const im = el.querySelector("img"), up = innerHeight > innerWidth && innerWidth < 760; im.style.maxWidth = up ? "none" : "min(1100px,calc(100vw - 32px))"; im.style.height = up ? "calc(100vh - 190px)" : ""; im.style.maxHeight = up ? "none" : "calc(100vh - 170px)"; }   /* upright phone: full height, slide sideways */ { const im = el.querySelector("img"), sc = el.querySelector(".msc"); im.onload = () => { sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2; }; im.src = R("assets/park-map.jpg") + "?v=14"; } el.style.display = "flex"; return; }
-    if (o.userData.idx === "fzBed") { const B = o.userData.fz, m = B.back ? 0 : 1.25, cx = B.x + Math.cos(B.ry) * m, cz = B.z - Math.sin(B.ry) * m, FP = { x: cx + Math.sin(B.ry) * 3.5, z: cz + Math.cos(B.ry) * 3.5, yaw: B.ry, pitch: -0.18 };   /* first tap: stand square in front of the freesia bed and its board; again: its meaning, in a line */
+    if (o.userData.idx === "fzBed") { const B = o.userData.fz, m = 1.25, cx = B.x + Math.cos(B.ry) * m, cz = B.z - Math.sin(B.ry) * m, FP = { x: cx + Math.sin(B.ry) * 3.5, z: cz + Math.cos(B.ry) * 3.5, yaw: B.ry, pitch: -0.18 };   /* first tap: stand square in front of the freesia bed and its board; again: its meaning, in a line */
       if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.0) { moveTo(FP); return; } taxiCSS(); taxiToast("🌼 노란 프리지아 · 꽃말 ‘새로운 시작’ — 여든 해를 지나 다음 100년으로 새 출발하는 금호를 응원해요", 4200); return; }
     if (o.userData.idx === "treeSign") { const B = OUT.treeSign, FP = { x: B.x + Math.sin(B.r) * 3.0, z: B.z + Math.cos(B.r) * 3.0, yaw: B.r, pitch: 0.1 };   /* first tap: stand square in front of the board; again: its words as a card */
       if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.0) { moveTo(FP); return; } taxiCSS(); taxiToast("🌳 여든해 금호나무 · 금호와 함께 80년을 자란, 단단한 뿌리의 나무예요", 3600); return; }
@@ -12476,7 +12480,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
      one-sided spikes carry open funnel blooms (six cupped tepals, golden throat) and closing buds; a little wooden board beside each tells the flower and its meaning.
      Built only while 쿠모 is near (one bed at a time), and handed back when he walks away. */
   var FZ = null;
-  function fzList() { return [{ k: "park", x: 57.8, z: -45.5, y: 0.02, ry: 0, seed: 811 }, { k: "usq", x: 240, z: -25.5, y: 0.235, ry: 0, seed: 3301, back: true }]; }
+  function fzList() { return [{ k: "park", x: 57.8, z: -45.5, y: 0.02, ry: 0, seed: 811 }, { k: "usq", x: 240, z: -25.5, y: 0.235, ry: 0, seed: 3301, lawn: true, sx: 0.85 }]; }
   function fzBuild(B) {
     const RB = 1.6, K = 1.25, G = new THREE.Group(); G.position.set(B.x, B.y, B.z); G.rotation.y = B.ry;
     let sd = B.seed; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -12540,7 +12544,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     { const pm = new THREE.Mesh(geo(PET), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x2a1c00 })); pm.castShadow = false; pm.receiveShadow = true; G.add(pm);
       const gm = new THREE.Mesh(geo(GRN), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); gm.castShadow = true; gm.receiveShadow = true; G.add(gm); }
     { /* the board beside the bed (to its right as one faces it): a small slanted wooden lectern */
-      const S = new THREE.Group(); S.position.set(B.back ? 0 : RB + 0.95, 0, B.back ? -(RB + 0.7) : 0.15);   /* (in the round lawn before 유·스퀘어: behind the bed, its face above the flowers) */ G.add(S); const wood = OUT.woodM || new THREE.MeshLambertMaterial({ color: 0x8a6238 });
+      const S = new THREE.Group(); S.position.set(RB + (B.sx || 0.95), 0, 0.15);   /* (before 유·스퀘어 a little closer, clear of the bench) */ G.add(S); const wood = OUT.woodM || new THREE.MeshLambertMaterial({ color: 0x8a6238 });
       [-0.48, 0.48].forEach((x) => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.86, 0.08), wood); p.position.set(x, 0.43, -0.06); p.castShadow = true; S.add(p); });
       const T = canvasTex(1024, 680, (g, W, H) => { g.fillStyle = "#fbf5e3"; g.fillRect(0, 0, W, H); g.fillStyle = "#f2c230"; g.fillRect(0, 0, W, 120); g.strokeStyle = "#7a5a2c"; g.lineWidth = 8; g.strokeRect(4, 4, W - 8, H - 8);
         g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#3b2a08"; g.font = `900 74px ${FONT}`; g.fillText("🌼 노란 프리지아", W / 2, 64);
@@ -12553,8 +12557,8 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       const pk = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.2, 0.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(0, 0.7, 0); pk.userData.idx = "fzBed"; pk.userData.fz = B; S.add(pk); pickables.push(pk); }
     { const pk = new THREE.Mesh(new THREE.CylinderGeometry(RB + 0.1, RB + 0.1, 0.7, 16), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.y = 0.35; pk.userData.idx = "fzBed"; pk.userData.fz = B; G.add(pk); pickables.push(pk); }
     world.add(G); return G; }
-  function fzStep() { if (!FZ || FZ.world !== world) { FZ = { world, list: fzList() }; if (OUT.walls) for (const B of FZ.list) { const rx = Math.cos(B.ry), rz = -Math.sin(B.ry), sx = B.back ? B.x - Math.sin(B.ry) * 2.3 : B.x + rx * 2.55, sz = B.back ? B.z - Math.cos(B.ry) * 2.3 : B.z + rz * 2.55;
-        if (B.back && OUT.uGroup) OUT.uGroup.children.filter((o) => o.geometry && o.geometry.type === "ConeGeometry" && Math.hypot(o.position.x - B.x, o.position.z + OUT.uGroup.position.z - B.z) < 2.1).forEach((o) => OUT.uGroup.remove(o));   /* the lawn's grass tufts under the bed: pulled up */
+  function fzStep() { const RB0 = 1.6; if (!FZ || FZ.world !== world) { FZ = { world, list: fzList() }; if (OUT.walls) for (const B of FZ.list) { const rx = Math.cos(B.ry), rz = -Math.sin(B.ry), sx = B.x + rx * (RB0 + (B.sx || 0.95)), sz = B.z + rz * (RB0 + (B.sx || 0.95));
+        if (B.lawn && OUT.uGroup) OUT.uGroup.children.filter((o) => o.geometry && o.geometry.type === "ConeGeometry" && Math.hypot(o.position.x - B.x, o.position.z + OUT.uGroup.position.z - B.z) < 2.1).forEach((o) => OUT.uGroup.remove(o));   /* the lawn's grass tufts under the bed: pulled up */
         OUT.walls.push([B.x - 1.55, B.x + 1.55, B.z - 1.55, B.z + 1.55], [sx - 0.6, sx + 0.6, sz - 0.35, sz + 0.35]); } }
     for (const B of FZ.list) { const d = Math.hypot(cam.x - B.x, cam.z - B.z);
       if (d < 70 && !B.g) { try { B.g = fzBuild(B); } catch (e) { console.warn("freesia", e); B.g = new THREE.Group(); } }
