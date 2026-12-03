@@ -377,7 +377,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v678 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v680 · 2026.12.03</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -7419,7 +7419,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
 #gbBox .note{font-size:11.5px;color:#9c8862;margin-top:12px;line-height:1.5;text-align:center}#gbBox .cnt{font-size:12px;color:#9c8862;text-align:right}#gbBox .krt{margin-top:10px;font-size:13px;font-weight:700;color:#e9c25e}#gbBox .krt span{display:block;font-weight:500;font-size:11.5px;color:#bfae86;margin-top:2px}#gbBox .krf{display:flex;gap:8px}#gbBox .krf input{flex:1;min-width:0;text-align:center;letter-spacing:.15em}#gbBox .x{position:absolute;right:10px;top:8px;z-index:3;width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;border:2px solid #fff;background:rgba(15,13,10,.88);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.6)}#gbBox .gsi{display:flex;justify-content:center;margin-top:12px;min-height:44px}#gbBox .me{text-align:center;font-size:13px;color:#c8ad78;margin-top:4px}
 #gbBox .tl{margin-top:10px;font-size:13px;color:#c8ad78;text-align:center}#gbBox .grid{display:grid;grid-template-columns:repeat(${COLS},1fr);gap:2px;margin-top:6px}#gbBox .grid i{display:block}#gbBox .grid b{display:block;aspect-ratio:1.5;border-radius:2px;border:1px solid rgba(201,163,90,.6);background:#15130f radial-gradient(circle at 40% 40%,rgba(233,194,94,.7) 0 1px,transparent 1.5px) 0 0/5px 5px;cursor:pointer}
 #gbBox .grid b.t{background:#c9a35a;border-color:#c9a35a;cursor:not-allowed;opacity:.55}#gbBox .grid b.on{outline:3px solid #fff1b8;background:#e9c25e}`; document.head.appendChild(st); };
-      GB.box = (html) => { GB.css(); let el = $("gbBox"); if (!el) { el = document.createElement("div"); el.id = "gbBox"; document.body.appendChild(el); ["pointerdown", "pointerup", "pointermove", "wheel", "touchstart", "touchmove", "touchend", "keydown", "keyup"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true })); el.addEventListener("click", (e) => { if (e.target === el) el.hidden = true; });
+      GB.box = (html) => { GB.css(); let el = $("gbBox"); if (!el) { el = document.createElement("div"); el.id = "gbBox"; document.body.appendChild(el); ["pointerdown", "pointerup", "pointermove", "wheel", "touchstart", "touchmove", "touchend", "keydown", "keyup"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true })); el.addEventListener("click", (e) => { if (e.target === el && !el.querySelector("textarea, input")) el.hidden = true; });   /* a box you are writing in closes only with × or 취소, never by a stray tap outside */
           /* iPad / phone keyboards: fit the box to the part of the screen the keyboard leaves, so it can scroll and the save button stays reachable */
           const fit = () => { const vv = window.visualViewport; if (!vv || el.hidden) return; el.style.top = vv.offsetTop + "px"; el.style.height = vv.height + "px"; el.style.bottom = "auto"; const bx = el.querySelector(".bx"); if (bx) bx.style.maxHeight = (vv.height - 24) + "px"; };
           if (window.visualViewport) { visualViewport.addEventListener("resize", fit); visualViewport.addEventListener("scroll", fit); } GB.fit = fit;
@@ -7689,9 +7689,9 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     // weather: rain streaks, snowflakes, lightning, fog, drifting clouds, following the live sky (or the preview)
     { const W = { t: 0, flash: 0, nextBolt: 4, wet: 0, snowAmt: 0, roadM: road.material, roadDry: road.material.color.clone(), snowCover };
       const LITE = matchMedia("(pointer: coarse)").matches, NR = LITE ? 1600 : 3200, rp = new Float32Array(NR * 6), rs = new Float32Array(NR);
-      for (let i = 0; i < NR; i++) { const x = (rnd() - 0.5) * 60, y = rnd() * 22, z = (rnd() - 0.5) * 50; rs[i] = 0.8 + rnd() * 0.4; rp.set([x, y, z, x - 0.05, y - 0.55, z], i * 6); }
+      for (let i = 0; i < NR; i++) { const x = (rnd() - 0.5) * 60, y = rnd() * 22, z = (rnd() - 0.5) * 50; rs[i] = 0.8 + rnd() * 0.4; rp.set([x, y, z, x - 0.02, y - 0.25, z], i * 6); }
       const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.BufferAttribute(rp, 3));
-      W.rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xc4ccd6, transparent: true, opacity: 0, depthWrite: false })); W.rain.frustumCulled = false; W.rain.visible = false; W.rs = rs; world.add(W.rain);
+      W.rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xc4ccd6, transparent: true, opacity: 0, depthWrite: false })); W.rain.frustumCulled = false; W.rain.visible = false; W.rs = rs; rg.setDrawRange(0, NR); world.add(W.rain);   /* v680: a drizzle — half the streaks drawn, short and slow */
       const NS = LITE ? 1800 : 3600, sp = new Float32Array(NS * 3), sph = new Float32Array(NS);
       for (let i = 0; i < NS; i++) { sp.set([(rnd() - 0.5) * 60, rnd() * 20, (rnd() - 0.5) * 50], i * 3); sph[i] = rnd() * 6.28; }
       const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sp, 3));
@@ -9462,10 +9462,10 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     if (scene.fog) { scene.fog.near += (fn[0] - scene.fog.near) * k; scene.fog.far += (fn[1] - scene.fog.far) * k; }
     const cx = cam.x, cz = cam.z, wrapX = (v) => ((v - cx + 30) % 60 + 60) % 60 - 30 + cx, wrapZ = (v) => ((v - cz + 25) % 50 + 50) % 50 - 25 + cz;
     // rain
-    const rTarget = t.rain || 0; W.rain.material.opacity += (rTarget * 0.55 - W.rain.material.opacity) * k; W.rain.visible = W.rain.material.opacity > 0.01;
+    const rTarget = t.rain || 0; W.rain.material.opacity += (rTarget * 0.38 - W.rain.material.opacity) * k; W.rain.visible = W.rain.material.opacity > 0.01;
     if (W.rain.visible) { const a = W.rain.geometry.attributes.position, p = a.array;
-      for (let i = 0, n = W.rs.length; i < n; i++) { const o = i * 6; let y = p[o + 1] - 24 * W.rs[i] * dt, x = p[o] - 1.2 * dt, z = p[o + 2];
-        if (y < 0) { y += 22; } x = wrapX(x); z = wrapZ(z); p[o] = x; p[o + 1] = y; p[o + 2] = z; p[o + 3] = x - 0.05; p[o + 4] = y - 0.55; p[o + 5] = z; }
+      for (let i = 0, n = W.rs.length; i < n; i++) { const o = i * 6; let y = p[o + 1] - 8 * W.rs[i] * dt, x = p[o] - 0.4 * dt, z = p[o + 2];
+        if (y < 0) { y += 22; } x = wrapX(x); z = wrapZ(z); p[o] = x; p[o + 1] = y; p[o + 2] = z; p[o + 3] = x - 0.02; p[o + 4] = y - 0.25; p[o + 5] = z; }
       a.needsUpdate = true; }
     // wet road darkens
     W.wet += ((rTarget > 0 ? 1 : 0) - W.wet) * (OUT.snap ? 1 : Math.min(1, dt * 0.25));
