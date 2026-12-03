@@ -4546,6 +4546,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     }
     if (hf) { S.sitGo = null; if (d.t0 && performance.now() - d.t0 < 450) { let dx = hf.point.x - S.x, dz = hf.point.z - S.z; const L = Math.hypot(dx, dz), m = Math.min(L, 1.6); if (L > 0.05) goTo(S.x + dx / L * m, S.z + dz / L * m); } } };   // a tap takes a step or two that way, not the whole walk   // only a quick tap walks; a press that lingers (looking round) does not
   canvas.addEventListener("pointerup", endP); canvas.addEventListener("pointercancel", (e) => { PT.delete(e.pointerId); if (PT.size < 2) pinch = null; clearTimeout(holdT); hold = null; drag = null; TP.dragging = false; });
+ { let tUp = 0; canvas.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") tUp = performance.now(); }); addEventListener("click", (e) => { if (performance.now() - tUp < 450 && e.target !== canvas) { e.stopPropagation(); e.preventDefault(); } }, true); }   /* v693 (phones): the click a touch makes after a tap on the scene landed on whatever that tap had just opened (a big view, the pick-up moment) and shut it at once: swallowed */
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); S.R = Math.max(3.5, Math.min(11, S.R + e.deltaY * 0.006)); }, { passive: false });
   const TVURL = "https://www.youtube.com/embed/videoseries?list=UU38v-jiUXWXXVbWgtCD2S9g&autoplay=1&rel=0";   /* 금호건설TV's uploads list: always opens on the newest video */
   function openTV() { const b = $("tvBox"); $("tvFrame").src = TVURL; b.hidden = false; if (window.__bgmAu) window.__bgmAu.pause(); }
