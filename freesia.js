@@ -42,6 +42,6 @@
     const geo = (A) => { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(A.p, 3)); g.setAttribute("color", new T.Float32BufferAttribute(A.c, 3)); g.setIndex(A.i); g.computeVertexNormals(); return g; };
     const pmM = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, emissive: new T.Color(0x2a1c00).convertSRGBToLinear() }), gmM = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }); pmM.__lin = gmM.__lin = true;
     const pm = new T.Mesh(geo(PET), pmM); pm.castShadow = true; FG.add(pm); const gm = new T.Mesh(geo(GRN), gmM); gm.castShadow = true; FG.add(gm);
-    { const pk = new T.Mesh(new T.BoxGeometry(0.42, 0.56, 0.42), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.material.__lin = true; pk.position.y = 0.28; pk.userData.idx = "freesia"; FG.add(pk); FG.userData.pick = pk; }   /* a tap anywhere on the vase or its flowers: the page shows FREESIA.msg */
+    { const pk = new T.Mesh(new T.BoxGeometry(0.36, 0.56, 0.36), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.material.__lin = true; pk.position.y = 0.28; pk.userData.idx = "freesia"; FG.add(pk); FG.userData.pick = pk; }   /* a tap anywhere on the vase or its flowers: the page shows FREESIA.msg */
     if (o.scale) FG.scale.setScalar(o.scale); return FG; } };
 })();
