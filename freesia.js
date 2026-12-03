@@ -2,7 +2,7 @@
    FREESIA.vase({ seed, stems, base }) → a THREE.Group standing on y = 0: a stone-white vase (assets/bed-stone.jpg, the same stone as the park's freesia beds),
    arching stems with one-sided spikes of open blooms (six cupped tepals, golden throat) and buds, and a few folded sword leaves. Colours are given linear. */
 (function () {
-  window.FREESIA = { vase: function (o) { o = o || {}; const T = THREE, FG = new T.Group();
+  window.FREESIA = { msg: "🌼 노란 프리지아 · 꽃말 ‘새로운 시작’ — 여든 해를 지나 다음 100년으로 새 출발하는 금호를 응원해요", vase: function (o) { o = o || {}; const T = THREE, FG = new T.Group();
     let sd = o.seed || 4711; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     const lin = (h) => { const c = new T.Color(h); c.convertSRGBToLinear(); return [c.r, c.g, c.b]; }, mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
     { const pr = [[0, 0], [0.048, 0], [0.056, 0.012], [0.066, 0.06], [0.064, 0.1], [0.048, 0.15], [0.03, 0.18], [0.028, 0.195], [0.034, 0.205], [0.026, 0.205], [0.022, 0.17]].map(([x, y]) => new T.Vector2(x, y));
@@ -42,5 +42,6 @@
     const geo = (A) => { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(A.p, 3)); g.setAttribute("color", new T.Float32BufferAttribute(A.c, 3)); g.setIndex(A.i); g.computeVertexNormals(); return g; };
     const pmM = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, emissive: new T.Color(0x2a1c00).convertSRGBToLinear() }), gmM = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }); pmM.__lin = gmM.__lin = true;
     const pm = new T.Mesh(geo(PET), pmM); pm.castShadow = true; FG.add(pm); const gm = new T.Mesh(geo(GRN), gmM); gm.castShadow = true; FG.add(gm);
+    { const pk = new T.Mesh(new T.BoxGeometry(0.42, 0.56, 0.42), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.material.__lin = true; pk.position.y = 0.28; pk.userData.idx = "freesia"; FG.add(pk); FG.userData.pick = pk; }   /* a tap anywhere on the vase or its flowers: the page shows FREESIA.msg */
     if (o.scale) FG.scale.setScalar(o.scale); return FG; } };
 })();
