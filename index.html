@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v713 · 2026.12.04</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v715 · 2026.12.04</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -5573,6 +5573,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     const path = ringPath(cam, pose);
     const len = path ? path.len : dist;
     anim = { t0: performance.now(), dur: (dur ? Math.max(dur, path ? Math.min(2600, 500 + len * 75) : 0) : Math.min(path ? 2600 : 1800, 800 + len * 60)) / (mode === "outside" ? 1.44 : 1), from: Object.assign({}, cam), to: { x: pose.x, z: pose.z, yaw: cam.yaw + dy, pitch: pose.pitch, y: pose.y || EYE }, path };
+    if (APPLE_TOUCH && mode === "outside" && OUT.arrT) anim.dur /= Math.min(1, 0.45 + (performance.now() - OUT.arrT) / 12000);   /* v715: the same easy start for a tap-to-walk */
   }
   function focusFor(s) {
     if (s.pose) return s.pose();
@@ -7051,7 +7052,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
     try { const c = document.createElement("canvas"), f = 1024 / Math.max(im.width, im.height); c.width = Math.round(im.width * f); c.height = Math.round(im.height * f); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); if (im.close) im.close(); t.image = c; t.needsUpdate = true; } catch (e) {} } }); }
 function ipadLoaderHook() { const L = THREE.GLTFLoader; if (!APPLE_TOUCH || !L || L.prototype.__shrink) return; const L0 = L.prototype.load; L.prototype.__shrink = true;
   L.prototype.load = function (url, onLoad, onProg, onErr) { return L0.call(this, url, (g) => { try { if (g && g.scene) ipadShrink(g.scene); } catch (e) {} if (onLoad) onLoad(g); }, onProg, onErr); }; }
-function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) OUT.lazyAt = performance.now() + 4500;   /* v713: on iPhone/iPad the town's walking characters (할아버지, 아라, 직원, 말, 양) wait a few seconds after arriving, so they do not load while the last page's memory is still being handed back */
+function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = performance.now() + 4500; OUT.arrT = performance.now(); }   /* v713: on iPhone/iPad the town's walking characters (할아버지, 아라, 직원, 말, 양) wait a few seconds after arriving, so they do not load while the last page's memory is still being handed back */
     clearWorld(); mode = "outside"; document.documentElement.classList.add("park");   /* the park: no caption card at the foot of the screen */ hallIndex = -1; RT = false; DR = false; WALL_H = 12; HX = 26; HZ = 18.35;   /* HZ: the archive facade; 18.35 (was 17) gives the pavement in front of it 10% more width */    /* the archive stands 3 m further back than it used to: a wider pavement in front of the wall of congratulations, clear of the bus shelter */ ticker = null; DOME = null;
     if (document.fonts) try { GATES.forEach((G) => { document.fonts.load(`700 100px "Noto Sans KR"`, G.big); document.fonts.load(`700 70px "Noto Sans KR"`, G.sub); }); } catch (e) {}
     const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
@@ -13521,7 +13522,7 @@ ${IT("어디서 보나요?", "아카이브관 정면에서 봤을 때 왼편, �
     const turn = (VK.l ? 1 : 0) - (VK.r ? 1 : 0) + (VK.fl ? 0.7 : 0) - (VK.fr ? 0.7 : 0);
     if (turn) cam.yaw += turn * 1.5 * dt;
     const dir = (VK.f || VK.fl || VK.fr ? 1 : 0) - (VK.b ? 1 : 0);
-    const vs = mode === "outside" ? 14.3 * (RIDE.on ? (RIDE.kind === "taxi" ? 1.728 : 1.44) : 1) : 9.94;   /* the arrow keys too run as fast as pressing and holding */   // outside, quicker (the distances are long); the mini bus 44% faster
+    const vs = mode === "outside" ? 14.3 * (RIDE.on ? (RIDE.kind === "taxi" ? 1.728 : 1.44) : 1) * (APPLE_TOUCH && OUT.arrT ? Math.min(1, 0.45 + (performance.now() - OUT.arrT) / 12000) : 1) : 9.94;   /* v715: iPhone/iPad — for the first few seconds in the town 쿠모 sets off at an easy pace (45 % → full over about 6.6 s), so he does not dash into the park while the last page's memory is still being handed back */   /* the arrow keys too run as fast as pressing and holding */   // outside, quicker (the distances are long); the mini bus 44% faster
     VK.v += ((dir > 0 ? vs : dir < 0 ? -vs : 0) - VK.v) * Math.min(1, dt * 5);
     if (Math.abs(VK.v) > 0.02) {
       const hx = -Math.sin(cam.yaw), hz = -Math.cos(cam.yaw);
