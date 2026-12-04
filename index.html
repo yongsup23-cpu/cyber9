@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v710 · 2026.12.04</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v712 · 2026.12.04</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -9030,7 +9030,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
               const ed = new THREE.Mesh(edge, edM); ed.castShadow = true; B.add(ed); const fr = new THREE.Mesh(face, MAT[i][0]); fr.position.z = 0.024; B.add(fr); const bk = new THREE.Mesh(face, MAT[i][1]); bk.position.z = -0.024; B.add(bk);
               const pk = new THREE.Mesh(new THREE.BoxGeometry(L, H + 0.1, 0.3), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.x = L / 2; pk.userData.idx = "wayBoard"; pk.userData.way = { n, d: Math.round(Math.hypot(dx, dz) / 10) * 10, sx: SX, sz: SZ, th: Math.atan2(-dz, dx), y: 2.72 - i * 0.43 }; B.add(pk); pickables.push(pk); });
             OUT.walls && OUT.walls.push([SX - 0.25, SX + 0.25, SZ - 0.25, SZ + 0.25]); };
-          [[49.3, -22.6], [87.5, -60], [-41.5, -92], [30, -102], [145, -14.5]].forEach(([x, z]) => post(x, z)); }
+          [[49.3, -22.6], [87.5, -60], [-41.5, -92], [30, -102], [145, -14.5], [250.5, -117]].forEach(([x, z]) => post(x, z)); }   /* v711: one more on the lawn between 유·스퀘어's bus bays and the ARTERA gate */
 
         FPOSTS.forEach(([x, z, r]) => fingerpost(x, z, r)); try { bounceHouse(BOUNCE_AT[0], BOUNCE_AT[1]); } catch (e) { console.warn("bounce", e); } try { towerCrane(TOWER_AT[0], TOWER_AT[1]); } catch (e) { console.warn("tower", e); } try { gameStands(); } catch (e) { console.warn("stands", e); } }   /* and three more like it: by 유·스퀘어, by the court and by the 아테라 단지 */
       // on the street: zebra crossings either side of the archive and a pair of signal poles
@@ -12472,7 +12472,7 @@ body.kioskOn .look{position:fixed!important;right:16px;bottom:16px;top:auto!impo
       const red = new THREE.MeshLambertMaterial({ color: 0xe3343a }); mk(new THREE.BoxGeometry(3.4, 1.06, 0.1), [red, red, red, red, new THREE.MeshLambertMaterial({ map: sT }), red], 0, 2.4, -D / 2 - 0.1); [-1.65, 1.65].forEach((x) => mk(new THREE.CylinderGeometry(0.06, 0.06, 2.9, 8), red, x, 1.45, -D / 2 - 0.1));
       const pk = new THREE.Mesh(new THREE.BoxGeometry(W + 0.6, 3.2, D + 0.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(0, 1.4, 0); pk.userData.idx = "coinTrack"; G.add(pk); pickables.push(pk);
       OUT.walls && OUT.walls.push([TRACK_AT[0] - W / 2 - 0.2, TRACK_AT[0] + W / 2 + 0.2, TRACK_AT[1] - D / 2 - 0.25, TRACK_AT[1] + D / 2 + 0.2]); } }
-  const FPOSTS = [[232, -10, 0], [110, -99, 0], [4, -160, 0]];   /* (the one by the ARTERA shops moved left, clear of 쿠모의 집 entrance) */
+  const FPOSTS = [[232, -10, 0], [110, -99, 0], [4, -160, 0], [229.5, -117, 0]];   /* (the one by the ARTERA shops moved left, clear of 쿠모의 집 entrance) */
   const SIGN_LINKS = [   /* the fingerpost across from the archive: name, address, colour, which way the arrow points */
     { n: "금호건설", url: "https://www.kumhoenc.com/", c: "#1d2a5a", yaw: 0.35 },
     { n: "아테라", url: "https://www.artera.co.kr/", c: "#9a7b4f", c2: "#fff4d8", yaw: Math.PI - 0.3 },

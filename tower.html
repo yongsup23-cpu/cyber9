@@ -37,7 +37,7 @@
 #story.on{animation:sty 2.8s ease forwards}@keyframes sty{0%{opacity:0;transform:translate(-50%,-10px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 @media (max-width:600px){#story{top:112px}#story b{font-size:20px}#story span{font-size:13px}}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}</style>
-<script src="kr.js?v=19"></script>
+<script src="kr.js?v=20"></script>
 </head>
 <body>
 <canvas id="stage"></canvas>
@@ -3979,8 +3979,10 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       const bl = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false })); bl.rotation.x = -Math.PI / 2; bl.position.set(4.4, 0.02, 4.2); bl.renderOrder = 3; scene.add(bl); }, undefined, () => {}); }
 
   // ---- 금호건설's story, a board every five floors ----
-  const YEARS = [["1967", "제일토목건축 설립, 금호건설의 시작"], ["1977", "금호, 건설업에 본격 진출"], ["1978", "주식시장 상장 · 첫 해외 공사"], ["✈", "김포·인천·아부다비 공항을 짓다"], ["🌉", "베트남 년짝대교를 놓다"],
-    ["2001", "주거 브랜드 '리첸시아'"], ["2003", "주거 브랜드 '어울림'"], ["2011", "서울 한남더힐 완공"], ["2021", "금호산업, 금호건설로 상호 변경"], ["2024", "새 주거 브랜드 '아테라' 탄생"], ["2026", "금호 80주년!"], ["2027", "금호건설 60주년! 60층 완성"]];   /* one for every five floors, up to 60 */
+  const YEARS = [[1967, "제일토목건축 설립, 금호건설의 시작"], [1977, "금호, 건설업에 본격 진출"], [1978, "‘금호건설’로 상호 변경 · 사우디 첫 해외 공사"], [1988, "첫 주거 브랜드 ‘금호타운’"], [1999, "주거 브랜드 ‘금호베스트빌’"],
+    [2001, "인천국제공항 개항 · ‘리첸시아’ 출시"], [2003, "친환경 아파트 브랜드 ‘어울림’"], [2011, "서울 한남더힐 완공"], [2021, "금호산업의 이름을 금호건설로 변경"], [2024, "새 주거 브랜드 ‘아테라’ 탄생"], [2026, "금호 80주년!"], [2027, "금호건설 60주년! 60층 완성"],
+    [2037, "금호건설 70주년을 향해!"], [2046, "금호 100주년을 향해!"], [2047, "금호건설 80주년을 향해!"], [2057, "금호건설 90주년을 향해!"], [2067, "금호건설 100주년! 100층 완성"]];   /* v712: one floor is one year from 1967 — the story shows on the floor of its year (60층 = 2027, 금호건설 60주년); 1967 itself shows on the 1st floor */
+  const EVF = {}; YEARS.forEach(([y, t]) => { EVF[Math.max(1, y - 1967)] = [String(y), t]; });
 
   // ---- effects: sliced pieces that tumble, sparkles on a perfect landing, sounds and haptics ----
   const FALL = [], SPK = [];
@@ -4016,7 +4018,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     else { G.combo = 0; nx = (G.x + prev.x) / 2 + (dx > 0 ? 0 : 0); const cutW = Math.abs(dx), sgn = Math.sign(dx); nx = prev.x + dx / 2; const cut = slab(cutW, G.band); cut.position.set(nx + sgn * (ov / 2 + cutW / 2), y, 0); scene.add(cut); FALL.push({ o: cut, vy: 0, vx: sgn * 1.2, r: sgn * -1.6, t: 2.2 }); blip(260, 140, 0.18, "square", 0.06); buzz(12); }
     scene.remove(G.cur); G.cur.geometry.dispose(); const o = slab(nw, G.band); o.position.set(nx, y, 0); scene.add(o); G.stack.push({ x: nx, w: nw, o }); G.w = nw; G.n++;
     $("floors").textContent = `🏢 ${G.n}층`; $("time").textContent = G.n; if (G.n > best()) $("best").textContent = `최고 ${G.n}층`;
-    if (G.n % 5 === 0 && G.n <= 60) { const Y = YEARS[Math.min(YEARS.length - 1, G.n / 5 - 1)]; story(Y[0], Y[1]); }
+    if (EVF[G.n]) story(EVF[G.n][0], EVF[G.n][1]);
     if (G.n === 60) { confetti(); const el = $("cele"); el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); sparkle(nx, y, nw); sparkle(nx, y + 1, nw); blip(990, 1480, 0.25, "sine", 0.1); setTimeout(() => blip(1320, 1980, 0.25, "sine", 0.08), 160); }   /* 60 floors: 금호건설 60주년 축하, with confetti */
     if (G.n % 10 === 0 && G.n < TOP) { pop(`${G.n}층 돌파!`, true); }
     if (G.n >= TOP) { win(); return; }
@@ -4027,7 +4029,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   function showOver() { const el = $("over"), b = best(), nb = G.n > b; if (nb) { try { localStorage.setItem("kumhoTowerBest", String(G.n)); } catch (e) {} }
     el.querySelector(".t").textContent = G.n >= TOP ? "🚀 100층 완성! 우주까지 닿은 금호 타워" : G.n >= 90 ? "우주가 코앞이에요!" : G.n >= 60 ? "🎉 60층 돌파! 금호건설 60주년" : G.n >= 20 ? "멋진 아테라 타워!" : "공사 끝!";
     el.querySelector(".big").textContent = `${G.n}층`;
-    el.querySelector(".s").innerHTML = (nb ? '<span class="nb">🎉 내 최고 기록!</span><br>' : `내 최고 ${Math.max(b, G.n)}층<br>`) + `PERFECT ${G.perf}번` + (G.n >= 5 ? ` · ${YEARS[Math.min(YEARS.length - 1, Math.floor(G.n / 5) - 1)][0]}까지 쌓았어요` : "");
+    el.querySelector(".s").innerHTML = (nb ? '<span class="nb">🎉 내 최고 기록!</span><br>' : `내 최고 ${Math.max(b, G.n)}층<br>`) + `PERFECT ${G.perf}번` + (G.n >= 1 ? ` · ${1967 + G.n}년까지 쌓았어요` : "");
     $("save").hidden = G.n < 1; $("sv").disabled = false; $("sv").textContent = "🏆 기록 남기기"; G.saved = G.n; el.hidden = false; $("best").textContent = `최고 ${Math.max(b, G.n)}층`; hofPull(); }
   /* the tower's own hall of fame (g=tower): the highest towers first */
   /* the tower's hall of fame is now the 아테라 타운 ranking (kr.js): one record per name and PIN */
