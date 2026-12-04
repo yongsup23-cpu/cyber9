@@ -4043,7 +4043,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: sg, transparent: true })); pl.position.set(0, 2.9, 0.05); sgn.add(pl);
       SLICK.push([s0 - 2, s0 + len + 2]); }); }
   // ---- jump ramps on the middle of the road, and a half-pipe whose walls the bus can ride up ----
-  const RAMPS = [320, 720, 1067].map((s0) => ({ s: M(s0), done: false })), PIPE = [M(752), M(823)], PR = 3.6, PE = RW / 2 - 0.4, XCOINS = [];   /* PE: where the pipe wall starts to curve up, PR its radius */
+  const RAMPS = [320, 720, 1067].map((s0) => ({ s: M(s0), done: false })).concat([{ s: LEN - 90, done: false }]),   /* v723: one more ramp in the middle of the road near the finish */ PIPE = [M(752), M(823)], PR = 3.6, PE = RW / 2 - 0.4, XCOINS = [];   /* PE: where the pipe wall starts to curve up, PR its radius */
   { const rt = tex(256, 128, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#1d1d1d" : "#ffd23f"; c.beginPath(); c.moveTo(i * 32 - 32, h); c.lineTo(i * 32, h); c.lineTo(i * 32 + 64, 0); c.lineTo(i * 32 + 32, 0); c.fill(); } }), rm = toon(rt), sm = toon(null, 0x3a3f48);
     RAMPS.forEach((r) => { const f = at(r.s), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g);
       const L = 5, Hh = 1.1, W = 5.2, geo = new THREE.BufferGeometry(), v = [-W / 2, 0, -L, W / 2, 0, -L, W / 2, Hh, 0, -W / 2, Hh, 0, -W / 2, 0, 0, W / 2, 0, 0];   /* a wedge rising to its lip at s */
@@ -4068,7 +4068,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       CROSS.push({ s: s0, g, m, star, ph: i * 2.1, sp: star ? 0.9 : 0.7 + i * 0.1, u: 0, hit: 0 }); }); }
   // ---- 금호 since 1946: boards along the road, read as you drive past ----
   const HIST = [["1946", "광주택시 창업", "택시 두 대로 금호의 첫걸음"], ["1948", "광주여객 설립", "택시 다음은 버스! 목탄 버스로 달렸어요"], ["1956", "디젤엔진 버스", "국내 최초로 디젤엔진을 들여왔어요"], ["1960", "타이어 생산 시작", "금호가 타이어를 직접 만들기 시작"],
-    ["1970", "고속버스 출발", "서울–대전 고속버스 · 거북이 로고 등장"], ["1972", "광주고속", "광주여객이 광주고속으로"], ["1978", "금호건설 출범", "건설 사업을 시작했어요"], ["1988", "하늘길을 열다", "아시아나항공 · 첫 주거 브랜드 금호타운"],
+    ["1970", "고속버스 출발", "서울–대전 고속버스 · 거북이 로고 등장"], ["1972", "광주고속", "광주여객이 광주고속으로"], ["1978", "금호건설", "금호가 인수한 건설사가 금호건설로"], ["1988", "하늘길을 열다", "아시아나항공 · 첫 주거 브랜드 금호타운"],
     ["1992", "금호고속 · 터미널", "광주종합버스터미널(지금의 유·스퀘어)"], ["2001", "인천국제공항", "금호건설이 지은 하늘의 관문"], ["2006", "창립 60주년", "60년을 달려온 금호"], ["2021", "금호건설", "금호산업이 금호건설로"],
     ["2024", "아테라 탄생", "예술·대지·시대를 담은 새 주거 브랜드"], ["2026", "금호 80주년", "택시 두 대에서 시작한 80년"]];
   const HS = HIST.map((h, i) => ({ s: 40 + i * (LEN - 70) / HIST.length, h, shown: false }));
@@ -4131,7 +4131,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   addEventListener("resize", resize); resize();
   function frame() { if (window.__leaving) return; requestAnimationFrame(frame); const dt = Math.min(0.05, ck.getDelta()); if (document.hidden) return; const now = performance.now();
     if (G.st === "count") { const left = 3 - (now - G.cd) / 1000, k = Math.ceil(left), el = $("count"); el.hidden = false; const txt = k > 0 ? String(k) : "GO!"; if (el.dataset.k !== txt) { el.dataset.k = txt; el.querySelector("b").textContent = txt; blip(k > 0 ? 660 : 990, k > 0 ? 660 : 1480, 0.15, "sine", 0.1); } if (left < -0.5) { el.hidden = true; G.st = "run"; G.t0 = now; G.t = 0; } }
-    SLIDERS.forEach((o) => { o.u = Math.sin(now / 1000 * o.sp + o.ph) * (RW / 2 - 2.0); o.bar.position.x = -o.u; });
+    SLIDERS.forEach((o) => { o.u = Math.sin(now / 1000 * o.sp + o.ph) * (RW / 2 - 2.0); o.bar.position.x = -o.u; o.bar.position.y = Math.max(hAt(o.s, o.u - 1.7), hAt(o.s, o.u + 1.7)); });   /* v723: on a banked bend the barrier rides the road's slope instead of sinking into it */
     CROSS.forEach((o) => { const nu = Math.sin(now / 1000 * o.sp + o.ph) * (RW / 2 + 2), du = nu - o.u; o.u = nu; const y = hAt(o.s, o.u); o.m.position.x = -o.u; if (o.star) { o.m.position.y = y + 1.5 + Math.sin(now / 250 + o.ph) * 0.25; o.m.rotation.y += dt * 3; } else { o.m.position.y = y + 0.95; o.m.rotation.z += du / 0.95; } });   /* the bar's local x runs opposite to the road's right-hand u */
     if (G.st === "run") { G.t += dt; G.boost -= dt; G.slow -= dt; const onWall = G.ph > 0.6, want = (G.slow > 0 ? VSLOW : G.boost > 0 ? VBOOST : VMAX) + (onWall ? Math.min(9, G.ph * 4) : 0);   /* up the pipe wall the bus picks up speed */ G.v += (want - G.v) * Math.min(1, dt * (G.slow > 0 ? 5 : G.boost > 0 ? 2.2 : 0.9));   /* heavier: it takes longer to get going */
       const sm = Math.max(0, G.s), air = G.y > 0.05, inPipe = sm > PIPE[0] - 4 && sm < PIPE[1] + 4; G.slick = !air && SLICK.some(([a, b]) => sm > a && sm < b);

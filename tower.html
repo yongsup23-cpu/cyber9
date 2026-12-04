@@ -3953,7 +3953,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const slab = (w, band) => { const g = new THREE.BoxGeometry(w, FH, D); const o = new THREE.Mesh(g, floorMats(w, band)); o.castShadow = true; o.receiveShadow = true; const ol = new THREE.Mesh(g, OUTM); ol.scale.set(1 + 0.04 / w, 1.02, 1.01); o.add(ol); return o; };
   // the base: a lobby storey in navy with the ARTERA name, set into the plaza
   { const lt = tex(512, 128, (g, w, h) => { g.fillStyle = "#1d2a5a"; g.fillRect(0, 0, w, h); g.fillStyle = "#f28a3b"; g.fillRect(0, h - 12, w, 12); g.fillStyle = "#ffffff"; g.font = `900 54px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("ARTERA", w / 2, h / 2 - 4); });
-    const sm = toon(null, 0x1d2a5a), base = new THREE.Mesh(new THREE.BoxGeometry(W0 + 0.6, 1.2, D + 0.6), [sm, sm, TOPM, sm, toon(lt), toon(lt)]); base.position.set(0, 0.6, 0); base.castShadow = base.receiveShadow = true; scene.add(base); }
+    const sm = toon(null, 0x1d2a5a), base = new THREE.Mesh(new THREE.BoxGeometry((W0 + 0.6) * 1.3, 1.2, (D + 0.6) * 1.3),   /* v722: the lobby storey 30 % larger round (its height stays, so the floors still start at 1.2 m) */ [sm, sm, TOPM, sm, toon(lt), toon(lt)]); base.position.set(0, 0.6, 0); base.castShadow = base.receiveShadow = true; scene.add(base); }
 
   // ---- the tower crane: a lattice mast behind the building, a jib across the top, a trolley and hook that carry the floor ----
   const CR = new THREE.Group(); scene.add(CR);
@@ -3973,7 +3973,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   // ---- 쿠모 on the plaza, cheering the building on ----
   const K = { obj: null, mix: null, idle: null, run: null, hop: 0 };
   if (THREE.GLTFLoader) { const L = new THREE.GLTFLoader(); if (window.MeshoptDecoder && L.setMeshoptDecoder) L.setMeshoptDecoder(window.MeshoptDecoder);
-    L.load("assets/character.glb?v=4", (g) => { const o = g.scene; o.scale.setScalar(1.15); o.position.set(4.4, 0, 4.2); o.rotation.y = -0.5; o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; const mp = m.material && m.material.map; m.material = new THREE.MeshLambertMaterial({ map: mp, emissive: 0xffffff, emissiveMap: mp, emissiveIntensity: 0.3, skinning: true }); } }); scene.add(o); K.obj = o;
+    L.load("assets/character.glb?v=4", (g) => { const o = g.scene; o.scale.setScalar(1.15); o.position.set(5.0, 0, 4.7); o.rotation.y = -0.5; o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; const mp = m.material && m.material.map; m.material = new THREE.MeshLambertMaterial({ map: mp, emissive: 0xffffff, emissiveMap: mp, emissiveIntensity: 0.3, skinning: true }); } }); scene.add(o); K.obj = o;
       K.mix = new THREE.AnimationMixer(o); const id = g.animations.find((c) => /idle/i.test(c.name)) || g.animations[0]; if (id) { K.idle = K.mix.clipAction(id); K.idle.play(); }
       const bt = tex(64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,0.5)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
       const bl = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false })); bl.rotation.x = -Math.PI / 2; bl.position.set(4.4, 0.02, 4.2); bl.renderOrder = 3; scene.add(bl); }, undefined, () => {}); }
