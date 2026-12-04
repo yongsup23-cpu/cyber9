@@ -40,7 +40,7 @@
 #pad .lr{display:flex;gap:14px}#pad #bj{width:76px;height:76px;font-size:26px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(227,52,58,.5)}#pad #bj small{font-size:11px;font-weight:800}
 #turbo{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:6;font:900 54px/1 inherit;font-family:inherit;color:#fff;text-shadow:0 0 18px #ff3b3b,0 4px 0 #b3121a;opacity:0;pointer-events:none;letter-spacing:.06em}#turbo.on{animation:tb 1.2s ease-out forwards}@keyframes tb{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}</style>
-<script src="kr.js?v=19"></script>
+<script src="kr.js?v=20"></script>
 </head>
 <body>
 <canvas id="stage"></canvas>
@@ -50,7 +50,7 @@
 <div id="story"></div><div id="turbo">⚡ TURBO</div><div id="speedfx"></div><div id="pad"><button type="button" id="bj">⇧<small>점프</small></button><span class="lr"><button type="button" id="bl">◀</button><button type="button" id="br">▶</button></span></div>
 <div id="count" hidden><b>3</b><i>한 바퀴 타임어택!</i></div>
 <div class="pnl" id="start" hidden><div class="card"><div class="k">KUMHO EXPRESS RACE</div><h1>금호고속 레이스</h1><p class="lead">미니버스로 트랙 한 바퀴,<br>가장 빨리 돌아 보세요!</p>
-<ul class="rules"><li>버스는 저절로 달려요. <b>좌우</b>만 움직이세요</li><li>동전을 먹으면 기록이 줄어요 <span>(금 0.1초 · 은 0.5초 · 빨강 1초+터보)</span></li><li>점프대 끝에서 <b>점프 버튼</b>(Shift)을 누르면 멀리 날아요</li><li>커브에서 한쪽 키를 누른 채 <b>반대쪽 키를 톡</b> → 드리프트 부스터</li><li>콘·바리케이드·공·별에 부딪히면 빙글 돌아요</li></ul>
+<ul class="rules"><li>버스는 저절로 달려요. <b>좌우</b>만 움직이세요</li><li>동전을 먹으면 기록이 줄어요 <span>(금 0.1초 · 은 0.5초 · 빨강 1초+터보)</span></li><li>점프대 끝에서 <b>점프 버튼</b>(Shift)을 누르면 멀리 날아요</li><li>커브에서 한쪽 키를 누른 채 <b>반대쪽 키를 꾹(0.2초)</b> → 드리프트 부스터</li><li>콘·바리케이드·공·별에 부딪히면 빙글 돌아요</li></ul>
 <button type="button" id="goBtn">▶ 출발!</button><button type="button" class="g" id="exit2">나가기</button></div></div>
 <div class="pnl" id="over" hidden><div class="card"><h1 id="oT"></h1><div class="big" id="oBig"></div><p class="s" id="oS"></p>
 <div class="save" id="save" hidden><input id="ini" maxlength="3" placeholder="ABC" autocomplete="off"><button type="button" id="sv">등록</button></div>
@@ -3903,7 +3903,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
    cones on the road slow you down. The time goes to the same hall of fame as before (TOP 10, initials). */
 (function () {
   const $ = (id) => document.getElementById(id), FONT = '"Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
-  const API = "https://script.google.com/macros/s/AKfycbwMCh9hzWRZcOjcRXrBCIHcbOruvlxvOh_oyTPIGpEXcFCuann-MsQBn-kpmi_6K1a44A/exec", GOAL = 80, TMAX = 300;
+  const API = "https://script.google.com/macros/s/AKfycbz6OXyGmOyKUvw1JSYKNL8EUzGkhJskIlXFhlLXntplDB4PuVEj-cIfYZuWeVtrvAog0w/exec", GOAL = 80, TMAX = 300;
   const appleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const canvas = $("stage"), renderer = new THREE.WebGLRenderer({ canvas, antialias: !appleTouch }); { const IOSP = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); if (IOSP) { window.addEventListener("unload", () => {}); window.addEventListener("pagehide", () => { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }); } }   /* iPhone/iPad: never keep this page in the back-forward cache, and free its 3D memory the moment it is left, so the next page (park ↔ game) has room */
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) ? 1.25 : innerWidth < 900 ? 1.5 : 1.75));   /* iPhone/iPad: a lighter drawing buffer */ renderer.outputEncoding = THREE.sRGBEncoding;
@@ -3924,11 +3924,11 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const sun = new THREE.DirectionalLight(0xfff1dc, 0.75); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 }); sun.shadow.bias = -0.0006; scene.add(sun); scene.add(sun.target);
 
   // ---- the loop: a rounded course through the toy town ----
-  const SC = 1.8, CP = [[0, 70], [70, 66], [110, 30], [104, -30], [70, -62], [10, -58], [-28, -86], [-90, -70], [-112, -20], [-96, 34], [-50, 62]].map(([x, z]) => new THREE.Vector3(x * SC, 0, z * SC));   /* the loop, 80 % longer than the first one */
+  const SC = 2.16, CP = [[0, 70], [70, 66], [110, 30], [104, -30], [70, -62], [10, -58], [-28, -86], [-90, -70], [-112, -20], [-96, 34], [-50, 62]].map(([x, z]) => new THREE.Vector3(x * SC, 0, z * SC));   /* the loop, 80 % longer than the first one — and since v710 another 20 % (SC 1.8 → 2.16) */
   /* three left–right zigzags (chicanes) cut into the loop: the old line is offset sideways in each window, and every feature placed
      on the old line (given in its old distances) is moved to the same spot on the new one through M() */
   const curve0 = new THREE.CatmullRomCurve3(CP, true, "centripetal", 0.5); curve0.arcLengthDivisions = 4000; const L0 = curve0.getLength();
-  const CHI = [[30, 115, -9], [168, 296, 12], [404, 488, -10]];   /* old start, old end, sideways swing (m; < 0 = left first) */
+  const CHI = [[36, 138, -9], [202, 355, 12], [485, 586, -10]];   /* v710: windows ×1.2 with the longer loop */   /* old start, old end, sideways swing (m; < 0 = left first) */
   const N0 = 1500, CPN = [], OS = [], NSD = [0];
   for (let i = 0; i < N0; i++) { const so = (i / N0) * L0, uu = so / L0, p = curve0.getPointAt(uu), t = curve0.getTangentAt(uu), n = new THREE.Vector3(-t.z, 0, t.x).normalize(); let w = 0;
     CHI.forEach(([a, b, A]) => { if (so > a && so < b) { const x = (so - a) / (b - a); w += A * Math.sin(2 * Math.PI * x) * (1 - Math.cos(2 * Math.PI * x)) / 2 * 1.54; } });
@@ -4031,13 +4031,13 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   // ---- barricades that slide from side to side, and slippery stretches ----
   const SLIDERS = [], SLICK = [];
   { const bt = tex(256, 64, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#e3343a"; c.beginPath(); c.moveTo(i * 32, h); c.lineTo(i * 32 + 32, h); c.lineTo(i * 32 + 64, 0); c.lineTo(i * 32 + 32, 0); c.fill(); } }), bm = toon(bt), lg = toon(null, 0x2a2f45);
-    [666, 846, 1008].map(M).forEach((s0, i) => { if (s0 > LEN - 40) return; const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g);
+    [799, 1015, 1210].map(M).forEach((s0, i) => { if (s0 > LEN - 40) return; const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g);
       const bar = new THREE.Group(); g.add(bar); add(new THREE.BoxGeometry(3.4, 0.7, 0.25), [bm, bm, lg, lg, bm, bm], 0, 0.9, 0, bar); [-1.4, 1.4].forEach((x) => add(new THREE.BoxGeometry(0.16, 0.9, 0.7), lg, x, 0.45, 0, bar));
       SLIDERS.push({ s: s0, g, bar, ph: i * 1.7, sp: 1.3 + (i % 3) * 0.35, u: 0, hit: 0 }); });
     const it = tex(256, 256, (c, w, h) => { c.clearRect(0, 0, w, h); const gr = c.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); gr.addColorStop(0, "rgba(120,200,255,.85)"); gr.addColorStop(0.7, "rgba(150,215,255,.55)"); gr.addColorStop(1, "rgba(150,215,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
       c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 4; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(40 + i * 28, 70 + (i % 2) * 40); c.lineTo(70 + i * 26, 110 + (i % 3) * 30); c.stroke(); } });
     const sg = tex(256, 256, (c, w, h) => { c.fillStyle = "#ffd23f"; c.beginPath(); c.moveTo(w / 2, 12); c.lineTo(w - 12, h - 20); c.lineTo(12, h - 20); c.closePath(); c.fill(); c.strokeStyle = "#1d1d1d"; c.lineWidth = 10; c.stroke(); c.fillStyle = "#1d1d1d"; c.font = `900 60px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("미끄럼", w / 2, h * 0.64); });
-    [540, 927].map(M).forEach((s0) => { if (s0 > LEN - 60) return; const len = 26;
+    [648, 1112].map(M).forEach((s0) => { if (s0 > LEN - 60) return; const len = 26;
       for (let k = 0; k < len; k += 6.5) { const f = at(s0 + k), p = new THREE.Mesh(new THREE.PlaneGeometry(RW * 0.95, 8), new THREE.MeshBasicMaterial({ map: it, transparent: true, depthWrite: false })); p.rotation.order = "YXZ"; p.rotation.y = Math.atan2(f.t.x, f.t.z); p.rotation.x = -Math.PI / 2; p.position.set(f.p.x, 0.06, f.p.z); scene.add(p); }
       const f0 = at(s0 - 14), sgn = new THREE.Group(); sgn.position.copy(f0.p).addScaledVector(f0.n, RW / 2 + 2.2); sgn.rotation.y = Math.atan2(f0.t.x, f0.t.z) + Math.PI; scene.add(sgn); add(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 8), toon(null, 0x9aa3b5), 0, 1.3, 0, sgn);
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: sg, transparent: true })); pl.position.set(0, 2.9, 0.05); sgn.add(pl);
@@ -4064,7 +4064,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const CROSS = []; { const bt = tex(256, 128, (c, w, h) => { ["#e3343a", "#ffffff", "#1f6fd1", "#ffffff", "#ffd23f", "#ffffff"].forEach((col, i) => { c.fillStyle = col; c.fillRect(i * w / 6, 0, w / 6 + 1, h); }); }), bm = toon(bt);
     const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.42 : 1, a = Math.PI / 2 + i * Math.PI / 5; if (i) sh.lineTo(Math.cos(a) * r, Math.sin(a) * r); else sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } sh.closePath();
     const sgeo = new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 2 }); sgeo.center(); const sm = toon(null, 0xffc928), bg = new THREE.SphereGeometry(0.95, 20, 14);
-    [150, 1102, 500, 975].map(M).forEach((s0, i) => { const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g); const star = i % 2 === 1, m = new THREE.Mesh(star ? sgeo : bg, star ? sm : bm); m.castShadow = true; g.add(m);
+    [180, 1322, 600, 1170].map(M).forEach((s0, i) => { const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g); const star = i % 2 === 1, m = new THREE.Mesh(star ? sgeo : bg, star ? sm : bm); m.castShadow = true; g.add(m);
       CROSS.push({ s: s0, g, m, star, ph: i * 2.1, sp: star ? 0.9 : 0.7 + i * 0.1, u: 0, hit: 0 }); }); }
   // ---- 금호 since 1946: boards along the road, read as you drive past ----
   const HIST = [["1946", "광주택시 창업", "택시 두 대로 금호의 첫걸음"], ["1948", "광주여객 설립", "택시 다음은 버스! 목탄 버스로 달렸어요"], ["1956", "디젤엔진 버스", "국내 최초로 디젤엔진을 들여왔어요"], ["1960", "타이어 생산 시작", "금호가 타이어를 직접 만들기 시작"],
@@ -4106,7 +4106,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off); };
   hold("bl", "l"); hold("br", "r"); if ($("bj")) hold("bj", "j");
   canvas.addEventListener("pointerdown", (e) => { if (G.st !== "run" || e.pointerType === "mouse") return; const k = e.clientX < innerWidth / 2 ? "l" : "r", id = e.pointerId; key[k] = true; const up = (u) => { if (u.pointerId !== id) return; key[k] = false; removeEventListener("pointerup", up); removeEventListener("pointercancel", up); }; addEventListener("pointerup", up); addEventListener("pointercancel", up); });   /* each finger lets go only its own side */
-  function reset() { G.s = 0; G.u = 0; G.v = 0; G.got = 0; G.t = 0; G.slow = 0; G.lap = 0; G.boost = 0; G.uv = 0; G.y = 0; G.vy = 0; G.bonus = 0; G.ph = 0; G.pitch = 0; G.roll = 0; G.spin = 0; G.spinV = 0; G.wallT = 0; G.drift = 0; G.dAng = 0; G.dDir = 0; G.hL = 0; G.hR = 0; G.pL = false; G.pR = false; RAMPS.forEach((r) => { r.done = false; }); HS.forEach((o) => { o.shown = false; }); SLIDERS.forEach((o) => { o.hit = 0; }); COINS.forEach((c) => { c.got = false; c.g.visible = true; c.g.scale.setScalar(c.v > 1 ? 0.85 : 0.68); }); CONES.forEach((c) => { c.hit = 0; c.g.rotation.set(0, 0, 0); }); hud(); }
+  function reset() { G.s = 0; G.u = 0; G.v = 0; G.got = 0; G.t = 0; G.slow = 0; G.lap = 0; G.boost = 0; G.uv = 0; G.y = 0; G.vy = 0; G.bonus = 0; G.ph = 0; G.pitch = 0; G.roll = 0; G.spin = 0; G.spinV = 0; G.wallT = 0; G.drift = 0; G.dAng = 0; G.dDir = 0; G.rArm = false; G.lArm = false; G.hL = 0; G.hR = 0; G.pL = false; G.pR = false; RAMPS.forEach((r) => { r.done = false; }); HS.forEach((o) => { o.shown = false; }); SLIDERS.forEach((o) => { o.hit = 0; }); COINS.forEach((c) => { c.got = false; c.g.visible = true; c.g.scale.setScalar(c.v > 1 ? 0.85 : 0.68); }); CONES.forEach((c) => { c.hit = 0; c.g.rotation.set(0, 0, 0); }); hud(); }
   function start() { reset(); $("start").hidden = true; $("over").hidden = true; G.st = "count"; G.cd = performance.now(); }
   function hud() { $("n").textContent = G.got; $("tm").textContent = Math.max(0, G.t - G.bonus).toFixed(1); $("prog").style.width = Math.min(100, Math.max(0, G.s) / LEN * 100) + "%"; }
   function finish(win) { G.st = "end"; const tm = Math.round(Math.max(5, Math.min(G.t, TMAX) - G.bonus) * 100) / 100;   /* the coins' seconds come off the lap time */ if (win) { try { sessionStorage.setItem("kumhoCgGot", "1"); } catch (e) {} [880, 1100, 1320, 1760].forEach((f, i) => setTimeout(() => blip(f, f * 1.5, 0.22, "sine", 0.1), i * 130)); buzz([40, 30, 80]); }
@@ -4137,8 +4137,10 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       const sm = Math.max(0, G.s), air = G.y > 0.05, inPipe = sm > PIPE[0] - 4 && sm < PIPE[1] + 4; G.slick = !air && SLICK.some(([a, b]) => sm > a && sm < b);
       G.cT = (G.cT || 0) + dt; if (G.pL && !key.l) { G.lRel = G.cT; G.lDur = G.hL || 0; } if (G.pR && !key.r) { G.rRel = G.cT; G.rDur = G.hR || 0; }   /* when a side was let go, and how long it had been held */
       G.hL = key.l && !key.r ? (G.hL || 0) + dt : key.l ? G.hL || 0 : 0; G.hR = key.r && !key.l ? (G.hR || 0) + dt : key.r ? G.hR || 0 : 0;   /* how long one side has been held on its own */
-      if (!(G.drift > 0) && !air && G.v > 10) { const rT = key.r && !G.pR, lT = key.l && !G.pL;   /* drift: hold one way through the bend, then tap the other way once — with both thumbs, or rolling one thumb straight across (let go and tap within 0.35 s) */
-        if (rT && ((key.l && G.hL > 0.6) || (G.cT - (G.lRel || -9) < 0.35 && G.lDur > 0.6))) driftGo(-1); else if (lT && ((key.r && G.hR > 0.6) || (G.cT - (G.rRel || -9) < 0.35 && G.rDur > 0.6))) driftGo(1); }
+      if (!(G.drift > 0) && !air && G.v > 10) { const rP = key.r && !G.pR, lP = key.l && !G.pL;   /* v710: the other key is no longer a tap: it is armed when pressed, and the drift comes once it has been held 0.2 s */
+        if (rP) { G.rArm = (key.l && G.hL > 0.6) || (G.cT - (G.lRel || -9) < 0.35 && G.lDur > 0.6); G.rDn = G.cT; } if (lP) { G.lArm = (key.r && G.hR > 0.6) || (G.cT - (G.rRel || -9) < 0.35 && G.rDur > 0.6); G.lDn = G.cT; }
+        if (!key.r) G.rArm = false; if (!key.l) G.lArm = false; const rT = G.rArm && G.cT - G.rDn >= 0.2, lT = G.lArm && G.cT - G.lDn >= 0.2; if (rT) G.rArm = false; if (lT) G.lArm = false;   /* drift: hold one way through the bend, then tap the other way once — with both thumbs, or rolling one thumb straight across (let go and tap within 0.35 s) */
+        if (rT) driftGo(-1); else if (lT) driftGo(1); }
       G.pL = key.l; G.pR = key.r;
       if (G.drift > 0) { G.drift -= dt; G.dAng += (G.dDir * 0.55 - G.dAng) * Math.min(1, dt * 7); puff(dt); if (G.drift <= 0) { G.boost = Math.max(G.boost, 1.8); G.v = Math.max(G.v, VBOOST); turbo(); pop("💨 드리프트 부스터!", true); buzz([30, 20, 60]); } } else G.dAng *= Math.max(0, 1 - dt * 6);
       const sd = G.drift > 0 ? G.dDir : (key.r ? 1 : 0) - (key.l ? 1 : 0); G.steer += (sd - G.steer) * Math.min(1, dt * (G.slick ? 1.6 : 4));
