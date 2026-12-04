@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v715 · 2026.12.04</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v717 · 2026.12.04</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -8432,7 +8432,8 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
             if (!fm.map) { const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; fm.map = t; fm.color.set(0xffffff); fm.needsUpdate = true; } else fm.map.needsUpdate = true; };
           paint(null); { const im = new Image(); im.onload = () => paint(im); im.src = R("assets/park-map.jpg") + "?v=14"; }
           const pk = new THREE.Mesh(new THREE.BoxGeometry(W + 0.5, H + 0.5, 0.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(0, Y, 0.2); pk.userData.idx = "mapSign"; pk.userData.ms = { x: LX, z: LZ, r: RY, hint }; G.add(pk); pickables.push(pk); };
-          mapSign(16, -18.6, -0.3, false, true);   /* on the lamp post just inside the park, right of the walk in from the street */
+          mapSign(17.6, -5.9, 0, true, true);   /* v717: moved beside the park's way in from the zebra crossing (just right of the opening, behind the hedge, so the way in stays clear) (it hung on the lamp post at 16, -18.6), on a post of its own, facing the street */
+          { const ap = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.15, 4.6), PAVE_M); ap.position.set(15.2, 0.076, -5.8); ap.receiveShadow = true; world.add(ap); }   /* a short apron of the same grey block paving as the archive's pavement, half its width, from the kerb into the gap in the hedge */
           mapSign(65.2, -27.5, 0, true, false); }   /* and on a post of its own beside the homepage fingerpost (61.5, -27.5) */
         // ===== ARTSIS: the park as Kumho's landscape brand (art + oasis) — the spaces of the attached landscape guide =====
         // Each space is built at its authored place inside its own group (moved by ZOFF), on a floor painted like its master plan.
@@ -12679,7 +12680,8 @@ function fzList() { const L = [{ k: "park", x: 57.8, z: -45.5, y: 0.02, ry: 0, s
     if (!G || GIRL.talk) return; GIRL.talk = true;
     const pick = () => { GIRL.talk = false; const G2 = OUT.gb; if (!G2) return; const el = G2.box(`<h3>아라</h3><div class="note" style="font-size:15px;color:#f3e6c4">지금 축하 글 남겨 볼래?</div><div class="row"><button type="button" class="p a1">✍ 축하 글 남기기</button>${G2.touchDev && G2.touchDev() ? "" : '<button type="button" class="a3">벽 전체 보기</button>'}<button type="button" class="a2">다음에</button></div>`);
       el.querySelector(".a1").onclick = () => G2.write(); const a3 = el.querySelector(".a3"); if (a3) a3.onclick = () => { el.hidden = true; G2.wall(); }; el.querySelector(".a2").onclick = () => { el.hidden = true; }; };
-    const go = () => npcSay(["야, 쿠모! 금호 80주년 축하 글 남겨 봤어?", "아카이브 벽 전체가 ‘축하의 벽’이야. 벽의 칸을 누르면 그 글을 크게 볼 수 있어. 컴퓨터에서는 벽 전체를 한눈에 볼 수도 있어.", "금빛 점이 반짝이는 빈 칸을 골라 구글 계정으로 로그인하고 이름이랑 축하 글을 쓰면, 그 칸에 황금 글씨로 새겨져! 정류장 유리의 안내판으로도 쓸 수 있어.", "아, 그리고 아테라 타운 활동은 모두 점수로 모여서 순위판에 나와! 축하 글을 쓸 때 순위 이니셜과 비밀번호를 넣으면 20점이 더해져."], pick, "아라");
+    const hi = (() => { try { if (sessionStorage.getItem("kumhoAraHi")) return []; sessionStorage.setItem("kumhoAraHi", "1"); } catch (e) {} return ["안녕? 쿠모. 여기는 아테라 타운이야. 금호의 모든 것이 있지. 천천히 구경해 봐."]; })();   /* v716: the first chat of the visit opens with a hello */
+    const go = () => npcSay([...hi, "쿠모! 금호 80주년 축하 글 남겨 봤어?", "아카이브 벽 전체가 ‘축하의 벽’이야. 벽의 칸을 누르면 그 글을 크게 볼 수 있어. 컴퓨터에서는 벽 전체를 한눈에 볼 수도 있어.", "금빛 점이 반짝이는 빈 칸을 골라 구글 계정으로 로그인하고 이름이랑 축하 글을 쓰면, 그 칸에 황금 글씨로 새겨져! 정류장 유리의 안내판으로도 쓸 수 있어.", "아, 그리고 아테라 타운 활동은 모두 점수로 모여서 순위판에 나와! 축하 글을 쓸 때 순위 이니셜과 비밀번호를 넣으면 20점이 더해져."], pick, "아라");
     if (araFourth()) { talkMove(G, 2.2, () => npcSay([ARA4], () => { GIRL.talk = false; }, "아라")); return; }
     talkMove(G, 2.2, go); }
   function girlTalk2() { const G = GIRL2.g, qd = $("quizDlg"), nd = $("npcDlg"), qOpen = qd && !qd.hidden; if (GIRL2.talk && !qOpen && (!nd || nd.hidden)) GIRL2.talk = false;   /* 아라 by the wish fountain: her quiz, as it always was */
