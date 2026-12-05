@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1220;font-family:"N
 #menu button.f{background:#1d2a5a}#mBest{font-size:13px;color:#8a6a2a;margin-top:6px}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}
 </style>
-<script src="kr.js?v=22"></script>
+<script src="kr.js?v=21"></script>
 </head>
 <body>
 <canvas id="stage"></canvas>
@@ -3918,7 +3918,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const SUNDIR = new THREE.Vector3(-0.45, 0.8, 0.35).normalize();
 
   // ---- the circuit: a closed curve, 14 m of asphalt, kerbs, a strip of grass, then the barriers ----
-  const CP = [[0, 0], [260, 0], [370, 30], [410, 120], [360, 210], [250, 230], [190, 300], [210, 400], [130, 480], [-20, 470], [-110, 400], [-120, 300], [-230, 260], [-330, 200], [-350, 100], [-270, 30], [-150, 0]];
+  const CP = [[0, 0], [200, 0], [260, -20], [300, 10], [290, 70], [330, 120], [420, 110], [470, 160], [440, 240], [360, 250], [320, 300], [360, 370], [300, 440], [200, 420], [160, 360], [90, 380], [40, 450], [-60, 440], [-90, 370], [-40, 320], [-90, 260], [-190, 280], [-260, 220], [-240, 140], [-300, 90], [-260, 30], [-150, 10]];   /* v740: a twistier lap — esses, a chicane, hairpins — after the start straight in front of the archive */
   const curve = new THREE.CatmullRomCurve3(CP.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, "centripetal", 0.5); curve.arcLengthDivisions = 4000;
   const LEN = curve.getLength(), NS = 2400, W = 14, RUN = 9, BAR = W / 2 + RUN;   /* half-widths: road 7 m, the barrier 16 m out */
   const PT = [], TG = [], NR = [], S = [];
@@ -3937,7 +3937,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     g.fillStyle = "#f2f0ea"; g.fillRect(4, 0, 7, h); g.fillRect(w - 11, 0, 7, h); g.fillStyle = "rgba(242,240,234,.85)"; g.fillRect(w / 2 - 3, 0, 6, h * 0.45); }, true);
   ribbon(-W / 2, W / 2, 0.05, new THREE.MeshLambertMaterial({ map: asphalt }), 20);
   const kerbT = tex(64, 64, (g, w, h) => { g.fillStyle = "#d8262c"; g.fillRect(0, 0, w, h / 2); g.fillStyle = "#f6f3ee"; g.fillRect(0, h / 2, w, h / 2); }, true);
-  const bendy = (k) => { let m = 0; for (let j = -30; j <= 30; j += 6) m = Math.max(m, Math.abs(curvAt((k + j + NS) % NS))); return m > 0.07; };
+  const BEND = new Uint8Array(NS); for (let k = 0; k < NS; k++) { let m = 0; for (let j = -30; j <= 30; j += 6) m = Math.max(m, Math.abs(curvAt((k + j + NS) % NS))); BEND[k] = m > 0.07 ? 1 : 0; } const bendy = (k) => !!BEND[k];
   [[W / 2, W / 2 + 1.4], [-W / 2 - 1.4, -W / 2]].forEach(([a, b]) => ribbon(a, b, 0.07, new THREE.MeshLambertMaterial({ map: kerbT }), 4, bendy));   /* red-white kerbs through the bends */
   const verge = tex(128, 128, (g, w, h) => { g.fillStyle = "#4a6d2e"; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { g.fillStyle = `hsla(${80 + Math.random() * 30},${40 + Math.random() * 25}%,${28 + Math.random() * 22}%,.6)`; g.fillRect(Math.random() * w, Math.random() * h, 1, 2 + Math.random() * 3); } }, true);
   [[W / 2, BAR], [-BAR, -W / 2]].forEach(([a, b]) => ribbon(a, b, 0.03, new THREE.MeshLambertMaterial({ map: verge }), 8));
@@ -3961,7 +3961,10 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
 
   // ---- the town's buildings, placed beyond the barriers where the track passes ----
   const solids = [];   // footprints (oriented boxes) the trees keep out of
-  const place = (u, side, off, rot) => { const k = Math.floor(((u % 1) + 1) % 1 * NS), p = PT[k], nr = NR[k], t = TG[k]; const x = p.x + nr.x * side * off, z = p.z + nr.z * side * off; return { x, z, ry: Math.atan2(-nr.x * side, -nr.z * side) + (rot || 0), t, off }; };   /* ry: the building's front (+z local) faces the track */
+  const place = (u, side, off, rot, w, d) => { const k = Math.floor(((u % 1) + 1) % 1 * NS), p = PT[k], nr = NR[k], t = TG[k], ry = Math.atan2(-nr.x * side, -nr.z * side) + (rot || 0); w = w || 20; d = d || 20;
+    const clear = (x, z) => { const c = Math.cos(ry), sn = Math.sin(ry); for (const [a, b] of [[0, 0], [-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2], [0, d / 2], [0, -d / 2], [-w / 2, 0], [w / 2, 0]]) { const X = x + a * c + b * sn, Z = z - a * sn + b * c; if (near2(X, Z) < BAR + 3) return false; } return true; };
+    for (let i = 0; i < 60; i++) { const x = p.x + nr.x * side * off, z = p.z + nr.z * side * off; if (clear(x, z)) break; off += 4; }   /* on a twisty lap a building could reach another part of the track: it steps back until it is clear */
+    return { x: p.x + nr.x * side * off, z: p.z + nr.z * side * off, ry, t, off }; };   /* ry: the building's front (+z local) faces the track */
   const fitText = (g, t, x, y, maxW, px, weight) => { let f = px; g.font = `${weight} ${f}px ${FONT}`; while (g.measureText(t).width > maxW && f > 8) { f -= 2; g.font = `${weight} ${f}px ${FONT}`; } g.fillText(t, x, y); };   /* the words always fit across the board */
   const label = (txt, sub, w, h, bg, fg) => tex(1024, Math.round(1024 * h / w), (g, W2, H2) => { g.fillStyle = bg; g.fillRect(0, 0, W2, H2); g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; fitText(g, txt, W2 / 2, H2 * (sub ? 0.38 : 0.52), W2 * 0.9, Math.round(H2 * (sub ? 0.42 : 0.6)), 900); if (sub) { g.globalAlpha = 0.85; fitText(g, sub, W2 / 2, H2 * 0.78, W2 * 0.9, Math.round(H2 * 0.2), 700); } });
   function group(P) { const g = new THREE.Group(); g.position.set(P.x, 0, P.z); g.rotation.y = P.ry; scene.add(g); return g; }
@@ -3970,7 +3973,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   function sign(g, t, w, h, x, y, z) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); m.position.set(x, y, z); g.add(m); return m; }
 
   // 금호 아카이브: the long dark hall with the gold grid of its photo wall, on the start straight
-  { const P = place(0.035, -1, BAR + 30), g = group(P), WD = 110, H = 16, D = 34;
+  { const P = place(0.035, -1, BAR + 30, 0, 110, 34), g = group(P), WD = 110, H = 16, D = 34;
     const fac = tex(1024, 160, (q, w, h) => { q.fillStyle = "#1c1e22"; q.fillRect(0, 0, w, h); q.strokeStyle = "rgba(201,163,82,.75)"; q.lineWidth = 1.2; for (let x = 4; x < w; x += 13) for (let y = 4; y < h; y += 13) q.strokeRect(x, y, 10, 10); q.fillStyle = "rgba(201,163,82,.9)"; q.fillRect(0, h * 0.62, w, 2); });
     box(g, WD, H, D, [lam(0x1c1e22), lam(0x1c1e22), lam(0x26282c), lam(0x1c1e22), new THREE.MeshLambertMaterial({ map: fac }), lam(0x1c1e22)], 0, H / 2, 0);
     sign(g, label("금호 아카이브", "KUMHO ARCHIVES · 금호 80년의 기록", 26, 4.4, "#14161a", "#d8b66a"), 26, 4.4, 0, H + 2.6, D / 2 - 2).position.z = D / 2 + 0.05;
@@ -3979,7 +3982,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     [-30, 30].forEach((x) => { const L = x < 0 ? ["금호그룹", "80주년", "1946 — 2026", "#c8102e"] : ["금호건설", "60주년", "1967 — 2027", "#1d2a5a"], bt = tex(384, 640, (q, w, h) => { q.fillStyle = L[3]; q.fillRect(0, 0, w, h); q.fillStyle = "#fff"; q.textAlign = "center"; q.textBaseline = "middle"; q.font = `900 76px ${FONT}`; q.fillText(L[0], w / 2, 170); q.font = `900 104px ${FONT}`; q.fillText(L[1], w / 2, 310); q.font = `700 40px ${FONT}`; q.globalAlpha = 0.85; q.fillText(L[2], w / 2, 470); }); sign(g, bt, 6, 10, x, 8, D / 2 + 0.1); });
     solid(P, WD, D); }
   // 유·스퀘어: the terminal's great arch, with buses at its doors
-  { const P = place(0.2, 1, BAR + 40), g = group(P), R = 30, H = 16, mt = lam(0xe9e6df), gl = std(0x7fa7c6, 0.15, 0.6, { transparent: true, opacity: 0.85 });
+  { const P = place(0.2, 1, BAR + 40, 0, 68, 62), g = group(P), R = 30, H = 16, mt = lam(0xe9e6df), gl = std(0x7fa7c6, 0.15, 0.6, { transparent: true, opacity: 0.85 });
     const arc = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 48, 1, true, -Math.PI / 2, Math.PI), new THREE.MeshLambertMaterial({ color: 0xe9e6df, side: THREE.DoubleSide })); arc.position.y = H / 2; arc.rotation.y = Math.PI; arc.castShadow = true; g.add(arc);
     const arcG = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.3, R + 0.3, H * 0.55, 48, 1, true, -Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: 0x7fa7c6, roughness: 0.15, metalness: 0.6, side: THREE.DoubleSide })); arcG.position.y = H * 0.45; arcG.rotation.y = Math.PI; g.add(arcG);
     const roof = new THREE.Mesh(new THREE.CircleGeometry(R, 48, 0, Math.PI), lam(0xcfcac0)); roof.rotation.x = -Math.PI / 2; roof.rotation.z = Math.PI; roof.position.y = H; g.add(roof);
@@ -3988,31 +3991,31 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     for (let i = 0; i < 4; i++) { const b = new THREE.Group(); b.position.set(-24 + i * 16, 0, 9); b.rotation.y = 0.0; g.add(b); box(b, 3, 3.4, 12, lam(0xf3f1ec), 0, 2.1, 0); box(b, 3.05, 1.0, 12.05, lam(0xd8262c), 0, 1.0, 0); box(b, 3.06, 1.0, 9, std(0x22303c, 0.2, 0.5), 0, 2.9, 0.6); }
     solid(P, 2 * R + 8, 2 * R); }
   // 아테라 아파트 단지: white towers with the blue stripe and ARTERA down the side, standing over the forest
-  { const P = place(0.4, 1, BAR + 95), g = group(P), wt = tex(128, 1024, (q, w, h) => { q.fillStyle = "#f2f1ee"; q.fillRect(0, 0, w, h); q.fillStyle = "#b8c4cf"; for (let y = 12; y < h; y += 20) for (let x = 10; x < w - 10; x += 22) q.fillRect(x, y, 14, 10); }), at = tex(128, 1024, (q, w, h) => { q.fillStyle = "#1f3f8a"; q.fillRect(0, 0, w, h); q.save(); q.translate(w / 2, 90); q.rotate(Math.PI / 2); q.fillStyle = "#fff"; q.font = `900 86px ${FONT}`; q.textBaseline = "middle"; q.fillText("ARTERA", 0, 0); q.restore(); });
+  { const P = place(0.4, 1, BAR + 95, 0, 170, 110), g = group(P), wt = tex(128, 1024, (q, w, h) => { q.fillStyle = "#f2f1ee"; q.fillRect(0, 0, w, h); q.fillStyle = "#b8c4cf"; for (let y = 12; y < h; y += 20) for (let x = 10; x < w - 10; x += 22) q.fillRect(x, y, 14, 10); }), at = tex(128, 1024, (q, w, h) => { q.fillStyle = "#1f3f8a"; q.fillRect(0, 0, w, h); q.save(); q.translate(w / 2, 90); q.rotate(Math.PI / 2); q.fillStyle = "#fff"; q.font = `900 86px ${FONT}`; q.textBaseline = "middle"; q.fillText("ARTERA", 0, 0); q.restore(); });
     const wm = new THREE.MeshLambertMaterial({ map: wt }), sm = new THREE.MeshLambertMaterial({ map: at });
     [[-60, 0, 78], [-28, -26, 92], [6, 4, 84], [40, -22, 96], [72, 6, 74], [-6, -56, 88]].forEach(([x, z, h], i) => { const t = new THREE.Group(); t.position.set(x, 0, z); g.add(t); box(t, 18, h, 14, [wm, wm, lam(0xdedad2), wm, wm, wm], 0, h / 2, 0); const st2 = new THREE.Mesh(new THREE.PlaneGeometry(3.6, h - 6), sm); st2.position.set(5.5, h / 2 + 2, 7.05); t.add(st2);
       box(t, 6, 2, 6, lam(0x9aa3ad), -3, h + 1, 0); });
     solid(P, 170, 110); }
   // 금호 타워: the stacked blocks, orange at the foot
-  { const P = place(0.53, -1, BAR + 22), g = group(P); let y = 0; for (let i = 0; i < 12; i++) { const w = 9 - i * 0.25, h = 3.2; box(g, w, h, w, lam(i === 0 ? 0xff7a1a : i % 2 ? 0xf6f2ea : 0xe2dccf), (i % 3 - 1) * 0.35, y + h / 2, 0); y += h; }
+  { const P = place(0.53, -1, BAR + 22, 0, 12, 12), g = group(P); let y = 0; for (let i = 0; i < 12; i++) { const w = 9 - i * 0.25, h = 3.2; box(g, w, h, w, lam(i === 0 ? 0xff7a1a : i % 2 ? 0xf6f2ea : 0xe2dccf), (i % 3 - 1) * 0.35, y + h / 2, 0); y += h; }
     sign(g, label("금호 타워", "KUMHO TOWER", 9, 2.6, "#ff7a1a", "#fff"), 9, 2.6, 0, 1.6, 4.62); solid(P, 12, 12); }
   // 금호도서관: a white stone hall with columns
-  { const P = place(0.64, 1, BAR + 30), g = group(P), st3 = lam(0xeeeae2);
+  { const P = place(0.64, 1, BAR + 30, 0, 54, 34), g = group(P), st3 = lam(0xeeeae2);
     box(g, 50, 14, 30, st3, 0, 7, 0); box(g, 54, 1.4, 34, lam(0xd8d2c6), 0, 14.7, 0); for (let i = 0; i < 8; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.9, 11, 14), lam(0xfaf8f3)); c.position.set(-21 + i * 6, 5.5, 16.5); c.castShadow = true; g.add(c); }
     box(g, 50, 1, 4, lam(0xd8d2c6), 0, 11.5, 16.5); sign(g, label("금호도서관", "KUMHO LIBRARY · 헤리티지북", 22, 3.4, "#24311f", "#f0e6c8"), 22, 3.4, 0, 12.8, 18.6); box(g, 52, 0.6, 6, lam(0xd8d2c6), 0, 0.3, 17);
     solid(P, 54, 34); }
   // 가치체계관: the Artera mark's chevron
-  { const P = place(0.76, -1, BAR + 30), g = group(P), m1 = lam(0x1f3f8a), m2 = lam(0xe9e6df);
+  { const P = place(0.76, -1, BAR + 30, 0, 34, 12), g = group(P), m1 = lam(0x1f3f8a), m2 = lam(0xe9e6df);
     [-1, 1].forEach((sd) => { const b = box(g, 8, 34, 7, sd < 0 ? m1 : m2, sd * 8, 15, 0); b.rotation.z = sd * 0.42; });
     box(g, 34, 1.2, 10, lam(0xc9c3b6), 0, 0.6, 0); sign(g, label("가치체계관", "THE KUMHO SPIRIT", 18, 3, "#1f3f8a", "#fff"), 18, 3, 0, 3.4, 5.2); solid(P, 34, 12); }
   // 소원분수: the fountain by the start straight, inside the loop
-  { const P = place(0.965, 1, BAR + 18), g = group(P), stn = lam(0xd9d4c8), wtr = new THREE.MeshLambertMaterial({ color: 0x5aa9e6, transparent: true, opacity: 0.85 });
+  { const P = place(0.965, 1, BAR + 18, 0, 18, 18), g = group(P), stn = lam(0xd9d4c8), wtr = new THREE.MeshLambertMaterial({ color: 0x5aa9e6, transparent: true, opacity: 0.85 });
     const c1 = new THREE.Mesh(new THREE.CylinderGeometry(8, 8.4, 1, 32), stn); c1.position.y = 0.5; g.add(c1); const w1 = new THREE.Mesh(new THREE.CylinderGeometry(7.4, 7.4, 0.2, 32), wtr); w1.position.y = 1.0; g.add(w1);
     const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1, 4, 16), stn); c2.position.y = 3; g.add(c2); const c3 = new THREE.Mesh(new THREE.CylinderGeometry(3, 2, 0.6, 24), stn); c3.position.y = 5; g.add(c3); const c4 = new THREE.Mesh(new THREE.SphereGeometry(1.4, 16, 10), wtr); c4.position.y = 6; g.add(c4);
     solid(P, 18, 18); }
   // billboards along the straights
   const BB = [["금호그룹 창립 80주년", "1946 — 2026", "#c8102e"], ["금호건설 창립 60주년", "1967 — 2027", "#1d2a5a"], ["ARTERA", "아테라 · 금호건설", "#1f3f8a"], ["금호고속", "KUMHO EXPRESS", "#d8262c"], ["창업택시 1946", "택시 두 대로 시작한 금호", "#2a2a2a"], ["금호 아카이브", "금호 80년의 기록", "#14161a"]];
-  [0.09, 0.27, 0.46, 0.6, 0.83, 0.92].forEach((u, i) => { const [a, b, c] = BB[i % BB.length], P = place(u, i % 2 ? 1 : -1, BAR + 3), g = group(P); [-4.5, 4.5].forEach((x) => box(g, 0.35, 5, 0.35, std(0x777d85, 0.5, 0.6), x, 2.5, -0.3)); box(g, 12.4, 4.4, 0.4, lam(0x2a2d33), 0, 5.6, -0.25); sign(g, label(a, b, 12, 4, c, "#fff"), 12, 4, 0, 5.6, -0.04); solid(P, 13, 2); });
+  [0.09, 0.27, 0.46, 0.6, 0.83, 0.92].forEach((u, i) => { const [a, b, c] = BB[i % BB.length], P = place(u, i % 2 ? 1 : -1, BAR + 3, 0, 13, 2), g = group(P); [-4.5, 4.5].forEach((x) => box(g, 0.35, 5, 0.35, std(0x777d85, 0.5, 0.6), x, 2.5, -0.3)); box(g, 12.4, 4.4, 0.4, lam(0x2a2d33), 0, 5.6, -0.25); sign(g, label(a, b, 12, 4, c, "#fff"), 12, 4, 0, 5.6, -0.04); solid(P, 13, 2); });
   // the start gantry over the line
   { const k = 0, p = PT[k], t = TG[k], g = new THREE.Group(); g.position.copy(p); g.rotation.y = Math.atan2(t.x, t.z); scene.add(g); const tm = std(0x9aa1aa, 0.45, 0.7);
     [-1, 1].forEach((sd) => { box(g, 0.8, 9, 0.8, tm, sd * (W / 2 + 2), 4.5, 0); box(g, 0.8, 9, 0.8, tm, sd * (W / 2 + 2), 4.5, 1.6); });
@@ -4025,7 +4028,21 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     const ck = tex(64, 64, (q, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { q.fillStyle = (x + y) % 2 ? "#111" : "#f4f4f4"; q.fillRect(x * 16, y * 16, 16, 16); } }, true); ck.repeat.set(10, 1);
     const ln = new THREE.Mesh(new THREE.PlaneGeometry(W, 1.6), new THREE.MeshLambertMaterial({ map: ck })); ln.rotation.x = -Math.PI / 2; ln.position.set(0, 0.075, 0); g.add(ln); }
   // grandstand by the start
-  { const P = place(0.012, 1, BAR + 10), g = group(P); for (let r = 0; r < 6; r++) box(g, 40, 0.8, 2, lam(r % 2 ? 0xc8102e : 0xe8e4dc), 0, 0.4 + r * 0.8, -r * 1.6 - 1); box(g, 42, 0.5, 12, lam(0x2a2d33), 0, 7.4, -5); [-20, 20].forEach((x) => box(g, 0.5, 7.4, 0.5, std(0x777d85, 0.5, 0.6), x, 3.7, 0)); solid(P, 42, 12); }
+  { const P = place(0.012, 1, BAR + 10, 0, 42, 12), g = group(P); for (let r = 0; r < 6; r++) box(g, 40, 0.8, 2, lam(r % 2 ? 0xc8102e : 0xe8e4dc), 0, 0.4 + r * 0.8, -r * 1.6 - 1); box(g, 42, 0.5, 12, lam(0x2a2d33), 0, 7.4, -5); [-20, 20].forEach((x) => box(g, 0.5, 7.4, 0.5, std(0x777d85, 0.5, 0.6), x, 3.7, 0)); solid(P, 42, 12); }
+
+  // ---- the town's characters, cheering by the track: 쿠모, 아라, 할아버지, 직원, 버스기사, 말, 양 — at their real size, here and there round the lap ----
+  const MIX = [];
+  { const CH = [["character.glb", "쿠모", 1.3, 0.06, -1], ["girl.glb", "아라", 1.25, 0.17, 1], ["librarian.glb", "도서관 할아버지", 1.7, 0.3, -1], ["staff.glb", "금호건설 직원", 1.65, 0.44, 1], ["driver.glb", "버스기사", 1.62, 0.57, -1], ["red-horse.glb", "말", 1.3, 0.69, 1], ["red-sheep.glb", "양", 1.1, 0.84, -1]];
+    const L = new THREE.GLTFLoader(); if (window.MeshoptDecoder) L.setMeshoptDecoder(window.MeshoptDecoder); const SCL = 1;   /* real size */
+    CH.forEach(([f, nm, hgt, u, side]) => { const P = place(u, side, BAR + 4, 0, 6, 5), g = group(P); solid(P, 6, 5);
+      const pd = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, 0.2, 20), lam(0xc8102e)); pd.position.y = 0.1; pd.receiveShadow = true; g.add(pd);
+      const pl = sign(g, label(nm, null, 6, 1.2, "#1d2a5a", "#fff"), 1.5, 0.3, 0, 0.1, 1.02); pl.rotation.x = -0.12;
+      L.load("assets/" + f, (gl) => { const m = gl.scene; m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } });
+        const H = new THREE.Group(); H.add(m); g.add(H); H.position.y = 0.2;
+        { m.updateMatrixWorld(true); let y0 = 1e9, y1 = -1e9; const v = new THREE.Vector3(); m.traverse((o) => { if (!o.isSkinnedMesh) return; const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 7) { o.boneTransform(i, v); v.applyMatrix4(o.matrixWorld); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } });
+          let h = y1 - y0; if (h >= 20) { h *= 0.0046; y0 *= 0.0046; } else if (!(h > 0.2)) { h = 1.64; y0 = 0; }   /* 쿠모's rig reports its bones a hundredfold: his real standing height is 1.64 */   /* the posed height, from the bones */
+          const k = (hgt * SCL) / h; H.scale.setScalar(k); H.position.y = 0.2 - y0 * k; }
+        if (gl.animations && gl.animations.length) { const c = gl.animations.find((a) => /talk|idle|dance/i.test(a.name)) || gl.animations[0], mx = new THREE.AnimationMixer(m); mx.clipAction(c).play(); mx.setTime(Math.random() * 2); MIX.push(mx); } }, undefined, () => {}); }); }
 
   // ---- the forest: billboard trees (three crossed leafy cards each), broadleaf and conifer, tinted one by one; a painted tree line at the horizon ----
   { const inSolid = (x, z) => solids.some(([cx, cz, ry, hw, z0, z1]) => { const dx = x - cx, dz = z - cz, c = Math.cos(ry), s = Math.sin(ry), lx = dx * c - dz * s, lz = dx * s + dz * c; return Math.abs(lx) < hw && lz > z0 && lz < z1; });
@@ -4113,14 +4130,17 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     const fx = Math.sin(G.h), fz = Math.cos(G.h), lx = Math.cos(G.h), lz = -Math.sin(G.h);   /* forward, and to the left */
     let vf = G.vx * fx + G.vz * fz, vl = G.vx * lx + G.vz * lz;
     const nb = near(G.x, G.z, lastI); lastI = nb.i; G.i = nb.i; const off = Math.abs(nb.lat) > W / 2 + 0.6, grass = Math.abs(nb.lat) > W / 2 + 1.6;
-    const up = K.f, dn = K.b, steer = (K.l ? 1 : 0) - (K.r ? 1 : 0), hb = !!K.hb;
+    const sp0 = () => Math.abs(vf); const up = K.f, dn = K.b, steer = (K.l ? 1 : 0) - (K.r ? 1 : 0), hb = !!K.hb;
+    const kerb = BEND[G.i] && Math.abs(nb.lat) > W / 2 - 0.8 && Math.abs(nb.lat) < W / 2 + 1.9;   /* v740: riding the red-white kerb through a bend: a little faster */
+    if (kerb && !G.kerb && G.run !== undefined && sp0() > 12) { pop("⚡ 연석 부스트", 700); beep(500, 900, 0.12, 0.05); } G.kerb = kerb;
+    G.hold = steer && Math.abs(vf) > 16 ? (G.hold || 0) + dt : 0; if (G.hold > 1.15 && !G.slide) { G.slide = 0.9; pop("💨 슬립! 핸들을 잠깐 놓으세요", 1100); beep(900, 300, 0.35, 0.07); } if (G.slide) { G.slide = steer ? Math.max(G.slide, 0.25) : G.slide - dt; if (G.slide <= 0) G.slide = 0; }   /* holding the wheel over too long at speed: the tyres let go */
     if (G.lock || !G.mode) { vf *= Math.max(0, 1 - dt * 3); }
-    else { const top = grass ? 14 : VMAX;
-      if (up) vf += (vf < 0 ? 26 : 13 * Math.max(0, 1 - vf / top) + (vf > top ? -(vf - top) * 2 : 0)) * dt; else if (dn) vf -= (vf > 0.5 ? 30 : 8) * dt; else vf -= Math.sign(vf) * Math.min(Math.abs(vf), (grass ? 7 : 2.2) * dt);
-      if (grass && vf > top) vf -= (vf - top) * dt * 2.2; vf = Math.max(-10, Math.min(VMAX + 2, vf)); if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 9 * dt); }
+    else { const top = grass ? 14 : VMAX + (kerb ? 5 : 0);
+      if (up) vf += (vf < 0 ? 26 : 13 * (kerb ? 1.4 : 1) * Math.max(0, 1 - vf / top) + (vf > top ? -(vf - top) * 2 : 0)) * dt; else if (dn) vf -= (vf > 0.5 ? 30 : 8) * dt; else vf -= Math.sign(vf) * Math.min(Math.abs(vf), (grass ? 7 : 2.2) * dt);
+      if (grass && vf > top) vf -= (vf - top) * dt * 2.2; vf = Math.max(-10, Math.min(VMAX + 6, vf)); if (G.slide) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 5 * dt); if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 9 * dt); }
     G.st += (steer - G.st) * Math.min(1, dt * (Math.abs(steer) > 0 ? 5 : 8)); const sp = Math.abs(vf), turnK = (1.85 - 1.05 * Math.min(1, sp / VMAX)) * Math.min(1, sp / 5) * Math.sign(vf || 1);
-    G.h += G.st * turnK * dt * (hb ? 1.35 : 1);
-    const grip = hb ? 1.6 : grass ? 4 : 9; vl *= Math.exp(-grip * dt); G.slip = Math.abs(vl);
+    G.h += G.st * turnK * dt * (hb ? 1.35 : G.slide ? 1.45 : 1);
+    const grip = hb ? 1.6 : G.slide ? 1.2 : grass ? 4 : 9; vl *= Math.exp(-grip * dt); G.slip = Math.abs(vl);
     const nfx = Math.sin(G.h), nfz = Math.cos(G.h), nlx = Math.cos(G.h), nlz = -Math.sin(G.h); G.vx = nfx * vf + nlx * vl; G.vz = nfz * vf + nlz * vl;
     G.x += G.vx * dt; G.z += G.vz * dt;
     { const n2 = near(G.x, G.z, lastI), lim = BAR - 1.3; if (Math.abs(n2.lat) > lim) { const p = PT[n2.i], nr = NR[n2.i], sgn = Math.sign(n2.lat); G.x = p.x + nr.x * sgn * lim; G.z = p.z + nr.z * sgn * lim; const vn = G.vx * nr.x * sgn + G.vz * nr.z * sgn; if (vn > 0) { G.vx -= nr.x * sgn * vn * 1.35; G.vz -= nr.z * sgn * vn * 1.35; G.vx *= 0.82; G.vz *= 0.82; if (vn > 5 && now - G.bump > 400) { G.bump = now; beep(140, 60, 0.18, 0.12); try { navigator.vibrate && navigator.vibrate(50); } catch (e) {} } } } }   /* the armco: the car glances off it */
@@ -4133,7 +4153,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       const tf = TG[G.i], back = G.vx * tf.x + G.vz * tf.z < -4; G.wrong = back ? G.wrong + dt : 0; }
     G.prevU = G.i / NS;
     // car pose
-    CAR.position.set(G.x, 0, G.z); CAR.rotation.y = G.h; BODY.rotation.z = -G.st * Math.min(1, sp / VMAX) * 0.045 - Math.sign(vl) * Math.min(0.05, G.slip * 0.006); BODY.rotation.x = (up && sp < 12 ? -0.02 : dn && vf > 2 ? 0.025 : 0); BODY.position.y = Math.sin(now / 90) * 0.006 * Math.min(1, sp / 10) + (grass ? Math.sin(now / 45) * 0.03 * Math.min(1, sp / 8) : 0);
+    CAR.position.set(G.x, 0, G.z); CAR.rotation.y = G.h; BODY.rotation.z = -G.st * Math.min(1, sp / VMAX) * 0.045 - Math.sign(vl) * Math.min(0.05, G.slip * 0.006); BODY.rotation.x = (up && sp < 12 ? -0.02 : dn && vf > 2 ? 0.025 : 0); BODY.position.y = Math.sin(now / 90) * 0.006 * Math.min(1, sp / 10) + (grass ? Math.sin(now / 45) * 0.03 * Math.min(1, sp / 8) : 0) + (G.kerb ? Math.sin(now / 18) * 0.025 * Math.min(1, sp / 10) : 0); if (G.slide) BODY.rotation.y = Math.sin(now / 70) * 0.04; else BODY.rotation.y = 0;
     // camera
     const hx = Math.sin(G.h), hz = Math.cos(G.h);
     if (G.view === 1) { camera.position.set(G.x + hx * 0.55, 1.95, G.z + hz * 0.55); camL.set(G.x + hx * 40, -1.2, G.z + hz * 40); camera.lookAt(camL); }   /* from the driver's seat, over the long black bonnet */
@@ -4146,6 +4166,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     $("spd").innerHTML = `<b>${Math.round(sp * 3.6)}</b><span>km/h</span>`;
     if (G.mode === "ta") { const t = G.run ? (now - G.t0) / 1000 : null; $("hud").innerHTML = `<span class="b t">⏱ ${fmt(t || 0)}</span><span class="b">🏁 ${Math.min(LAPS, G.lap + 1)}/${LAPS}바퀴</span><span class="b">랩 ${fmt(G.run ? (now - G.lapT) / 1000 : 0)}</span>` + (G.wrong > 1.2 ? '<span class="b w">⚠ 반대 방향이에요</span>' : ""); }
     else $("hud").innerHTML = G.mode === "free" ? '<span class="b">🌳 자유 주행</span>' : "";
+    MIX.forEach((mx) => mx.update(dt));
     if ((mmT += dt) > 0.08) { mmT = 0; drawMini(); }
     if (window.__ov) { camera.position.set(...window.__ov.p); camera.lookAt(...window.__ov.l); scene.fog.far = 4000; }
     renderer.render(scene, camera); }
