@@ -40,7 +40,7 @@
 #pad .lr{display:flex;gap:14px}#pad #bj{width:76px;height:76px;font-size:26px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(227,52,58,.5)}#pad #bj small{font-size:11px;font-weight:800}
 #turbo{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:6;font:900 54px/1 inherit;font-family:inherit;color:#fff;text-shadow:0 0 18px #ff3b3b,0 4px 0 #b3121a;opacity:0;pointer-events:none;letter-spacing:.06em}#turbo.on{animation:tb 1.2s ease-out forwards}@keyframes tb{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}</style>
-<script src="kr.js?v=21"></script>
+<script src="kr.js?v=22"></script>
 </head>
 <body>
 <canvas id="stage"></canvas>
@@ -3903,7 +3903,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
    cones on the road slow you down. The time goes to the same hall of fame as before (TOP 10, initials). */
 (function () {
   const $ = (id) => document.getElementById(id), FONT = '"Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
-  const API = "https://script.google.com/macros/s/AKfycbz6OXyGmOyKUvw1JSYKNL8EUzGkhJskIlXFhlLXntplDB4PuVEj-cIfYZuWeVtrvAog0w/exec", GOAL = 80, TMAX = 300;
+  const API = "https://script.google.com/macros/s/AKfycbzmGFkukmiuz_pJMbr1UKN3v3nDZB8USqkaYagD9pej2CnTwijAT2mmCH6E6akvlXCO/exec", GOAL = 80, TMAX = 300;
   const appleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const canvas = $("stage"), renderer = new THREE.WebGLRenderer({ canvas, antialias: !appleTouch }); { const IOSP = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); if (IOSP) { window.addEventListener("unload", () => {}); window.addEventListener("pagehide", () => { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }); } }   /* iPhone/iPad: never keep this page in the back-forward cache, and free its 3D memory the moment it is left, so the next page (park ↔ game) has room */
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) ? 1.25 : innerWidth < 900 ? 1.5 : 1.75));   /* iPhone/iPad: a lighter drawing buffer */ renderer.outputEncoding = THREE.sRGBEncoding;

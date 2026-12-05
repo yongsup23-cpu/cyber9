@@ -319,7 +319,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
 .iwpin>.iw{position:absolute;left:30px;top:-18px;transform:translateY(-50%)}
 #mapDetail .iwpin{width:auto;height:auto}#mapDetail .iwpin>.iw{position:static;transform:none}
 </style>
-<script src="kr.js?v=21"></script>
+<script src="kr.js?v=22"></script>
 </head>
 <body>
 <div class="app">
@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v730 · 2026.12.05</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v731 · 2026.12.05</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -7392,7 +7392,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     { /* 축하의 벽: the archive's whole street front is the wall of congratulations. It is laid out in equal tiles, 1.8 × 1.2 m (half a stone panel, so the grid falls on the brass joints).
          An empty tile is flecked with gold. Tap it to walk up to it, then tap again to write there (Google sign-in, so a rude note can be traced and hidden by the keeper).
          A written tile carries its words in gold and opens large. Tiles stay clear of the door and the name board. The writing sign is on the bus stop's back glass too, and 아라 at the crossing explains it */
-      const GB_API = "https://script.google.com/macros/s/AKfycbz6OXyGmOyKUvw1JSYKNL8EUzGkhJskIlXFhlLXntplDB4PuVEj-cIfYZuWeVtrvAog0w/exec", GB_CLIENT = window.KUMHO_GOOGLE_CLIENT_ID || "";
+      const GB_API = "https://script.google.com/macros/s/AKfycbzmGFkukmiuz_pJMbr1UKN3v3nDZB8USqkaYagD9pej2CnTwijAT2mmCH6E6akvlXCO/exec", GB_CLIENT = window.KUMHO_GOOGLE_CLIENT_ID || "";
       const Z = HZ - 0.03, TWm = 0.6, THm = 0.6, NC = 99, ROWY = Array.from({ length: 16 }, (_, i) => +(1.2 + i * 0.6).toFixed(1));   /* each 1.8 × 1.2 m panel split in six: 0.6 m squares; columns from x = 30 leftward (as seen from the street, left to right); row bottoms */
       const colX = (c) => 30 - TWm * (c + 0.5), bigC = (c) => Math.floor(c / 3), bigY = (y) => +(1.2 + Math.floor((y - 1.2 + 0.01) / 1.2) * 1.2).toFixed(1), skip = (c, y) => bigC(c) === 0 || (bigC(c) >= 14 && bigC(c) <= 18 && y < 7.2);   /* the end pilaster; the door and the name board above it */
       const TL = []; ROWY.forEach((y) => { for (let c = 0; c < NC; c++) if (!skip(c, y)) TL.push({ c, y, x: colX(c), cy: y + THm / 2, C: bigC(c), Y: bigY(y) }); });
@@ -12296,7 +12296,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
   const cgFlag = (k) => { try { return sessionStorage.getItem(k) === "1"; } catch (e) { return false; } };
   const cgTaxi = () => cgFlag("kumhoTicket") || cgFlag("kumhoTaxiGot");
   function cgReq() { return [["미니버스 또는 미니택시", cgFlag("kumhoBusGot") || cgTaxi()]]; }   /* the race needs one of the two rides */
-  const CG_API = "https://script.google.com/macros/s/AKfycbz6OXyGmOyKUvw1JSYKNL8EUzGkhJskIlXFhlLXntplDB4PuVEj-cIfYZuWeVtrvAog0w/exec";   /* the shared hall of fame: a Google Sheet behind an Apps Script web app (action=top for the best ten, action=add&n=&t= to enter a time); every visitor sees the same list */
+  const CG_API = "https://script.google.com/macros/s/AKfycbzmGFkukmiuz_pJMbr1UKN3v3nDZB8USqkaYagD9pej2CnTwijAT2mmCH6E6akvlXCO/exec";   /* the shared hall of fame: a Google Sheet behind an Apps Script web app (action=top for the best ten, action=add&n=&t= to enter a time); every visitor sees the same list */
   function cgLocal() { try { const r = JSON.parse(localStorage.getItem("kumhoCoinRankT") || "[]"); return Array.isArray(r) ? r.slice(0, 10) : []; } catch (e) { return []; } }
   function cgLocalSave(n, t) { const r = cgLocal(), me = { n, t, d: Date.now() }; r.push(me); r.sort((a, b) => a.t - b.t || a.d - b.d); const top = r.slice(0, 10); try { localStorage.setItem("kumhoCoinRankT", JSON.stringify(top)); } catch (e) {} return { top, rank: top.indexOf(me) }; }
   function cgRank() { return CG.top || cgLocal(); }
@@ -12718,7 +12718,7 @@ function fzList() { const L = [{ k: "park", x: 57.8, z: -45.5, y: 0.02, ry: 0, s
     if (araFourth()) { talkMove(G, 2.2, () => npcSay([ARA4], () => { GIRL2.talk = false; }, "아라")); return; }
     talkMove(G, 2.2, go); }
   // ---- 금호건설 직원 at the front of 아테라 타운: tells 금호건설's story and ARTERA's ----
-  const SCORE_TALK = ["아테라 타운에서 하는 활동은 모두 점수로 모여서, 아카이브관 왼편 ‘아테라 타운 종합 순위판’에 나온단다!", "레이스·바운스·타워·퀴즈·농구·사진 퍼즐은 게임마다 1등 20점, 2등 19점 … 20등 1점이야.", "소원 동전 10개를 다 던지면 20점, 축하의 벽에 글을 남기면 20점, 오른쪽 위 아이템은 하나에 5점씩!", "기록할 땐 늘 같은 이니셜과 비밀번호(숫자 4자리)를 쓰면 점수가 모두 합쳐져. 내 점수는 아이템 칸 바로 아래에서 볼 수 있어!"];   /* the characters all explain the town ranking */
+  const SCORE_TALK = ["아테라 타운에서 하는 활동은 모두 점수로 모여서, 아카이브관 왼편 ‘아테라 타운 종합 순위판’에 나온단다!", "레이스·바운스·타워·퀴즈·농구·사진 퍼즐은 게임마다 1등 20점, 2등 19점 … 20등 1점이야.", "창업택시 그랑프리는 점수가 2배! 1등 40점, 2등 38점 … 20등 2점이야.", "소원 동전 10개를 다 던지면 20점, 축하의 벽에 글을 남기면 20점, 오른쪽 위 아이템은 하나에 5점씩!", "기록할 땐 늘 같은 이니셜과 비밀번호(숫자 4자리)를 쓰면 점수가 모두 합쳐져. 내 점수는 아이템 칸 바로 아래에서 볼 수 있어!"];   /* the characters all explain the town ranking */
   const STAFF = { g: null, world: null, loading: false, fail: false, mix: null, aT: null, aR: null, tw: 0, x: 8, z: -101.2, talk: false, aW: null, ww: 0, tx: 8, tz: -101.2, wait: 3 };   /* by the 금호건설 history signs, where 아라 used to stand */
   const STAFF_KC = ["금호건설은 1967년 '제일토목건축'으로 시작했어. 2027년에는 60주년이야! 함께 축하해 줘! 🎉", "1978년에는 주식시장에 상장하고, 같은 해 첫 해외 공사도 시작했지.", "공항도 많이 지었어. 우리나라의 하늘 관문 인천국제공항의 여객터미널과 관제탑을 금호건설이 시공했단다. 김포공항 화물청사, 아부다비 국제공항 관제탑까지!", "도로와 다리 같은 토목 공사도 했단다. 베트남 년짝대교도 금호건설이 지었어.", "1999년에 금호산업으로 합쳐졌다가, 2021년에 다시 '금호건설'이라는 이름을 되찾았어.", "집도 지어 왔지. 2001년 '리첸시아', 2003년 '어울림', 그리고 2024년 새 브랜드 '아테라'까지!", "서울 한남동의 고급 주거단지 '한남더힐'도 금호건설이 시공했단다.", "또 궁금한 거 있으면 언제든 물어보렴!"];
   const STAFF_AT = ["아테라(ARTERA)는 예술(ART), 대지(TERRA), 시대(ERA)를 합친 이름이야.", "'금호건설이 지은 대지 위의 예술'이라는 뜻이지. 멋지지?", "2024년 5월, '어울림'과 '리첸시아'를 잇는 20여 년 만의 새 주거 브랜드로 태어났어.", "첫 단지는 청주테크노폴리스 아테라야. 첫 분양 때 1순위 평균 47.4대 1의 경쟁률을 기록했단다!", "쿠모네 집도 아테라 아파트잖아? 쿠모 모자 색도 아테라 색이란다.", "또 궁금한 거 있으면 언제든 물어보렴!"];
@@ -12919,7 +12919,7 @@ function fzList() { const L = [{ k: "park", x: 57.8, z: -45.5, y: 0.02, ry: 0, s
 <h4>① 아테라 타운의 건물과 장소</h4>${MAP_SPOTS().filter((p) => p.k !== "rank").map((p) => IT(p.n, p.d)).join("")}
 <h4>② 즐길 거리 (액티비티)</h4>${[["🚌 금호고속 레이스", "대형 전광판 오른쪽 미니 트랙을 누르면 미니버스로 한 바퀴를 달려요. 미니버스나 미니택시를 먼저 얻어야 해요. 완주하면 80주화를 받아요."], ["🦘 금호 바운스", "공원 안 바운스 놀이에서 빨리 결승까지 가 보세요. 걸린 시간이 기록돼요."], ["🏢 금호 타워 쌓기", "좌우로 움직이는 층을 알맞게 떨어뜨려 높이 쌓아요. 쌓은 층수가 기록돼요."], ["❓ 금호 퀴즈", "소원 분수대 앞 아라에게 말을 걸면 금호 역사 퀴즈 4단계에 도전해요. 1단계를 통과하면 하늘을 나는 물약(항공뷰)을 받아요."], ["🏀 엔조이코트 농구", "공을 던져 골을 넣어요. 3단계까지 있고, 한 번 도전에서 넣은 골 수가 기록돼요."], ["🧩 사진 퍼즐", "금호의 옛 사진 조각을 맞춰요. 완성한 퍼즐 개수가 기록돼요. 3개를 맞추면 미니버스 탑승권도 받아요."], ["🪙 소원 동전", "스텔라가든 소원 분수에 동전 10개를 모두 던져 보세요. 미니버스 탑승권도 받아요."], ["✍ 축하의 벽", "아카이브 외벽의 빈 칸에 금호 80주년 축하 글을 남겨요. 정류장 앞 아라에게 말을 걸어도 돼요."], ["🎒 아이템 8가지", "지도(도서관 할아버지) · 헤리티지북과 쉬운 책(금호도서관) · 미니버스 탑승권(동전·농구·퍼즐) · 미니택시 승차권(유·스퀘어 무인발권기) · 아테라 안내서(쿠모의 집) · 항공뷰(퀴즈 1단계) · 80주화(레이스 완주). 오른쪽 위 아이템 칸의 빈 칸을 누르면 얻는 방법이 나와요."]].map(([a, b]) => IT(a, b)).join("")}
 <h4>③ 아테라 타운 종합 순위판</h4>${IT("어떻게 기록하나요?", "게임이 끝나거나 활동을 마치면 기록 창이 나와요. <b style=\"display:inline;color:#ffd75e\">늘 같은 이니셜(영문·한글 3글자)과 비밀번호(숫자 4자리)</b>로 남기면 모든 점수가 하나로 합쳐져요. 처음 쓰는 이니셜이면 새로 만들어져요.")}
-<div class="it"><b>점수는 이렇게 매겨져요</b><table><tr><td>레이스 · 바운스 · 타워 · 퀴즈 · 농구 · 사진 퍼즐</td><td>게임마다 1등 20점 … 20등 1점</td></tr><tr><td>소원 동전 10개 다 던지기</td><td>20점</td></tr><tr><td>축하의 벽에 글 남기기 (순위 이니셜로, 한 번)</td><td>20점</td></tr><tr><td>아이템 (8가지)</td><td>하나에 5점 · 최대 40점</td></tr></table></div>
+<div class="it"><b>점수는 이렇게 매겨져요</b><table><tr><td>레이스 · 바운스 · 타워 · 퀴즈 · 농구 · 사진 퍼즐</td><td>게임마다 1등 20점 … 20등 1점</td></tr><tr><td>🚕 창업택시 그랑프리 (3바퀴)</td><td>점수 2배 · 1등 40점 … 20등 2점</td></tr><tr><td>소원 동전 10개 다 던지기</td><td>20점</td></tr><tr><td>축하의 벽에 글 남기기 (순위 이니셜로, 한 번)</td><td>20점</td></tr><tr><td>아이템 (8가지)</td><td>하나에 5점 · 최대 40점</td></tr></table></div>
 ${IT("어디서 보나요?", "아카이브관 정면에서 봤을 때 왼편, 여든해 금호나무 뒤 잔디밭의 큰 순위판에 1~20등이 나와요. 판을 누르면 정면으로 다가가고, 한 번 더 누르면 크게 볼 수 있어요. 내 점수는 오른쪽 위 아이템 칸 바로 아래에 나와요.")}</div>`;
     el.innerHTML = `<div class="hd"><div><b>🗺 아테라 타운 안내도</b><span>장소를 누르면 설명이 나와요</span></div><button type="button" data-a="x">닫기 ✕</button></div><div class="tabs"><button type="button" data-t="mp" class="on">🗺 아테라 타운<br>지도</button><button type="button" data-t="gd">✨ 📖 아테라 타운<br>설명서</button></div><div class="pg mp"><div class="bd"><div class="sv">${mapSVG(false)}</div></div><div class="info"><p>궁금한 곳을 눌러 보세요. 주황 점이 지금 쿠모가 있는 곳이에요.</p></div></div><div class="pg gd" hidden>${GUIDE}</div>`;
     el.hidden = false; { const bd = el.querySelector(".bd"); if (bd && bd.scrollWidth > bd.clientWidth + 4) { const [u] = mapXY(cam.x, cam.z); bd.scrollLeft = u / MAP_W * bd.scrollWidth - bd.clientWidth / 2; } }   /* phone held upright: start the wide map at 쿠모 */
