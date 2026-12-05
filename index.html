@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v724 · 2026.12.04</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v727 · 2026.12.05</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -7184,7 +7184,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     const BAN = { m80: new THREE.MeshLambertMaterial({ color: 0xffffff }), m60: new THREE.MeshLambertMaterial({ color: 0xffffff }) };   /* lamp-post banners: 2026 금호그룹 80주년 (with the founding taxi) one face, 2027 금호건설 60년 (with ARTERA) the other */
     loadTex(R("assets/banner/b80.jpg")).then((t) => { BAN.m80.map = t; BAN.m80.needsUpdate = true; }).catch(() => {}); loadTex(R("assets/banner/b60.jpg")).then((t) => { BAN.m60.map = t; BAN.m60.needsUpdate = true; }).catch(() => {});
     const banG = new THREE.PlaneGeometry(0.9, 2.04), rodG = new THREE.CylinderGeometry(0.018, 0.018, 2.1, 6);   /* 10 % larger than before */
-    for (const x of [-396, -372, -348, -324, -300, -276, -252, -228, -204, -180, -156, -132, -108, -84, -60, -36, -12, 36, 60, 84, 108, 132, 180, 204, 228]) [[4.3, 1], [-5.2, -1]].forEach(([z, s]) => {   // none in front of the bus shelter, none at the zebra crossing beside it (the pair at x 12 taken away); now on along the road toward U-square too (none where the side road crosses)
+    for (const x of [-396, -372, -348, -324, -300, -276, -252, -228, -204, -180, -156, -132, -108, -84, -60, -36, -12, 36, 60, 84, 108, 132, 180, 204, 228]) [[4.3, 1], [-5.2, -1]].forEach(([z, s]) => { if (x === -60 && z > 0) return;   /* v725b: not in front of the town notice board */   // none in front of the bus shelter, none at the zebra crossing beside it (the pair at x 12 taken away); now on along the road toward U-square too (none where the side road crosses)
       const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 7, 10), poleM); p.position.set(x, 3.5, z); world.add(p);
       if (x >= -36) { const y = 4.15;   /* a pair of banners, one either side of the post, their faces turned along the street: crossed, so from either way you see 금호그룹 80주년 and 금호건설 60년 side by side */
         [[z - s * 0.53, BAN.m80, BAN.m60], [z + s * 0.53, BAN.m60, BAN.m80]].forEach(([bz, ma, mb]) => {
@@ -7227,7 +7227,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
       for (let i = NBELT; i < trees.length && m < MV.length; i++) if (Math.hypot(trees[i][0] - 37.75, trees[i][1] + 43.5) < 6) { trees[i][0] = MV[m][0]; trees[i][1] = MV[m][1]; m++; } }
     for (let i = 0, n = 0; i < 900 && n < 55; i++) {   // the archive's side: open meadow with groves of trees instead of buildings
       const g = Math.floor(rnd() * 9), gx = (g % 2 ? 1 : -1) * (56 + (g * 37) % 150), gz = 28 + (g * 23) % 60;
-      const x = gx + (rnd() - 0.5) * 30, z = gz + (rnd() - 0.5) * 24; if (Math.abs(x) < 50 && z < 44) continue; if (x > 66 && x < 94 && z > HZ + 6 && z < HZ + 34) continue;   /* the lawn in front of the ranking board stays open */
+      const x = gx + (rnd() - 0.5) * 30; let z = gz + (rnd() - 0.5) * 24; if (Math.abs(x) < 50 && z < 44) continue; if (x > -70 && x < -46 && z < 24.5) z += 7;   /* v727: the town notice board stands on the archive's line here: its trees step back behind it */ if (x > 66 && x < 94 && z > HZ + 6 && z < HZ + 34) continue;   /* the lawn in front of the ranking board stays open */
       trees.push([x, z, 6 + rnd() * 1.8, 0.85]); n++; }
     { // U-square's trees, drawn as the park's own (they were plain balls on sticks): two at the plaza front, screens down both sides, a row along the back
       const CX = 240, CZ = -36 + UZ, RO = 38, PZ = CZ - RO - 15;
@@ -8433,7 +8433,30 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
           paint(null); { const im = new Image(); im.onload = () => paint(im); im.src = R("assets/park-map.jpg") + "?v=14"; }
           const pk = new THREE.Mesh(new THREE.BoxGeometry(W + 0.5, H + 0.5, 0.6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(0, Y, 0.2); pk.userData.idx = "mapSign"; pk.userData.ms = { x: LX, z: LZ, r: RY, hint }; G.add(pk); pickables.push(pk); };
           mapSign(16, -18.6, -0.3, false, true);   /* on the lamp post just inside the park, right of the walk in from the street */
-          mapSign(65.2, -27.5, 0, true, false); }   /* and on a post of its own beside the homepage fingerpost (61.5, -27.5) */
+          mapSign(65.2, -27.5, 0, true, false); }
+          { /* v725: 아테라 타운 게시판 — a big LED screen on the open ground to the right of the archive (seen from its front), v725b: 1.5× as big, beside the zebra crossing (x -44) that leads over to the value hall, on the archive-side pavement in front of the trees; the town's characters stand small along the foot of the screen, telling the group's news */
+            const NX = -58, NZ = 18.1, SW = 16.8, SH = 9.45, BY = 3.3, NG = new THREE.Group(); NG.position.set(NX, 0, NZ); NG.rotation.y = Math.PI; world.add(NG);
+            const nbDraw = (g, W, H, im) => {
+              const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0a1233"); bg.addColorStop(1, "#141d4d"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+              g.fillStyle = "rgba(255,255,255,.035)"; for (let y = 2; y < H; y += 6) for (let x = 2; x < W; x += 6) g.fillRect(x, y, 2, 2);   /* the LED dots */
+              g.fillStyle = "#c8102e"; g.fillRect(0, 0, W, 96); g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = "#fff"; g.font = `900 54px ${FONT}`; g.fillText("📢 아테라 타운 게시판", 40, 50);
+              g.textAlign = "right"; g.fillStyle = "#ffd9a0"; g.font = `800 24px ${FONT}`; g.fillText("ARTERA TOWN NOTICE BOARD", W - 40, 52);
+              const card = (x, big, yr, l1, l2, col) => { g.fillStyle = "rgba(255,255,255,.07)"; g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.roundRect ? g.roundRect(x, 120, 570, 380, 26) : g.rect(x, 120, 570, 380); g.fill(); g.stroke();
+                g.textAlign = "center"; g.fillStyle = col; g.font = `900 128px ${FONT}`; g.fillText(big, x + 285, 210); g.fillStyle = "#fff"; g.font = `900 42px ${FONT}`; g.fillText(yr[0], x + 285, 318);
+                g.fillStyle = "rgba(255,255,255,.75)"; g.font = `700 30px ${FONT}`; g.fillText(yr[1], x + 285, 366); g.fillStyle = "#e9edf8"; g.font = `600 26px ${FONT}`; g.fillText(l1, x + 285, 424); g.fillText(l2, x + 285, 462); };
+              card(50, "80", ["금호그룹 창립 80주년", "1946 — 2026"], "택시 두 대로 시작한 금호가", "여든 해를 맞았습니다", "#ffc93c");
+              card(660, "60", ["금호건설 창립 60주년", "1967 — 2027"], "제일토목건축으로 출발한 금호건설이", "예순 해를 맞습니다", "#4fd1ff");
+              if (im) { const k = 0.7, w = im.width * k, h = im.height * k; g.drawImage(im, (W - w) / 2, 618 - h, w, h); }   /* the town's characters in a row along the foot: 쿠모, 아라, 양, 말, 할아버지, 직원, 버스기사 */
+              g.fillStyle = "rgba(0,0,0,.38)"; g.fillRect(0, H - 96, W, 96); g.textAlign = "center"; g.fillStyle = "#ffe08a"; g.font = `800 32px ${FONT}`; g.fillText("📌 금호그룹의 주요 소식을 이곳에 게시합니다", W / 2, H - 48); };
+            const tx = canvasTex(1280, 720, (g, W, H) => nbDraw(g, W, H, null));
+            { const im = new Image(); im.onload = () => { try { nbDraw(tx.image.getContext("2d"), 1280, 720, im); tx.needsUpdate = true; } catch (e) {} }; im.src = R("assets/nboard-cast.png") + "?v=1"; }
+            OUT.nbTex = tx; const dark = lam(0x1b1d22), steel = lam(0x8d939c);
+            const bez = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.5, SH + 0.5, 0.45), dark); bez.position.set(0, BY + SH / 2, 0); bez.castShadow = true; NG.add(bez);
+            const scr = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false })); scr.position.set(0, BY + SH / 2, 0.235); NG.add(scr);
+            [-1, 1].forEach((sd) => { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.45, BY + 0.6, 0.45), steel); leg.position.set(sd * SW * 0.32, (BY + 0.6) / 2, -0.1); leg.castShadow = true; NG.add(leg); const ft = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.25, 1.4), dark); ft.position.set(sd * SW * 0.32, 0.125, -0.1); NG.add(ft); });
+            const cap = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.7, 0.24, 0.7), lam(0xc8102e)); cap.position.set(0, BY + SH + 0.3, 0); NG.add(cap);
+            const pk = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.6, SH + BY, 1.2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.set(0, (SH + BY) / 2, 0); pk.userData.idx = "nBoard"; NG.add(pk); pickables.push(pk);
+            OUT.nBoard = { x: NX, z: NZ }; if (OUT.walls) OUT.walls.push([NX - SW / 2 - 0.4, NX + SW / 2 + 0.4, NZ - 0.8, NZ + 0.8]); }   /* and on a post of its own beside the homepage fingerpost (61.5, -27.5) */
         // ===== ARTSIS: the park as Kumho's landscape brand (art + oasis) — the spaces of the attached landscape guide =====
         // Each space is built at its authored place inside its own group (moved by ZOFF), on a floor painted like its master plan.
         const sph = (x, y, z, rx, ry, rz, col, seg = 12) => add(new THREE.SphereGeometry(1, seg, Math.max(6, Math.round(seg * 0.6))).scale(rx, ry, rz), x, y, z, 0, col);
@@ -12062,6 +12085,8 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
         cp.textContent = "🌼 노란 프리지아 화단 · 꽃말 ‘새로운 시작’"; cp.style.display = ""; el.style.display = "flex"; return; }
       taxiCSS(); taxiToast("🌼 노란 프리지아 · 꽃말 ‘새로운 시작’ — 여든 해를 지나 다음 100년으로 새 출발하는 금호를 응원해요", 4200); return; }
     if (o.userData.idx === "yearStone") { const s = o.userData.ys; taxiCSS(); taxiToast(`✨ ${s.y} · ${s.t} — ${s.d}`, 3400); return; }
+    if (o.userData.idx === "nBoard") { const B = OUT.nBoard, FP = { x: B.x, z: B.z - 15, yaw: Math.PI, pitch: 0.42 };   /* v725: first tap: stand in front of the town notice board; again: the screen as a card */
+      if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.0) { moveTo(FP); return; } const cv = OUT.nbTex && OUT.nbTex.image; if (cv && cv.toDataURL) bigPic(cv.toDataURL("image/jpeg", 0.92), "📢 아테라 타운 게시판"); return; }
     if (o.userData.idx === "treeSign") { const B = OUT.treeSign, FP = { x: B.x + Math.sin(B.r) * 3.0, z: B.z + Math.cos(B.r) * 3.0, yaw: B.r, pitch: 0.1 };   /* first tap: stand square in front of the board; again: its words as a card */
       if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.0) { moveTo(FP); return; } const cv = OUT.treeTex && OUT.treeTex.image; if (cv && cv.toDataURL) { bigPic(cv.toDataURL("image/jpeg", 0.92), "🌳 여든해 금호나무"); return; } taxiCSS(); taxiToast("🌳 여든해 금호나무 · 금호와 함께 80년을 자란, 단단한 뿌리의 나무예요", 3600); return; }   /* v702: again: the board large */
     if (o.userData.idx === "signLink") { const lk = o.userData.link, P0 = o.userData.post || OUT.signPos || [0, 0], FP = { x: P0[0], z: P0[1] + 4.6, yaw: 0, pitch: 0.1 };   /* the first tap always walks 쿠모 round to stand square in front of the fingerpost; then a tap on an arrow opens its site */
@@ -12633,7 +12658,7 @@ function fzList() { const L = [{ k: "park", x: 57.8, z: -45.5, y: 0.02, ry: 0, s
     { const pk = new THREE.Mesh(new THREE.CylinderGeometry(RB + 0.1, RB + 0.1, 0.7, 16), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.y = 0.35; pk.userData.idx = "fzBed"; pk.userData.fz = B; G.add(pk); pickables.push(pk); }
     world.add(G); return G; }
   function fzStep() { const RB0 = 1.6;
-  if (OUT.yearStones && mode === "outside") { for (const s of OUT.yearStones) { const d = Math.hypot(cam.x - s.x, cam.z - s.z);   /* v707: near a year stone 쿠모 steps up onto it by himself; standing on it, its rim lights up and its year's story comes up */
+  if (OUT.yearStones && mode === "outside" && !(AIR && (AIR.on || AIR.out))) {   /* v725: not while flying the aerial view (its camera passes over the stones) */ for (const s of OUT.yearStones) { const d = Math.hypot(cam.x - s.x, cam.z - s.z);   /* v707: near a year stone 쿠모 steps up onto it by himself; standing on it, its rim lights up and its year's story comes up */
       if (d < 2.2 && d > 0.3 && !s.pull && !anim) { s.pull = true; moveTo({ x: s.x, z: s.z, yaw: cam.yaw, pitch: cam.pitch }); } else if (d > 4) s.pull = false;
       const on = d < 0.75; if (on && !s.on) { s.on = true; s.rim.color.set(0xffe27a); s.rim.emissive.set(0x8a5a00); taxiCSS(); taxiToast(`✨ ${s.y} · ${s.t} — ${s.d}`, 3400); } else if (!on && s.on && d > 1.0) { s.on = false; s.rim.color.set(0xc9a352); s.rim.emissive.set(0x000000); } } } if (!FZ || FZ.world !== world) { FZ = { world, list: fzList() }; if (OUT.walls) for (const B of FZ.list) { const rx = Math.cos(B.ry), rz = -Math.sin(B.ry), sx = B.x + rx * (RB0 + (B.sx || 0.95)), sz = B.z + rz * (RB0 + (B.sx || 0.95));
         if (B.lawn && OUT.uGroup) OUT.uGroup.children.filter((o) => o.geometry && o.geometry.type === "ConeGeometry" && Math.hypot(o.position.x - B.x, o.position.z + OUT.uGroup.position.z - B.z) < 2.1).forEach((o) => OUT.uGroup.remove(o));   /* the lawn's grass tufts under the bed: pulled up */
