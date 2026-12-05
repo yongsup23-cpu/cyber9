@@ -377,7 +377,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v727 · 2026.12.05</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v728 · 2026.12.05</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -8441,14 +8441,14 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
               const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0a1233"); bg.addColorStop(1, "#141d4d"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
               g.fillStyle = "rgba(255,255,255,.035)"; for (let y = 2; y < H; y += 6) for (let x = 2; x < W; x += 6) g.fillRect(x, y, 2, 2);   /* the LED dots */
               g.fillStyle = "#c8102e"; g.fillRect(0, 0, W, 96); g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = "#fff"; g.font = `900 54px ${FONT}`; g.fillText("📢 아테라 타운 게시판", 40, 50);
-              g.textAlign = "right"; g.fillStyle = "#ffd9a0"; g.font = `800 24px ${FONT}`; g.fillText("ARTERA TOWN NOTICE BOARD", W - 40, 52);
+              g.textAlign = "right"; g.fillStyle = "#ffe3b0"; g.font = `800 30px ${FONT}`; g.fillText("아테라 타운 주요 소식을 전합니다", W - 40, 52);
               const card = (x, big, yr, l1, l2, col) => { g.fillStyle = "rgba(255,255,255,.07)"; g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.roundRect ? g.roundRect(x, 120, 570, 380, 26) : g.rect(x, 120, 570, 380); g.fill(); g.stroke();
                 g.textAlign = "center"; g.fillStyle = col; g.font = `900 128px ${FONT}`; g.fillText(big, x + 285, 210); g.fillStyle = "#fff"; g.font = `900 42px ${FONT}`; g.fillText(yr[0], x + 285, 318);
                 g.fillStyle = "rgba(255,255,255,.75)"; g.font = `700 30px ${FONT}`; g.fillText(yr[1], x + 285, 366); g.fillStyle = "#e9edf8"; g.font = `600 26px ${FONT}`; g.fillText(l1, x + 285, 424); g.fillText(l2, x + 285, 462); };
               card(50, "80", ["금호그룹 창립 80주년", "1946 — 2026"], "택시 두 대로 시작한 금호가", "여든 해를 맞았습니다", "#ffc93c");
               card(660, "60", ["금호건설 창립 60주년", "1967 — 2027"], "제일토목건축으로 출발한 금호건설이", "예순 해를 맞습니다", "#4fd1ff");
-              if (im) { const k = 0.7, w = im.width * k, h = im.height * k; g.drawImage(im, (W - w) / 2, 618 - h, w, h); }   /* the town's characters in a row along the foot: 쿠모, 아라, 양, 말, 할아버지, 직원, 버스기사 */
-              g.fillStyle = "rgba(0,0,0,.38)"; g.fillRect(0, H - 96, W, 96); g.textAlign = "center"; g.fillStyle = "#ffe08a"; g.font = `800 32px ${FONT}`; g.fillText("📌 금호그룹의 주요 소식을 이곳에 게시합니다", W / 2, H - 48); };
+              if (im) { const k = 0.75, w = im.width * k, h = im.height * k; g.drawImage(im, (W - w) / 2, 668 - h, w, h); }   /* the town's characters in a row along the foot: 쿠모, 아라, 양, 말, 할아버지, 직원, 버스기사 */
+              };
             const tx = canvasTex(1280, 720, (g, W, H) => nbDraw(g, W, H, null));
             { const im = new Image(); im.onload = () => { try { nbDraw(tx.image.getContext("2d"), 1280, 720, im); tx.needsUpdate = true; } catch (e) {} }; im.src = R("assets/nboard-cast.png") + "?v=1"; }
             OUT.nbTex = tx; const dark = lam(0x1b1d22), steel = lam(0x8d939c);
@@ -12659,7 +12659,7 @@ function fzList() { const L = [{ k: "park", x: 57.8, z: -45.5, y: 0.02, ry: 0, s
     { const pk = new THREE.Mesh(new THREE.CylinderGeometry(RB + 0.1, RB + 0.1, 0.7, 16), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pk.position.y = 0.35; pk.userData.idx = "fzBed"; pk.userData.fz = B; G.add(pk); pickables.push(pk); }
     world.add(G); return G; }
   function fzStep() { const RB0 = 1.6;
-  if (OUT.yearStones && mode === "outside" && !(AIR && (AIR.on || AIR.out))) {   /* v725: not while flying the aerial view (its camera passes over the stones) */ for (const s of OUT.yearStones) { const d = Math.hypot(cam.x - s.x, cam.z - s.z);   /* v707: near a year stone 쿠모 steps up onto it by himself; standing on it, its rim lights up and its year's story comes up */
+  if (OUT.yearStones && mode === "outside" && !(AIR && (AIR.on || AIR.out)) && !RIDE.on) {   /* v725: not while flying the aerial view (its camera passes over the stones) */ for (const s of OUT.yearStones) { const d = Math.hypot(cam.x - s.x, cam.z - s.z);   /* v707: near a year stone 쿠모 steps up onto it by himself; standing on it, its rim lights up and its year's story comes up */
       if (d < 2.2 && d > 0.3 && !s.pull && !anim) { s.pull = true; moveTo({ x: s.x, z: s.z, yaw: cam.yaw, pitch: cam.pitch }); } else if (d > 4) s.pull = false;
       const on = d < 0.75; if (on && !s.on) { s.on = true; s.rim.color.set(0xffe27a); s.rim.emissive.set(0x8a5a00); taxiCSS(); taxiToast(`✨ ${s.y} · ${s.t} — ${s.d}`, 3400); } else if (!on && s.on && d > 1.0) { s.on = false; s.rim.color.set(0xc9a352); s.rim.emissive.set(0x000000); } } } if (!FZ || FZ.world !== world) { FZ = { world, list: fzList() }; if (OUT.walls) for (const B of FZ.list) { const rx = Math.cos(B.ry), rz = -Math.sin(B.ry), sx = B.x + rx * (RB0 + (B.sx || 0.95)), sz = B.z + rz * (RB0 + (B.sx || 0.95));
         if (B.lawn && OUT.uGroup) OUT.uGroup.children.filter((o) => o.geometry && o.geometry.type === "ConeGeometry" && Math.hypot(o.position.x - B.x, o.position.z + OUT.uGroup.position.z - B.z) < 2.1).forEach((o) => OUT.uGroup.remove(o));   /* the lawn's grass tufts under the bed: pulled up */
@@ -13273,6 +13273,7 @@ ${IT("어디서 보나요?", "아카이브관 정면에서 봤을 때 왼편, �
     rideRider(); rideBtn().hidden = false; const ob = $("rideOff"); if (ob) ob.textContent = "🚕 미니택시에서 내리기"; taxiToast("🚕 미니택시 출발! 방향키(또는 화면 패드)로 자유롭게 달려 보세요", 2600); }
   const MT_ROT = 0;
   window.__miniTaxi = () => miniTaxi();
+
   function rideRider() {   // the bus under 쿠모, and 쿠모 in its seat
     const o = TP.obj, B = RIDE.bus; if (!o || !B) return; const gy = TP.gy || 0, ry = TP.face + Math.PI / 2;
     if (COIN.mini && COIN.mini.visible && COIN.mini !== B) COIN.mini.visible = false;   // the parked one (and its label) stays hidden while you ride
