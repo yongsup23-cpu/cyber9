@@ -3,7 +3,7 @@
    the race, the bounce and the tower. Nothing here draws in 3D, so it costs the iPad no picture memory. */
 (function () {
   if (window.KR) return;
-  var API = "https://script.google.com/macros/s/AKfycbwMCh9hzWRZcOjcRXrBCIHcbOruvlxvOh_oyTPIGpEXcFCuann-MsQBn-kpmi_6K1a44A/exec";
+  var API = "https://script.google.com/macros/s/AKfycbz6OXyGmOyKUvw1JSYKNL8EUzGkhJskIlXFhlLXntplDB4PuVEj-cIfYZuWeVtrvAog0w/exec";
   var mmss = function (t) { var m = Math.floor(t / 60), r = t - m * 60; return m ? m + "분 " + r.toFixed(2).padStart(5, "0") + "초" : t.toFixed(2) + "초"; };
   var GM = {
     race:   { name: "금호고속 레이스", ico: "🚌", f: mmss },
@@ -12,7 +12,8 @@
     quiz:   { name: "금호 퀴즈", ico: "❓", f: function (t) { return Math.round(t) + "문제"; } },
     hoop:   { name: "농구", ico: "🏀", f: function (t) { return Math.round(t) + "골"; } },
     puzzle: { name: "사진 퍼즐", ico: "🧩", f: function (t) { return Math.round(t) + "개"; } },
-    coin:   { name: "소원 동전", ico: "🪙", f: function () { return "완료"; } }
+    coin:   { name: "소원 동전", ico: "🪙", f: function () { return "완료"; } },
+    taxi:   { name: "창업택시 그랑프리", ico: "🚕", f: mmss }   /* v729: 3바퀴 기록 · 점수 2배(1등 40점) */
   };
   var ITEMS = ["kumhoMapGot", "kumhoHeritageGot", "kumhoEasyGot", "kumhoBusGot", "kumhoTicket", "kumhoGuideGot", "kumhoAirGot", "kumhoCgGot"];
   var items = function () { var n = 0; ITEMS.forEach(function (k) { try { if (sessionStorage.getItem(k) === "1") n++; } catch (e) {} }); return n; };
@@ -61,7 +62,7 @@
   /* a score to put on the board: KR.panel("tower", 37, { again: fn, title: "…" }) */
   KR.panel = function (g, t, o) { o = o || {}; var G = GM[g];
     var el = box('<div class="k">ARTERA TOWN RANKING</div><h3>' + G.ico + " " + G.name + (o.title ? " · " + esc(o.title) : "") + '</h3><div class="sc">' + KR.fmt(g, t) + "</div>" +
-      '<div class="ds">' + (idGet() ? '' : '<b style="color:#1d2a5a">처음이라면 꼭 읽어 주세요!</b><br>') + '레이스·바운스·타워·퀴즈·농구·퍼즐·소원 동전 기록이 <b>이니셜 하나로 모두 합쳐져요.</b><br>그러니 <b>늘 같은 이니셜과 비밀번호(숫자 4자리)</b>로 기록해 주세요. 처음 쓰는 이니셜이면 새로 만들어져요.<br>종합 점수는 <b>아카이브관 왼편 ‘아테라 타운 종합 순위’ 판</b>과 <b>오른쪽 위 아이템 칸 아래 내 점수</b>에서 볼 수 있어요.</div>' + fields() +
+      '<div class="ds">' + (idGet() ? '' : '<b style="color:#1d2a5a">처음이라면 꼭 읽어 주세요!</b><br>') + '레이스·바운스·타워·퀴즈·농구·퍼즐·소원 동전·택시 그랑프리 기록이 <b>이니셜 하나로 모두 합쳐져요.</b><br>그러니 <b>늘 같은 이니셜과 비밀번호(숫자 4자리)</b>로 기록해 주세요. 처음 쓰는 이니셜이면 새로 만들어져요.<br>종합 점수는 <b>아카이브관 왼편 ‘아테라 타운 종합 순위’ 판</b>과 <b>오른쪽 위 아이템 칸 아래 내 점수</b>에서 볼 수 있어요.</div>' + fields() +
       '<div class="msg"></div><div class="row"><button type="button" class="go sv">🏆 기록 남기기</button>' + (o.again ? '<button type="button" class="ag">다시 하기</button>' : "") + '<button type="button" class="cl">닫기</button></div>' +
       '<div style="font-weight:800;color:#1d2a5a;margin-top:12px">' + G.name + ' TOP 20</div><div class="tb"><div class="no">순위를 불러오는 중…</div></div>');
     var msg = el.querySelector(".msg"), sv = el.querySelector(".sv"), tb = el.querySelector(".tb"), F;

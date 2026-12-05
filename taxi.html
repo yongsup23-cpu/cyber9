@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8">
+<script>/* found items (헤리티지북 · 쉬운 책 · 공원 안내도) last only while moving between the site's own pages: a reload or a fresh visit starts from the beginning */
+(function () { try { var h = +sessionStorage.getItem("kumhoHop") || 0; sessionStorage.removeItem("kumhoHop"); var nv = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null, reload = nv ? nv.type === "reload" : !!(performance.navigation && performance.navigation.type === 1), inSite = !!document.referrer && document.referrer.indexOf(location.origin) === 0;
+  var carry = null; try { carry = JSON.parse(sessionStorage.getItem("kumhoItemsCarry") || "null"); } catch (e) {}
+  if (!(inSite || Date.now() - h < 120000) && !reload) ["kumhoHeritageGot", "kumhoEasyGot", "kumhoMapGot", "kumhoGuideGot", "kumhoTicket", "kumhoBusGot", "kumhoTaxiGot", "kumhoHoopDone", "kumhoCoinDone", "kumhoAirGot", "kumhoCgGot"].concat(["kumhoPz"]).forEach(function (k) { sessionStorage.removeItem(k); });
+  if (carry && Date.now() - carry.t < 120000) (carry.k || []).forEach(function (k) { sessionStorage.setItem(k, "1"); }); } catch (e) {}   /* items handed over by the page just left are always kept, whatever the browser says about where we came from */
+  window.kumhoHop = function () { try { sessionStorage.setItem("kumhoHop", String(Date.now())); var got = ["kumhoHeritageGot", "kumhoEasyGot", "kumhoMapGot", "kumhoGuideGot", "kumhoTicket", "kumhoBusGot", "kumhoTaxiGot", "kumhoHoopDone", "kumhoCoinDone", "kumhoAirGot", "kumhoCgGot"].filter(function (k) { return sessionStorage.getItem(k) === "1"; }); sessionStorage.setItem("kumhoItemsCarry", JSON.stringify({ t: Date.now(), k: got })); } catch (e) {} }; })();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아테라 타운 그랑프리 · 창업택시</title>
 <style>
@@ -28,13 +34,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1220;font-family:"N
 #menu p{margin:8px 0 14px;color:#5a4a36;font-size:13.5px;line-height:1.6}
 #menu button{display:block;width:100%;margin:8px 0;padding:14px;border:0;border-radius:14px;font:800 17px/1.2 inherit;font-family:inherit;cursor:pointer;color:#fff;background:#c8102e}
 #menu button.f{background:#1d2a5a}#mBest{font-size:13px;color:#8a6a2a;margin-top:6px}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}
 </style>
+<script src="kr.js?v=21"></script>
 </head>
 <body>
 <canvas id="stage"></canvas>
-<div id="top"><a href="park.html">← 아테라 타운</a><button type="button" id="mBtn">메뉴</button><button type="button" id="vBtn">🎥 시점</button><button type="button" id="rBtn">↺ 복귀</button><button type="button" id="sBtn">🔊</button></div>
+<div id="top"><button type="button" id="exitBtn">← 아테라 타운</button><button type="button" id="mBtn">메뉴</button><button type="button" id="vBtn">🎥 시점</button><button type="button" id="rBtn">↺ 복귀</button><button type="button" id="sBtn">🔊</button></div>
 <canvas id="mini" width="160" height="160"></canvas>
-<div id="hud"></div><div id="spd"></div><div id="pop"></div>
+<div id="fade"></div><div id="hud"></div><div id="spd"></div><div id="pop"></div>
 <div id="pad"><div class="g"><button type="button" data-k="l">◀</button><button type="button" data-k="r">▶</button></div><div class="g"><button type="button" class="hb" data-k="hb">핸드<br>브레이크</button><button type="button" class="brk" data-k="b">브레이크</button><button type="button" class="gas" data-k="f">▲<br>가속</button></div></div>
 <div id="menu"><div class="c"><div class="k">ARTERA TOWN GRAND PRIX</div><h1>🚕 창업택시 그랑프리</h1>
 <p>1946년 금호의 첫 택시를 몰고 아테라 타운 도심 서킷을 달려 보세요.<br>금호 아카이브 · 유·스퀘어 · 아테라 아파트 · 금호 타워 · 금호도서관 · 가치체계관을 지나요.<br>↑ 가속 · ↓ 브레이크 · ← → 핸들 · Space 핸드브레이크 · C 시점 · R 복귀</p>
@@ -3954,7 +3962,8 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   // ---- the town's buildings, placed beyond the barriers where the track passes ----
   const solids = [];   // footprints (oriented boxes) the trees keep out of
   const place = (u, side, off, rot) => { const k = Math.floor(((u % 1) + 1) % 1 * NS), p = PT[k], nr = NR[k], t = TG[k]; const x = p.x + nr.x * side * off, z = p.z + nr.z * side * off; return { x, z, ry: Math.atan2(-nr.x * side, -nr.z * side) + (rot || 0), t, off }; };   /* ry: the building's front (+z local) faces the track */
-  const label = (txt, sub, w, h, bg, fg) => tex(1024, Math.round(1024 * h / w), (g, W2, H2) => { g.fillStyle = bg; g.fillRect(0, 0, W2, H2); g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${Math.round(H2 * (sub ? 0.42 : 0.6))}px ${FONT}`; g.fillText(txt, W2 / 2, H2 * (sub ? 0.38 : 0.52)); if (sub) { g.font = `700 ${Math.round(H2 * 0.2)}px ${FONT}`; g.globalAlpha = 0.85; g.fillText(sub, W2 / 2, H2 * 0.78); } });
+  const fitText = (g, t, x, y, maxW, px, weight) => { let f = px; g.font = `${weight} ${f}px ${FONT}`; while (g.measureText(t).width > maxW && f > 8) { f -= 2; g.font = `${weight} ${f}px ${FONT}`; } g.fillText(t, x, y); };   /* the words always fit across the board */
+  const label = (txt, sub, w, h, bg, fg) => tex(1024, Math.round(1024 * h / w), (g, W2, H2) => { g.fillStyle = bg; g.fillRect(0, 0, W2, H2); g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; fitText(g, txt, W2 / 2, H2 * (sub ? 0.38 : 0.52), W2 * 0.9, Math.round(H2 * (sub ? 0.42 : 0.6)), 900); if (sub) { g.globalAlpha = 0.85; fitText(g, sub, W2 / 2, H2 * 0.78, W2 * 0.9, Math.round(H2 * 0.2), 700); } });
   function group(P) { const g = new THREE.Group(); g.position.set(P.x, 0, P.z); g.rotation.y = P.ry; scene.add(g); return g; }
   function box(g, w, h, d, m, x, y, z, cast) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); if (cast !== false) b.castShadow = true; b.receiveShadow = true; g.add(b); return b; }
   function solid(P, w, d) { solids.push([P.x, P.z, P.ry, w / 2 + 6, -(d / 2 + 6), d / 2 + 6]); if (P.off) solids.push([P.x, P.z, P.ry, w / 2 + 4, d / 2, P.off - BAR + 2]); }   /* the building, and a clearing in front of it down to the barrier, so it is seen from the track */
@@ -4007,7 +4016,11 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   // the start gantry over the line
   { const k = 0, p = PT[k], t = TG[k], g = new THREE.Group(); g.position.copy(p); g.rotation.y = Math.atan2(t.x, t.z); scene.add(g); const tm = std(0x9aa1aa, 0.45, 0.7);
     [-1, 1].forEach((sd) => { box(g, 0.8, 9, 0.8, tm, sd * (W / 2 + 2), 4.5, 0); box(g, 0.8, 9, 0.8, tm, sd * (W / 2 + 2), 4.5, 1.6); });
-    box(g, W + 5, 1.6, 1.8, tm, 0, 8.6, 0.8); const ban = label("ARTERA TOWN GRAND PRIX", "아테라 타운 그랑프리 · 금호 80주년", 18, 2.6, "#c8102e", "#fff"); [[-0.06, Math.PI], [1.66, 0]].forEach(([z, r]) => { const s = sign(g, ban, W + 4, 2.4, 0, 8.6, z); s.rotation.y = r; });
+    box(g, W + 5, 1.6, 1.8, tm, 0, 8.6, 0.8); const bc = document.createElement("canvas"); bc.width = 1024; bc.height = 160; const ban = new THREE.CanvasTexture(bc); ban.encoding = THREE.sRGBEncoding; ban.anisotropy = 8;
+    const banDraw = (big, small) => { const q = bc.getContext("2d"), w = bc.width, h = bc.height; q.fillStyle = "#c8102e"; q.fillRect(0, 0, w, h); q.fillStyle = "#ffd23f"; q.fillRect(0, 0, w, 6); q.fillRect(0, h - 6, w, 6); q.fillStyle = "#fff"; q.textAlign = "center"; q.textBaseline = "middle";
+      if (small) { fitText(q, big, w / 2, h * 0.4, w * 0.92, 70, 900); q.fillStyle = "#ffe08a"; fitText(q, small, w / 2, h * 0.8, w * 0.92, 30, 800); } else fitText(q, big, w / 2, h * 0.52, w * 0.92, 92, 900); ban.needsUpdate = true; };
+    banDraw("금호 그랑프리"); scene.userData.ban = banDraw;
+    [[-0.13, Math.PI], [1.73, 0]].forEach(([z, r]) => { const s = sign(g, ban, W + 4, (W + 4) * 160 / 1024, 0, 8.6, z); s.rotation.y = r; });   /* both faces of the beam: 금호 그랑프리, and each lap's time as it is run */
     const lm = []; for (let i = 0; i < 5; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0x331010 })); l.position.set(-2.4 + i * 1.2, 7.4, -0.1); g.add(l); lm.push(l); } scene.userData.lights = lm;
     const ck = tex(64, 64, (q, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { q.fillStyle = (x + y) % 2 ? "#111" : "#f4f4f4"; q.fillRect(x * 16, y * 16, 16, 16); } }, true); ck.repeat.set(10, 1);
     const ln = new THREE.Mesh(new THREE.PlaneGeometry(W, 1.6), new THREE.MeshLambertMaterial({ map: ck })); ln.rotation.x = -Math.PI / 2; ln.position.set(0, 0.075, 0); g.add(ln); }
@@ -4059,6 +4072,9 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   addEventListener("keyup", (e) => { const k = KM[e.code]; if (k) K[k] = 0; });
   document.querySelectorAll("[data-k]").forEach((b) => { const k = b.dataset.k, on = (e) => { e.preventDefault(); K[k] = 1; b.classList.add("on"); audioOn(); }, off = (e) => { e.preventDefault(); K[k] = 0; b.classList.remove("on"); };
     b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off); });
+  function leave() { if (window.__leaving) return; window.__leaving = true; try { sessionStorage.setItem("kumhoPageGo", JSON.stringify({ park: true, from: "taxi", t: Date.now() })); } catch (e) {} if (window.kumhoHop) kumhoHop(); $("fade").classList.add("on"); try { if (AC) AC.close(); } catch (e) {}
+    setTimeout(() => { try { scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } m.dispose(); }); }); renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} setTimeout(() => location.replace("go.html?to=park.html&g=1" + (IOS ? "" : "&q=1")), IOS ? 300 : 0); }, 200); }   /* as the other games: everything handed back before the heavy town loads */
+  $("exitBtn").onclick = leave;
   $("vBtn").onclick = () => { G.view = (G.view + 1) % 2; }; $("mBtn").onclick = () => menu(); $("rBtn").onclick = () => reset();
   function reset() { if (!G.mode) return; const k = G.i, p = PT[k], t = TG[k]; G.x = p.x; G.z = p.z; G.h = Math.atan2(t.x, t.z); G.vx = G.vz = 0; pop("↺ 코스로 돌아왔어요", 1200); }   /* back onto the track, facing the right way */
 
@@ -4072,14 +4088,15 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const fmt = (s) => { if (s == null) return "-"; const m = Math.floor(s / 60), r = s - m * 60; return `${m}:${r < 10 ? "0" : ""}${r.toFixed(2)}`; };
   let popT = 0; function pop(t, ms) { const e = $("pop"); e.innerHTML = t; e.classList.add("on"); clearTimeout(popT); popT = setTimeout(() => e.classList.remove("on"), ms || 1400); }
   function menu() { G.run = false; G.lock = true; const m = $("menu"); m.hidden = false; $("mBest").innerHTML = G.best ? `🏆 최고 기록 ${fmt(G.best)} (3바퀴) · 베스트 랩 ${fmt(G.bestLap)}` : "아직 기록이 없어요"; }
-  function start(mode) { $("menu").hidden = true; G.mode = mode; startPos(); G.cp = null; audioOn();
+  function start(mode) { $("menu").hidden = true; G.mode = mode; startPos(); G.cp = null; audioOn(); if (scene.userData.ban) scene.userData.ban("금호 그랑프리");
     if (mode === "ta") { G.lock = true; const L = scene.userData.lights; let n = 0; L.forEach((l) => l.material.color.set(0x331010));
       const step = () => { if (n < 5) { L[n].material.color.set(0xff2020); beep(520, 520, 0.18, 0.08); n++; setTimeout(step, 650); } else { setTimeout(() => { L.forEach((l) => l.material.color.set(0x22ff55)); beep(1040, 1040, 0.4, 0.1); G.lock = false; G.run = true; G.t0 = G.lapT = performance.now(); pop("GO!", 900); }, 500 + Math.random() * 600); } }; step(); }
     else { G.lock = false; G.run = false; pop("🌳 자유 주행 · 마음껏 달려 보세요", 1800); } }
   $("goTA").onclick = () => start("ta"); $("goFree").onclick = () => start("free");
 
   function finishRace(now) { G.run = false; const t = (now - G.t0) / 1000, nb = !G.best || t < G.best, bl = Math.min(...G.laps); if (nb) G.best = t; if (!G.bestLap || bl < G.bestLap) G.bestLap = bl; try { localStorage.setItem("kumhoGP3", String(G.best)); localStorage.setItem("kumhoGPlap", String(G.bestLap)); } catch (e) {}
-    pop(`🏁 완주! ${fmt(t)}<small>${nb ? "🏆 최고 기록!" : "최고 " + fmt(G.best)} · 베스트 랩 ${fmt(bl)}</small>`, 4200); beep(660, 1320, 0.5, 0.12); setTimeout(menu, 4300); }
+    pop(`🏁 완주! ${fmt(t)}<small>${nb ? "🏆 최고 기록!" : "최고 " + fmt(G.best)} · 베스트 랩 ${fmt(bl)}</small>`, 3000); beep(660, 1320, 0.5, 0.12);
+    setTimeout(() => { if (window.KR && KR.panel) { try { KR.panel("taxi", Math.round(t * 100) / 100, { title: "3바퀴", again: () => start("ta"), close: menu }); return; } catch (e) {} } menu(); }, 2600); }   /* the record goes on the town's ranking (1등 40점) */
 
   // minimap
   const mm = $("mini"), mg = mm.getContext("2d"); let MB = null;
@@ -4111,6 +4128,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     // progress: three sectors, then the line
     if (G.run && G.mode === "ta") { const u = G.i / NS; [0.3, 0.6, 0.85].forEach((c, j) => { if (!G.cpHit[j] && u > c && u < c + 0.05 && (j === 0 || G.cpHit[j - 1])) { G.cpHit[j] = true; } });
       if (G.cpHit[2] && u < 0.04 && G.prevU > 0.9) { const lt = (now - G.lapT) / 1000; G.laps.push(lt); G.lap++; G.lapT = now; G.cpHit = [false, false, false]; beep(880, 1760, 0.25, 0.1);
+        if (scene.userData.ban) { scene.userData.ban(`LAP ${G.lap} · ${fmt(lt)}`, G.lap >= LAPS ? "금호 그랑프리 · 완주!" : `금호 그랑프리 · ${G.lap}/${LAPS}바퀴`); }   /* the lap time goes up on the board over the line */
         if (G.lap >= LAPS) finishRace(now); else pop(`${G.lap}바퀴 ${fmt(lt)}${G.lap === LAPS - 1 ? "<small>마지막 바퀴!</small>" : ""}`, 1800); }
       const tf = TG[G.i], back = G.vx * tf.x + G.vz * tf.z < -4; G.wrong = back ? G.wrong + dt : 0; }
     G.prevU = G.i / NS;

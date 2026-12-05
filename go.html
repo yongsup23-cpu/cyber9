@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;background:#0e0c0a;color:#f3e6c4;font-family:-app
 (function () {
   var to = new URLSearchParams(location.search).get("to") || "park.html";
   if (!/^[a-z]+\.html(\?[\w=&.-]*)?$/.test(to)) to = "park.html";   /* only the archive's own pages */
-  var name = { "park.html": "아테라 타운", "index.html": "금호 아카이브", "library.html": "금호 도서관", "valuehall.html": "가치관", "usquare.html": "유·스퀘어", "kumohome.html": "쿠모의 집", "bounce.html": "금호 바운스", "tower.html": "금호 타워", "coin.html": "금호고속 레이스" }[to.split("?")[0]];
+  var name = { "park.html": "아테라 타운", "index.html": "금호 아카이브", "library.html": "금호 도서관", "valuehall.html": "가치관", "usquare.html": "유·스퀘어", "kumohome.html": "쿠모의 집", "bounce.html": "금호 바운스", "tower.html": "금호 타워", "coin.html": "금호고속 레이스", "taxi.html": "창업택시 그랑프리" }[to.split("?")[0]];
   if (name) document.getElementById("t").firstChild.nodeValue = name + "으로 이동 중…";
   var quick = new URLSearchParams(location.search).get("q") === "1";   /* computers and Android: just a glimpse; iPhone/iPad: a real pause (3 s) so the page left behind is freed first */
   var game = new URLSearchParams(location.search).get("g") === "1";   /* back from a game: Safari gives the game's memory back slowly, so iPhone/iPad wait longer before the town loads */

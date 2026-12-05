@@ -319,7 +319,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
 .iwpin>.iw{position:absolute;left:30px;top:-18px;transform:translateY(-50%)}
 #mapDetail .iwpin{width:auto;height:auto}#mapDetail .iwpin>.iw{position:static;transform:none}
 </style>
-<script src="kr.js?v=20"></script>
+<script src="kr.js?v=21"></script>
 </head>
 <body>
 <div class="app">
@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v728 · 2026.12.05</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v730 · 2026.12.05</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -10734,8 +10734,8 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     try { if (RIDE.ok) sessionStorage.setItem("kumhoBusGot", "1"); } catch (e) {}
     try { sessionStorage.setItem("kumhoPageGo", JSON.stringify(Object.assign({ ride: !!RIDE.ok, sound: !!SND.on, t: Date.now() }, to))); } catch (e) {}
     if ((to.library || to.valueHall || to.home || to.usquare) && window.doorFx) { doorFx.close(() => { freeGL(); kumhoHop(); location.replace(to.library ? "library.html" : to.home ? "kumohome.html" : to.usquare ? "usquare.html" : "valuehall.html"); }); return; }   // through the doors: they swing shut, then the room
-    const f = $("fade"); if (f) { f.classList.add("on"); f.innerHTML = `<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#e8c98c;font:600 16px/1.6 inherit;font-family:inherit;text-align:center;letter-spacing:.04em">${to.library ? "금호 도서관으로 이동 중…" : to.valueHall ? "금호 가치체계 전시관으로 이동 중…" : to.bounce ? "금호 바운스로 이동 중…" : to.tower ? "금호 타워 쌓기로 이동 중…" : to.coin ? "금호고속 레이스로 이동 중…" : to.park ? "아테라 타운으로 이동 중…" : "금호 아카이브로 이동 중…"}</div>`; }
-    const target = to.library ? "library.html" : to.valueHall ? "valuehall.html" : to.bounce ? "bounce.html" : to.tower ? "tower.html" : to.coin ? "coin.html" : to.park ? "park.html" : "index.html";
+    const f = $("fade"); if (f) { f.classList.add("on"); f.innerHTML = `<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#e8c98c;font:600 16px/1.6 inherit;font-family:inherit;text-align:center;letter-spacing:.04em">${to.library ? "금호 도서관으로 이동 중…" : to.valueHall ? "금호 가치체계 전시관으로 이동 중…" : to.bounce ? "금호 바운스로 이동 중…" : to.tower ? "금호 타워 쌓기로 이동 중…" : to.coin ? "금호고속 레이스로 이동 중…" : to.taxi ? "창업택시 그랑프리로 이동 중…" : to.park ? "아테라 타운으로 이동 중…" : "금호 아카이브로 이동 중…"}</div>`; }
+    const target = to.library ? "library.html" : to.valueHall ? "valuehall.html" : to.bounce ? "bounce.html" : to.tower ? "tower.html" : to.coin ? "coin.html" : to.taxi ? "taxi.html" : to.park ? "park.html" : "index.html";
     setTimeout(() => {
       freeGL();
       kumhoHop();
@@ -12695,12 +12695,15 @@ function fzList() { const L = [{ k: "park", x: 57.8, z: -45.5, y: 0.02, ry: 0, s
         else { C.body.position.y = moving ? Math.abs(Math.sin(t * 7 + C.x)) * 0.09 : Math.abs(Math.sin(t * 1.6 + C.x)) * 0.03; C.body.rotation.z = moving ? Math.sin(t * 7 + C.x) * 0.05 : 0; }
         G.rotation.y += wrapAngle(want - G.rotation.y) * Math.min(1, dt * 5);
         if (C.wall) { const r = C.r * 0.7; C.wall[0] = G.position.x - r; C.wall[1] = G.position.x + r; C.wall[2] = G.position.z - r; C.wall[3] = G.position.z + r; } } } }
-  function zodTalk(k) { const C = ZOD && ZOD.list.find((c) => c.k === k), nd = $("npcDlg"); if (C && C.talk && (!nd || nd.hidden)) C.talk = false; if (!C || !C.g || C.talk) return;   /* like 아라: 쿠모 steps up at a slant, so both are in view, and it talks */
+  function zodTalk(k) { if (gpAsk()) return; const C = ZOD && ZOD.list.find((c) => c.k === k), nd = $("npcDlg"); if (C && C.talk && (!nd || nd.hidden)) C.talk = false; if (!C || !C.g || C.talk) return;   /* like 아라: 쿠모 steps up at a slant, so both are in view, and it talks */
     C.talk = true; talkMove(C.g, (C.r || 1) + 2.2, () => npcSay(C.lines, () => { C.talk = false; }, C.who)); }
   /* 아라's 4th chat of the visit — wherever she is (the crossing, the fountain, the library) — is a little secret instead of her usual lines; the count is shared with library.html */
   const ARA4 = "그거 알아? 이 금호아카이브를 금호건설 직원이 혼자서 만들었대! 대단하지?";
   const araFourth = () => { let n = 0; try { n = (+sessionStorage.getItem("kumhoAraN") || 0) + 1; sessionStorage.setItem("kumhoAraN", String(n)); } catch (e) {} return n > 0 && n % 4 === 0; };   /* v699: every 4th talk (4, 8, 12 …), not only the very 4th of the visit */
-  function girlTalk() { const G = GIRL.g, nd = $("npcDlg"); if (GIRL.talk && (!nd || nd.hidden)) GIRL.talk = false;   /* 아라 at the crossing: the wall of congratulations */
+  /* v729: once every item is in the bag, any of the town's characters (할아버지, 아라, 직원, 말, 양) first asks whether to try 창업택시 그랑프리 — YES goes to taxi.html; NO, and the next tap is their usual talk */
+  function gpAsk() { if (busy || mode !== "outside") return false; let all = false; try { all = window.KR && KR.items ? KR.items() >= 8 : false; } catch (e) {} if (!all) return false;
+    const now = Date.now(); if (now - (gpAsk.no || 0) < 20000) return false; goHomeAsk(); const el = $("homeAsk"); if (!el) return false; el.querySelector(".q").textContent = "🚕 아이템을 모두 모았구나! 창업택시 그랑프리를 해볼래?"; el.dataset.to = "taxi"; gpAsk.no = now; return true; }
+  function girlTalk() { if (gpAsk()) return; const G = GIRL.g, nd = $("npcDlg"); if (GIRL.talk && (!nd || nd.hidden)) GIRL.talk = false;   /* 아라 at the crossing: the wall of congratulations */
     if (!G || GIRL.talk) return; GIRL.talk = true;
     const pick = () => { GIRL.talk = false; const G2 = OUT.gb; if (!G2) return; const el = G2.box(`<h3>아라</h3><div class="note" style="font-size:15px;color:#f3e6c4">지금 축하 글 남겨 볼래?</div><div class="row"><button type="button" class="p a1">✍ 축하 글 남기기</button>${G2.touchDev && G2.touchDev() ? "" : '<button type="button" class="a3">벽 전체 보기</button>'}<button type="button" class="a2">다음에</button></div>`);
       el.querySelector(".a1").onclick = () => G2.write(); const a3 = el.querySelector(".a3"); if (a3) a3.onclick = () => { el.hidden = true; G2.wall(); }; el.querySelector(".a2").onclick = () => { el.hidden = true; }; };
@@ -12746,7 +12749,7 @@ function fzList() { const L = [{ k: "park", x: 57.8, z: -45.5, y: 0.02, ry: 0, s
     STAFF.tw += (((STAFF.talk && nd && !nd.hidden) ? 1 : 0) - STAFF.tw) * Math.min(1, dt * 4);
     if (STAFF.aW) STAFF.aW.setEffectiveWeight(STAFF.ww); if (STAFF.aT) STAFF.aT.setEffectiveWeight(STAFF.tw * (1 - STAFF.ww)); if (STAFF.aR) STAFF.aR.setEffectiveWeight((1 - STAFF.tw) * (1 - STAFF.ww));
     if (STAFF.mix && !far) STAFF.mix.update(dt); }
-  function staffTalk() { const G = STAFF.g, qd = $("quizDlg"), nd = $("npcDlg"); if (!G || (qd && !qd.hidden) || (nd && !nd.hidden)) return; STAFF.talk = true; STAFF.t0 = performance.now(); const d = Math.hypot(cam.x - G.position.x, cam.z - G.position.z);
+  function staffTalk() { if (gpAsk()) return; const G = STAFF.g, qd = $("quizDlg"), nd = $("npcDlg"); if (!G || (qd && !qd.hidden) || (nd && !nd.hidden)) return; STAFF.talk = true; STAFF.t0 = performance.now(); const d = Math.hypot(cam.x - G.position.x, cam.z - G.position.z);
     const go = () => npcSay(["안녕, 쿠모! 나는 금호건설 직원이란다. 저기 보이는 아테라 아파트도 우리가 지었지."], () => staffMenu(), "금호건설 직원");
     talkMove(G, 2.6, go); }   /* 쿠모 and he face each other, seen on the diagonal */
   function staffMenu() { const el = quizBox(); el.dataset.done = ""; STAFF.talk = true;
@@ -12842,7 +12845,7 @@ function fzList() { const L = [{ k: "park", x: 57.8, z: -45.5, y: 0.02, ry: 0, s
     const show = () => { const t = lines[li]; let c = 0; clearInterval(timer); tx.textContent = ""; timer = setInterval(() => { c++; tx.textContent = t.slice(0, c); if (c >= t.length) { clearInterval(timer); timer = 0; } }, 40); };
     el._next = () => { if (timer) { clearInterval(timer); timer = 0; tx.textContent = lines[li]; return; } li++; if (li < lines.length) show(); else { el.hidden = true; el._next = null; NPC.talk = false; NPC.wait = 2; if (done) done(); } };
     show(); }
-  function npcTalk() { const G = NPC.g; if (!G) return; NPC.wait = 99; const d = Math.hypot(cam.x - G.position.x, cam.z - G.position.z);
+  function npcTalk() { if (gpAsk()) return; const G = NPC.g; if (!G) return; NPC.wait = 99; const d = Math.hypot(cam.x - G.position.x, cam.z - G.position.z);
     const hv = HAVE(), books = hv.hb && hv.easy, HOME = ["쿠모야, 책도 다 찾았으니 이제 집에도 가 봐야 하지 않겠니?", "네 집은 공원 뒤에 있는 아테라 단지잖아. 저 아테라 아파트를 한번 눌러 보렴!"];   /* both books found: he sends 쿠모 home */
     const go = () => cgTalk() || npcSay(mapGot ? (books ? ["또 만났구나, 쿠모!"].concat(HOME) : ["또 만났구나, 쿠모!", "지도는 오른쪽 위 🗺 지도 버튼으로 언제든 볼 수 있단다. 공원 구경 잘 하렴."].concat(SCORE_TALK)) : ["오, 쿠모 왔구나! 도서관 할아버지란다. 공원에 산책 나왔지.", "아테라 타운이 꽤 넓지? 길 잃지 말라고 공원 안내도를 하나 줄게.", "참, 여기서 하는 게임과 활동은 모두 점수가 된단다. 아카이브관 왼편 순위판에 이름을 올려 보렴!"].concat(books ? HOME : []), () => { if (!mapGot) mapGive(); });
     talkMove(G, 2.3, go); }   // walk up to him first, off to one side
