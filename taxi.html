@@ -4030,19 +4030,26 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   // grandstand by the start
   { const P = place(0.012, 1, BAR + 10, 0, 42, 12), g = group(P); for (let r = 0; r < 6; r++) box(g, 40, 0.8, 2, lam(r % 2 ? 0xc8102e : 0xe8e4dc), 0, 0.4 + r * 0.8, -r * 1.6 - 1); box(g, 42, 0.5, 12, lam(0x2a2d33), 0, 7.4, -5); [-20, 20].forEach((x) => box(g, 0.5, 7.4, 0.5, std(0x777d85, 0.5, 0.6), x, 3.7, 0)); solid(P, 42, 12); }
 
-  // ---- the town's characters, cheering by the track: 쿠모, 아라, 할아버지, 직원, 버스기사, 말, 양 — at their real size, here and there round the lap ----
-  const MIX = [];
-  { const CH = [["character.glb", "쿠모", 1.3, 0.06, -1], ["girl.glb", "아라", 1.25, 0.17, 1], ["librarian.glb", "도서관 할아버지", 1.7, 0.3, -1], ["staff.glb", "금호건설 직원", 1.65, 0.44, 1], ["driver.glb", "버스기사", 1.62, 0.57, -1], ["red-horse.glb", "말", 1.3, 0.69, 1], ["red-sheep.glb", "양", 1.1, 0.84, -1]];
-    const L = new THREE.GLTFLoader(); if (window.MeshoptDecoder) L.setMeshoptDecoder(window.MeshoptDecoder); const SCL = 1;   /* real size */
-    CH.forEach(([f, nm, hgt, u, side]) => { const P = place(u, side, BAR + 4, 0, 6, 5), g = group(P); solid(P, 6, 5);
-      const pd = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, 0.2, 20), lam(0xc8102e)); pd.position.y = 0.1; pd.receiveShadow = true; g.add(pd);
-      const pl = sign(g, label(nm, null, 6, 1.2, "#1d2a5a", "#fff"), 1.5, 0.3, 0, 0.1, 1.02); pl.rotation.x = -0.12;
-      L.load("assets/" + f, (gl) => { const m = gl.scene; m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } });
-        const H = new THREE.Group(); H.add(m); g.add(H); H.position.y = 0.2;
-        { m.updateMatrixWorld(true); let y0 = 1e9, y1 = -1e9; const v = new THREE.Vector3(); m.traverse((o) => { if (!o.isSkinnedMesh) return; const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 7) { o.boneTransform(i, v); v.applyMatrix4(o.matrixWorld); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } });
-          let h = y1 - y0; if (h >= 20) { h *= 0.0046; y0 *= 0.0046; } else if (!(h > 0.2)) { h = 1.64; y0 = 0; }   /* 쿠모's rig reports its bones a hundredfold: his real standing height is 1.64 */   /* the posed height, from the bones */
-          const k = (hgt * SCL) / h; H.scale.setScalar(k); H.position.y = 0.2 - y0 * k; }
-        if (gl.animations && gl.animations.length) { const c = gl.animations.find((a) => /talk|idle|dance/i.test(a.name)) || gl.animations[0], mx = new THREE.AnimationMixer(m); mx.clipAction(c).play(); mx.setTime(Math.random() * 2); MIX.push(mx); } }, undefined, () => {}); }); }
+  // ---- the town's characters: 쿠모, 아라, 할아버지, 직원, 버스기사 line up in front of the archive by the start, a little larger than life;
+  //      말 and 양 wait in the open ground before the apartments and run alongside the car as it passes ----
+  const MIX = [], RN = { on: false, s: 0, list: [] };
+  const loadChar = (f, hgt, onload) => { const L = loadChar.L || (loadChar.L = new THREE.GLTFLoader()); if (window.MeshoptDecoder) L.setMeshoptDecoder(window.MeshoptDecoder);
+    L.load("assets/" + f, (gl) => { const m = gl.scene; m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } }); const H = new THREE.Group(); H.add(m);
+      m.updateMatrixWorld(true); let y0 = 1e9, y1 = -1e9; const v = new THREE.Vector3(); m.traverse((o) => { if (!o.isSkinnedMesh) return; const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 7) { o.boneTransform(i, v); v.applyMatrix4(o.matrixWorld); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } });
+      let h = y1 - y0; if (h >= 20) { h *= 0.0046; y0 *= 0.0046; } else if (!(h > 0.2)) { h = 1.64; y0 = 0; }   /* 쿠모's rig reports its bones a hundredfold: his real standing height is 1.64 */
+      const k = hgt / h; m.scale.setScalar(k); m.position.y = -y0 * k; onload(H, gl); }, undefined, () => {}); };
+  const playClip = (gl, root, re) => { if (!gl.animations || !gl.animations.length) return null; const c = gl.animations.find((a) => re.test(a.name)) || gl.animations[0], mx = new THREE.AnimationMixer(root); mx.clipAction(c).play(); mx.setTime(Math.random() * 2); MIX.push(mx); return mx; };
+  { const BIG = 2.0, CH = [["character.glb", "쿠모", 1.3], ["girl.glb", "아라", 1.25], ["librarian.glb", "도서관 할아버지", 1.7], ["staff.glb", "금호건설 직원", 1.65], ["driver.glb", "버스기사", 1.62]];
+    CH.forEach(([f, nm, hgt], i) => { const P = place(0.012 + i * 0.0075, -1, BAR + 4, 0, 1, 1), g = group(P); solid(P, 3, 3);   /* in a row on the archive's side of the start straight, just past the barrier — the characters alone, nothing under them */
+      loadChar(f, hgt * BIG, (H, gl) => { g.add(H); playClip(gl, H.children[0], /talk|idle|dance/i); }); }); }
+  { const U0 = 0.392, U1 = 0.5, SIDE = 1;   /* the open ground in front of the apartments (where the staff stood before) */
+    for (let k = Math.floor((U0 - 0.01) * NS); k < Math.floor((U1 + 0.01) * NS); k += 8) { const p = PT[k], nr = NR[k], t = TG[k]; solids.push([p.x + nr.x * SIDE * (BAR + 8), p.z + nr.z * SIDE * (BAR + 8), Math.atan2(t.x, t.z), 7.5, -9, 9]); }   /* the runners' path: no trees on it */
+    [["red-horse.glb", 1.3 * 2.0, BAR + 6, 4], ["red-sheep.glb", 1.1 * 2.0, BAR + 11, -4]].forEach(([f, hgt, lat, lead]) => { const g = new THREE.Group(); g.visible = false; scene.add(g); const R = { g, lat, lead }; RN.list.push(R);
+      loadChar(f, hgt, (H, gl) => { g.add(H); R.mx = playClip(gl, H.children[0], /run/i); }); });
+    RN.U0 = U0; RN.U1 = U1; RN.SIDE = SIDE; }
+  function runStep(dt, carU, carV) { const R = RN; if (!R.on && carU > R.U0 - 0.035 && carU < R.U0 - 0.005) { R.on = true; R.s = R.U0 * LEN; }   /* they set off just ahead of the car */
+    if (R.on) { const want = carU * LEN + 26;   /* a little ahead of the car, where the camera sees them */ R.s += Math.max(6, Math.min(32, (want - R.s) * 1.5 + Math.abs(carV))) * dt; if (R.s / LEN > R.U1 || carU > R.U1 + 0.02 || carU < R.U0 - 0.06) R.on = false; }
+    R.list.forEach((r) => { r.g.visible = R.on; if (!R.on) return; const k = Math.floor(((r.s0 = R.s + r.lead) / LEN) * NS) % NS, p = PT[k], nr = NR[k], t = TG[k]; r.g.position.set(p.x + nr.x * R.SIDE * r.lat, 0, p.z + nr.z * R.SIDE * r.lat); r.g.rotation.y = Math.atan2(t.x, t.z); r.g.position.y = Math.abs(Math.sin(performance.now() / 120 + r.lat)) * 0.12; }); }
 
   // ---- the forest: billboard trees (three crossed leafy cards each), broadleaf and conifer, tinted one by one; a painted tree line at the horizon ----
   { const inSolid = (x, z) => solids.some(([cx, cz, ry, hw, z0, z1]) => { const dx = x - cx, dz = z - cz, c = Math.cos(ry), s = Math.sin(ry), lx = dx * c - dz * s, lz = dx * s + dz * c; return Math.abs(lx) < hw && lz > z0 && lz < z1; });
@@ -4166,13 +4173,14 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     $("spd").innerHTML = `<b>${Math.round(sp * 3.6)}</b><span>km/h</span>`;
     if (G.mode === "ta") { const t = G.run ? (now - G.t0) / 1000 : null; $("hud").innerHTML = `<span class="b t">⏱ ${fmt(t || 0)}</span><span class="b">🏁 ${Math.min(LAPS, G.lap + 1)}/${LAPS}바퀴</span><span class="b">랩 ${fmt(G.run ? (now - G.lapT) / 1000 : 0)}</span>` + (G.wrong > 1.2 ? '<span class="b w">⚠ 반대 방향이에요</span>' : ""); }
     else $("hud").innerHTML = G.mode === "free" ? '<span class="b">🌳 자유 주행</span>' : "";
+    runStep(dt, G.i / NS, vf);
     MIX.forEach((mx) => mx.update(dt));
     if ((mmT += dt) > 0.08) { mmT = 0; drawMini(); }
     if (window.__ov) { camera.position.set(...window.__ov.p); camera.lookAt(...window.__ov.l); scene.fog.far = 4000; }
     renderer.render(scene, camera); }
   function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   addEventListener("resize", resize); resize(); startPos(); menu(); frame();
-  window.__G = G; window.__S = solids; window.__T = { PT, TG, NS, setI: (k) => { lastI = k; } };
+  window.__G = G; window.__RN = RN; window.__S = solids; window.__T = { PT, TG, NS, setI: (k) => { lastI = k; } };
 })();
 
 </script>
