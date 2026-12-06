@@ -43,9 +43,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1220;font-family:"N
 <div id="top"><button type="button" id="exitBtn">← 아테라 타운</button><button type="button" id="mBtn">메뉴</button><button type="button" id="vBtn">🎥 시점</button><button type="button" id="rBtn">↺ 복귀</button><button type="button" id="sBtn">🔊</button></div>
 <canvas id="mini" width="160" height="160"></canvas>
 <div id="fade"></div><div id="hud"></div><div id="spd"></div><div id="pop"></div>
-<div id="pad"><div class="g"><button type="button" data-k="l">◀</button><button type="button" data-k="r">▶</button></div><div class="g"><button type="button" class="hb" data-k="hb">핸드<br>브레이크</button><button type="button" class="brk" data-k="b">브레이크</button><button type="button" class="gas" data-k="f">▲<br>가속</button></div></div>
+<div id="pad"><div class="g"><button type="button" class="gas" data-k="f">▲<br>가속</button></div><div class="g"><button type="button" data-k="l">◀</button><button type="button" data-k="r">▶</button></div></div>
 <div id="menu"><div class="c"><div class="k">ARTERA TOWN GRAND PRIX</div><h1>🚕 창업택시 그랑프리</h1>
-<p>1946년 금호의 첫 택시를 몰고 아테라 타운 도심 서킷을 달려 보세요.<br>금호 아카이브 · 유·스퀘어 · 아테라 아파트 · 금호 타워 · 금호도서관 · 가치체계관을 지나요.<br>↑ 가속 · ↓ 브레이크 · ← → 핸들 · Space 핸드브레이크 · C 시점 · R 복귀</p>
+<p>1946년 금호의 첫 택시를 몰고 아테라 타운 도심 서킷을 달려 보세요.<br>금호 아카이브 · 유·스퀘어 · 아테라 아파트 · 금호 타워 · 금호도서관 · 가치체계관을 지나요.<br>↑ 가속 · ← → 핸들 · C 시점 · R 복귀</p>
 <button type="button" id="goTA">🏁 타임어택 (3바퀴)</button><button type="button" class="f" id="goFree">🌳 자유 주행</button><div id="mBest"></div></div></div>
 <script>/**
  * @license
@@ -4091,7 +4091,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   try { G.best = +localStorage.getItem("kumhoGP3") || null; G.bestLap = +localStorage.getItem("kumhoGPlap") || null; } catch (e) {}
   const LAPS = 3, VMAX = 38, K = {};
   function startPos() { const k = NS - 14, p = PT[k], t = TG[k]; G.x = p.x + NR[k].x * 2.5; G.z = p.z + NR[k].z * 2.5; G.h = Math.atan2(t.x, t.z); G.vx = G.vz = 0; G.st = 0; G.i = k; lastI = k; G.lap = 0; G.cpHit = [false, false, false]; G.laps = []; G.wrong = 0; }
-  const KM = { KeyW: "f", KeyS: "b", KeyA: "l", KeyD: "r", ArrowUp: "f", ArrowDown: "b", ArrowLeft: "l", ArrowRight: "r", Space: "hb" };
+  const KM = { KeyW: "f", KeyA: "l", KeyD: "r", ArrowUp: "f", ArrowLeft: "l", ArrowRight: "r" };
   addEventListener("keydown", (e) => { if (e.code === "KeyC" || e.code === "KeyV") { G.view = (G.view + 1) % 2; return; } if (e.code === "KeyR" && G.mode) { reset(); return; } const k = KM[e.code]; if (!k) return; K[k] = 1; e.preventDefault(); audioOn(); });
   addEventListener("keyup", (e) => { const k = KM[e.code]; if (k) K[k] = 0; });
   document.querySelectorAll("[data-k]").forEach((b) => { const k = b.dataset.k, on = (e) => { e.preventDefault(); K[k] = 1; b.classList.add("on"); audioOn(); }, off = (e) => { e.preventDefault(); K[k] = 0; b.classList.remove("on"); };
@@ -4143,7 +4143,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     G.hold = steer && Math.abs(vf) > 16 ? (G.hold || 0) + dt : 0; if (G.hold > 1.15 && !G.slide) { G.slide = 0.9; pop("💨 슬립! 핸들을 잠깐 놓으세요", 1100); beep(900, 300, 0.35, 0.07); } if (G.slide) { G.slide = steer ? Math.max(G.slide, 0.25) : G.slide - dt; if (G.slide <= 0) G.slide = 0; }   /* holding the wheel over too long at speed: the tyres let go */
     if (G.lock || !G.mode) { vf *= Math.max(0, 1 - dt * 3); }
     else { const top = grass ? 14 : VMAX + (kerb ? 5 : 0);
-      if (up) vf += (vf < 0 ? 26 : 13 * (kerb ? 1.4 : 1) * Math.max(0, 1 - vf / top) + (vf > top ? -(vf - top) * 2 : 0)) * dt; else if (dn) vf -= (vf > 0.5 ? 30 : 8) * dt; else vf -= Math.sign(vf) * Math.min(Math.abs(vf), (grass ? 7 : 2.2) * dt);
+      if (up) vf += (vf < 0 ? 26 : 13 * (kerb ? 1.4 : 1) * Math.max(0, 1 - vf / top) + (vf > top ? -(vf - top) * 2 : 0)) * dt; else if (dn) vf -= (vf > 0.5 ? 30 : 8) * dt; else vf -= Math.sign(vf) * Math.min(Math.abs(vf), (grass ? 7 : 4.5) * dt);
       if (grass && vf > top) vf -= (vf - top) * dt * 2.2; vf = Math.max(-10, Math.min(VMAX + 6, vf)); if (G.slide) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 5 * dt); if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 9 * dt); }
     G.st += (steer - G.st) * Math.min(1, dt * (Math.abs(steer) > 0 ? 5 : 8)); const sp = Math.abs(vf), turnK = (1.85 - 1.05 * Math.min(1, sp / VMAX)) * Math.min(1, sp / 5) * Math.sign(vf || 1);
     G.h += G.st * turnK * dt * (hb ? 1.35 : G.slide ? 1.45 : 1);

@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v741 · 2026.12.05</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v742 · 2026.12.06</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -4873,7 +4873,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       if (APPLE_TOUCH) {   /* iPhone/iPad: leaving a hall or the lobby, every shape and every loaded photo of that room goes (the photo cache too); the next room loads its own afresh */
         const g = new Set(); world.traverse((o) => { if (o.geometry && !g.has(o.geometry)) { g.add(o.geometry); o.geometry.dispose(); } for (const m of [].concat(o.material || [])) for (const k in m) { const t = m[k]; if (t && t.isTexture && !t.__keep && !g.has(t)) { g.add(t); t.dispose(); } } });
         for (const k of Object.keys(texCache)) { Promise.resolve(texCache[k]).then((t) => { if (t && t.dispose && !t.__keep) t.dispose(); }).catch(() => {}); delete texCache[k]; } } }   // the lobby taxi's three maps leave the graphics card too (sent again when you come back)
-    renderer.shadowMap.enabled = false; scene.fog = null; OUT.artAnim = null; OUT.artZones = null; OUT.artQ = null; OUT.colExtra = null; OUT.artGlow = null; OUT.artFloorGlow = null; OUT.sunPrev = null; OUT.bus = null; OUT.dog = null; OUT.pets = null; OUT.parkGlow = null; OUT.nightSign = null; OUT.fount = null; OUT.fWater = null; OUT.cars = null; OUT.cityLit = null; OUT.shopAt = null; OUT.sky = null; OUT.aptMats = null; OUT.arteraMats = null; OUT.petals = null; OUT.bigTree = null; OUT.bugs = null; OUT.blobs = null; OUT.veh = null; OUT.taxi = null; OUT.wx = null; OUT.arteraSign = null; OUT.walls = null; OUT.mazeHit = null; OUT.loadTaxi = null; OUT.taxiReq = false; if (OUT.st === "ride") { busy = false; camera.near = 0.05; document.body.classList.remove("riding"); { const gb = document.getElementById("taxiGo"); if (gb) gb.hidden = true; } if (OUT.zoomRide != null) { zoomTarget = OUT.zoomRide; OUT.zoomRide = null; } const tf = document.getElementById("taxiFade"); if (tf) tf.style.opacity = "0"; } OUT.st = "idle"; OUT.kind = "bus"; OUT.n = 0; if (camera.far !== 160) { camera.far = 160; camera.updateProjectionMatrix(); }
+    renderer.shadowMap.enabled = false; scene.fog = null; OUT.artAnim = null; OUT.artZones = null; OUT.artQ = null; OUT.colExtra = null; OUT.artGlow = null; OUT.artFloorGlow = null; OUT.sunPrev = null; OUT.bus = null; OUT.dog = null; OUT.pets = null; OUT.parkGlow = null; OUT.nightSign = null; OUT.fount = null; OUT.fWater = null; OUT.cars = null; OUT.cityLit = null; OUT.shopAt = null; OUT.sky = null; OUT.aptMats = null; OUT.gateLit = null; OUT.arteraMats = null; OUT.petals = null; OUT.bigTree = null; OUT.bugs = null; OUT.blobs = null; OUT.veh = null; OUT.taxi = null; OUT.wx = null; OUT.arteraSign = null; OUT.walls = null; OUT.mazeHit = null; OUT.loadTaxi = null; OUT.taxiReq = false; if (OUT.st === "ride") { busy = false; camera.near = 0.05; document.body.classList.remove("riding"); { const gb = document.getElementById("taxiGo"); if (gb) gb.hidden = true; } if (OUT.zoomRide != null) { zoomTarget = OUT.zoomRide; OUT.zoomRide = null; } const tf = document.getElementById("taxiFade"); if (tf) tf.style.opacity = "0"; } OUT.st = "idle"; OUT.kind = "bus"; OUT.n = 0; if (camera.far !== 160) { camera.far = 160; camera.updateProjectionMatrix(); }
     window.__qualityGeneration=(window.__qualityGeneration||0)+1;
     if (DIO.holder && DIO.holder.parent === world && window.releaseArchiveModel) window.releaseArchiveModel(DIO.holder);
     const released=new Set();
@@ -8039,13 +8039,62 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
           [-1, 1].forEach((sd) => { const cx = bx + sd * (BW / 2 + 0.6), cy = top + 0.4; for (let k = 0; k < 7; k++) { const a = k * 2.4, r = k ? 1.0 : 0, b = new THREE.Mesh(bg, new THREE.MeshLambertMaterial({ color: bcol[(k + (sd > 0 ? 3 : 0)) % 6] }));   /* small bunches, 30 % of the first size */
               b.scale.set(0.78, 0.93, 0.78); const px = cx + Math.cos(a) * r * 0.9, py = cy + 1.6 + Math.sin(a) * r * 0.85 + (k ? 0 : 0.2); b.position.set(px, py, bz + 0.9); A.add(b);
               const ex = bx + sd * BW / 2, ey = top, L = Math.hypot(px - ex, py - 0.9 - ey), st = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, L, 4), lam(0xffffff)); st.position.set((px + ex) / 2, (py - 0.9 + ey) / 2, bz + 0.5); st.rotation.z = -Math.atan2(px - ex, py - 0.9 - ey); A.add(st); } }); }
-        { // the gateway (문주): a white frame over the way in, its underside dark, ARTERA on the lintel; a paved drive runs through it
-          const gx = -178, gz = 26, wm = lam(0xf3f2ee), dk = lam(0x2a2c30); OUT.arteraMats.push(wm, dk);
-          [[-9.5], [9.5]].forEach(([dx]) => { const p = new THREE.Mesh(new THREE.BoxGeometry(2.2, 6.6, 3), wm); p.position.set(gx + dx, 3.3, gz); A.add(p); });
-          const lt = new THREE.Mesh(new THREE.BoxGeometry(21.2, 1.5, 3), wm); lt.position.set(gx, 7.35, gz); A.add(lt);
-          const ud = new THREE.Mesh(new THREE.BoxGeometry(16.8, 0.2, 2.6), dk); ud.position.set(gx, 6.5, gz); A.add(ud);
-          const sg = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.1), new THREE.MeshBasicMaterial({ map: canvasTex(1024, 128, (g, W, H) => { g.fillStyle = "#f3f2ee"; g.fillRect(0, 0, W, H); g.fillStyle = "#2b3a6e"; g.font = `700 84px "Helvetica Neue", Arial, ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; if ("letterSpacing" in g) g.letterSpacing = "26px"; g.fillText("ARTERA", W / 2, H / 2 + 4); }) }));
-          sg.position.set(gx, 7.35, gz + 1.52); A.add(sg); const sb = sg.clone(); sb.position.z = gz - 1.52; sb.rotation.y = Math.PI; A.add(sb);   // ARTERA on the lintel, on both faces
+        { /* v742: the gateway (문주) after the ARTERA exterior design: one pale stone frame — a broad left pier with the ARTERA mark, a narrower right pier, and between them
+             a canopy that is thin at its front edge and deepens towards the back, its tiled soffit sloping down; a low stone block with a glass door beside the left pier,
+             a bronze-framed glass lobby (INFORMATION) by the right pier, the car park's white portal behind; warm uplights wash the stone (stronger at dusk and night) */
+          const gx = -178, gz = 26; OUT.gateLit = [];
+          const marble = (w, h, o = {}) => { const PX = 64, W = Math.max(64, Math.round(w * PX)), H = Math.max(32, Math.round(h * PX)); let q = (o.seed || 11) * 7919; const rr = () => (q = (q * 16807) % 2147483647) / 2147483647;
+            const map = canvasTex(W, H, (g) => { const tw = 1.15 * PX, th = 0.92 * PX; g.fillStyle = "#e2e2df"; g.fillRect(0, 0, W, H);
+              for (let y = 0; y < H; y += th) for (let x = 0; x < W; x += tw) { const c = (220 + rr() * 20) | 0; g.fillStyle = `rgb(${c},${c},${c - 2})`; g.fillRect(x, y, tw + 1, th + 1);
+                for (let k = 0; k < 7; k++) { const r = (0.12 + rr() * 0.35) * tw, cx = x + rr() * tw, cy = y + rr() * th, gr = g.createRadialGradient(cx, cy, 0, cx, cy, r), d = rr() < 0.6;
+                  gr.addColorStop(0, d ? "rgba(130,132,134,0.15)" : "rgba(255,255,255,0.3)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.save(); g.beginPath(); g.rect(x, y, tw, th); g.clip(); g.fillRect(cx - r, cy - r, r * 2, r * 2); g.restore(); }   /* cloudy grey mottling, as in a pale granite */
+                for (let k = 0; k < 40; k++) { const c2 = (120 + rr() * 90) | 0; g.fillStyle = `rgba(${c2},${c2},${c2},0.35)`; g.fillRect(x + rr() * tw, y + rr() * th, 1.5, 1.5); } }
+              g.fillStyle = "rgba(150,150,150,0.55)"; for (let y = 0; y <= H; y += th) g.fillRect(0, Math.round(y) - 1, W, 2); for (let x = 0; x <= W; x += tw) g.fillRect(Math.round(x) - 1, 0, 2, H);   /* the joints */
+              if (o.mark) o.mark(g, W, H); });
+            let mat;
+            if (o.lights) { const em = canvasTex(Math.max(32, W >> 2), Math.max(16, H >> 2), (g, w2, h2) => { g.fillStyle = "#000"; g.fillRect(0, 0, w2, h2);
+                o.lights.forEach((fx) => { const x = fx * w2, r = Math.min(h2 * 0.55, w2 * 0.6), gr = g.createRadialGradient(x, h2, 1, x, h2, r); gr.addColorStop(0, "rgba(255,220,160,1)"); gr.addColorStop(0.4, "rgba(255,196,130,0.5)"); gr.addColorStop(1, "rgba(255,170,100,0)");
+                  g.fillStyle = gr; g.fillRect(0, 0, w2, h2); }); });   /* a warm pool up the stone from each lamp in the paving */
+              mat = new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: em, emissiveIntensity: 0.55 }); OUT.gateLit.push(mat); }
+            else mat = new THREE.MeshLambertMaterial({ map });
+            OUT.arteraMats.push(mat); return mat; };
+          const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(gx + x, y, gz + z); o.castShadow = true; A.add(o); return o; };
+          const HT = 8.8, D = 6.4, FZ = D / 2, BZ = -D / 2, FT = 0.75, BT = 3.0;   // height to the top; depth; the canopy's thickness at its front edge and at its back
+          const box = (x0, x1, y0, y1, z0, z1, front, back, side, top) => add(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), [side, side, top, top, front, back], (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+          // the left pier, with the mark and ARTERA, charcoal with a soft light behind the letters
+          let markAt = null; const lf = marble(4.6, HT, { lights: [0.22, 0.78], seed: 3, mark: (g, W, Hh) => { markAt = (img) => { const k = (W * 0.76) / img.width, w2 = img.width * k, h2 = img.height * k, c2 = document.createElement("canvas"); c2.width = Math.ceil(w2); c2.height = Math.ceil(h2);
+              const x2 = c2.getContext("2d"); x2.drawImage(img, 0, 0, w2, h2); x2.globalCompositeOperation = "source-in"; x2.fillStyle = "#34363a"; x2.fillRect(0, 0, w2, h2);
+              g.save(); g.shadowColor = "rgba(255,250,235,0.95)"; g.shadowBlur = 10; g.drawImage(c2, (W - w2) / 2, Hh * 0.47); g.restore(); }; } });
+          { const im = new Image(); im.onload = () => { if (markAt) { markAt(im); lf.map.needsUpdate = true; } }; im.src = ARTERA_MARK; }
+          const sideL = marble(D, HT, { lights: [0.5], seed: 5 }), topM = marble(6, D, { seed: 9 });
+          box(-13.6, -9.0, 0, HT, BZ, FZ, lf, marble(4.6, HT, { seed: 13 }), sideL, topM);
+          // the right pier, narrower
+          box(10.2, 13.2, 0, HT, BZ, FZ, marble(3, HT, { lights: [0.5], seed: 17 }), marble(3, HT, { seed: 19 }), marble(D, HT, { lights: [0.5], seed: 7 }), topM);
+          // the canopy between them: a thin front band, a flat top, a back wall, and the soffit sloping from just under the band down to the back
+          { const w = 19.2, cx = (-9.0 + 10.2) / 2;
+            box(-9.0, 10.2, HT - FT, HT, FZ - 0.35, FZ, marble(w, FT, { seed: 21 }), marble(w, FT, { seed: 22 }), marble(0.35, FT, { seed: 2 }), marble(w, 0.35, { seed: 4 }));   // the front band
+            const tp = add(new THREE.BoxGeometry(w, 0.3, D), marble(w, D, { seed: 23 }), cx, HT - 0.15, 0);
+            box(-9.0, 10.2, HT - BT, HT, BZ, BZ + 0.3, marble(w, BT, { seed: 24 }), marble(w, BT, { seed: 26 }), marble(0.3, BT, { seed: 6 }), marble(w, 0.3, { seed: 8 }));   // the back wall
+            const dy = BT - FT, dz = D - 0.65, L = Math.hypot(dy, dz), so = marble(w, L, { seed: 25 }); so.emissive = new THREE.Color(0xffe7c4); so.emissiveIntensity = 0.12;   /* the soffit, faintly lit from below */
+            const sf = add(new THREE.PlaneGeometry(w, L), so, cx, HT - FT - dy / 2, (FZ - 0.35 + BZ + 0.3) / 2); sf.rotation.x = Math.PI / 2 - Math.atan2(dy, dz); }   // tilted: high at the front band, low at the back
+          // beside the left pier: a low stone block with a dark glass door and a dark band over it
+          const glassT = (bronze) => canvasTex(256, 320, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#3d4a52"); gr.addColorStop(0.45, "#2a3036"); gr.addColorStop(1, "#5a4630"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+            g.fillStyle = "rgba(255,214,150,.38)"; g.fillRect(W * 0.08, H * 0.4, W * 0.84, H * 0.6);   /* warm light inside */
+            g.fillStyle = bronze ? "#6b5434" : "#2a2c30"; for (let x = 0; x <= W; x += W / 4) g.fillRect(Math.min(W - 7, x), 0, 7, H); g.fillRect(0, 0, W, 9); g.fillRect(0, H * 0.3, W, 6); g.fillRect(0, H - 9, W, 9);
+            g.fillStyle = "rgba(255,255,255,.1)"; g.beginPath(); g.moveTo(W * 0.15, 0); g.lineTo(W * 0.32, 0); g.lineTo(W * 0.1, H); g.lineTo(0, H); g.fill(); });
+          const gD = new THREE.MeshBasicMaterial({ map: glassT(false), toneMapped: false }), gB = new THREE.MeshBasicMaterial({ map: glassT(true), toneMapped: false }), dk = lam(0x2b2d31), brz = lam(0x5e4a30); OUT.arteraMats.push(dk, brz);
+          box(-9.0, -6.6, 0, 4.4, BZ + 0.8, FZ - 0.4, marble(2.4, 4.4, { lights: [0.5], seed: 29 }), marble(2.4, 4.4, { seed: 31 }), marble(D - 1.2, 4.4, { seed: 33 }), marble(2.4, D - 1.2, { seed: 35 }));
+          { const d = add(new THREE.PlaneGeometry(1.7, 2.6), gD, -7.8, 1.3, FZ - 0.38); const band = add(new THREE.PlaneGeometry(1.9, 0.55), dk, -7.8, 2.95, FZ - 0.38); }
+          // by the right pier: the glass lobby in bronze frames, INFORMATION over its door
+          { const lb = add(new THREE.BoxGeometry(4.4, 4.0, 4.6), [gB, gB, brz, brz, gB, gB], 8.0, 2.0, 0.2); add(new THREE.BoxGeometry(4.6, 0.25, 4.8), brz, 8.0, 4.12, 0.2);
+            const sg = add(new THREE.PlaneGeometry(1.6, 0.3), new THREE.MeshBasicMaterial({ map: canvasTex(320, 60, (g, W, H) => { g.fillStyle = "#2a2522"; g.fillRect(0, 0, W, H); g.fillStyle = "#f1e9da"; g.font = `600 30px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; if ("letterSpacing" in g) g.letterSpacing = "3px"; g.fillText("INFORMATION", W / 2, H / 2 + 1); }) }), 8.4, 2.9, 2.52); }
+          // the car park's portal behind: a white frame round a dark shutter
+          { const wm = lam(0xeceae6); OUT.arteraMats.push(wm); add(new THREE.BoxGeometry(5.6, 0.7, 1), wm, -0.4, 3.45, BZ - 0.6); add(new THREE.BoxGeometry(0.6, 3.1, 1), wm, -2.9, 1.55, BZ - 0.6); add(new THREE.BoxGeometry(0.6, 3.1, 1), wm, 2.1, 1.55, BZ - 0.6);
+            const sh = add(new THREE.PlaneGeometry(4.4, 3.1), new THREE.MeshBasicMaterial({ map: canvasTex(256, 180, (g, W, H) => { g.fillStyle = "#cfcac0"; g.fillRect(0, 0, W, H); g.fillStyle = "rgba(60,56,50,.55)"; for (let x = 6; x < W; x += 16) g.fillRect(x, 0, 6, H); }) }), -0.4, 1.55, BZ - 0.95); }
+          // the uplights in the paving
+          { const fixM = lam(0x2d2f33), bulb = new THREE.MeshBasicMaterial({ color: 0xffe2b0 }); OUT.arteraMats.push(fixM);
+            [[-12.6, FZ + 0.25], [-10.0, FZ + 0.25], [-7.8, FZ - 0.15], [11.7, FZ + 0.25], [-12.6, BZ - 0.25], [-10.0, BZ - 0.25], [11.7, BZ - 0.25]].forEach(([x, z]) => {
+              add(new THREE.BoxGeometry(0.5, 0.18, 0.3), fixM, x, 0.09, z); const b = add(new THREE.PlaneGeometry(0.4, 0.2), bulb, x, 0.185, z); b.rotation.x = -Math.PI / 2; b.castShadow = false; }); }
           const drv = new THREE.Mesh(new THREE.PlaneGeometry(14, 30), lam(0x4b4d52)); drv.rotation.x = -Math.PI / 2; drv.position.set(gx, 0.06, gz - 8); A.add(drv);
           const cm = new THREE.Mesh(new THREE.BoxGeometry(16, 5, 7), new THREE.MeshLambertMaterial({ color: 0xf1efe9, emissive: 0x6b5a3a, emissiveIntensity: 0.25 })); cm.position.set(-226, 2.5, 22); A.add(cm);   // the low community hall, lit
           OUT.arteraMats.push(cm.material); }
@@ -8441,15 +8490,14 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
               g.fillStyle = "rgba(255,255,255,.035)"; for (let y = 2; y < H; y += 6) for (let x = 2; x < W; x += 6) g.fillRect(x, y, 2, 2);   /* the LED dots */
               g.fillStyle = "#c8102e"; g.fillRect(0, 0, W, 96); g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = "#fff"; g.font = `900 54px ${FONT}`; g.fillText("📢 아테라 타운 게시판", 40, 50);
               g.textAlign = "right"; g.fillStyle = "#ffe3b0"; g.font = `800 30px ${FONT}`; g.fillText("아테라 타운 주요 소식을 전합니다", W - 40, 52);
-              const card = (x, big, yr, l1, l2, col) => { g.fillStyle = "rgba(255,255,255,.07)"; g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.roundRect ? g.roundRect(x, 120, 570, 380, 26) : g.rect(x, 120, 570, 380); g.fill(); g.stroke();
-                g.textAlign = "center"; g.fillStyle = col; g.font = `900 128px ${FONT}`; g.fillText(big, x + 285, 210); g.fillStyle = "#fff"; g.font = `900 42px ${FONT}`; g.fillText(yr[0], x + 285, 318);
-                g.fillStyle = "rgba(255,255,255,.75)"; g.font = `700 30px ${FONT}`; g.fillText(yr[1], x + 285, 366); g.fillStyle = "#e9edf8"; g.font = `600 26px ${FONT}`; g.fillText(l1, x + 285, 424); g.fillText(l2, x + 285, 462); };
+              const card = (x, big, yr, l1, l2, col) => { g.fillStyle = "rgba(255,255,255,.07)"; g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.roundRect ? g.roundRect(x, 130, 570, 540, 26) : g.rect(x, 130, 570, 540); g.fill(); g.stroke();
+                g.textAlign = "center"; g.fillStyle = col; g.font = `900 160px ${FONT}`; g.fillText(big, x + 285, 262); g.fillStyle = "#fff"; g.font = `900 46px ${FONT}`; g.fillText(yr[0], x + 285, 408);
+                g.fillStyle = "rgba(255,255,255,.75)"; g.font = `700 32px ${FONT}`; g.fillText(yr[1], x + 285, 462); g.fillStyle = "#e9edf8"; g.font = `600 29px ${FONT}`; g.fillText(l1, x + 285, 550); g.fillText(l2, x + 285, 594); };
               card(50, "80", ["금호그룹 창립 80주년", "1946 — 2026"], "택시 두 대로 시작한 금호가", "여든 해를 맞았습니다", "#ffc93c");
               card(660, "60", ["금호건설 창립 60주년", "1967 — 2027"], "제일토목건축으로 출발한 금호건설이", "예순 해를 맞습니다", "#4fd1ff");
-              if (im) { const k = 0.75, w = im.width * k, h = im.height * k; g.drawImage(im, (W - w) / 2, 668 - h, w, h); }   /* the town's characters in a row along the foot: 쿠모, 아라, 양, 말, 할아버지, 직원, 버스기사 */
               };
             const tx = canvasTex(1280, 720, (g, W, H) => nbDraw(g, W, H, null));
-            { const im = new Image(); im.onload = () => { try { nbDraw(tx.image.getContext("2d"), 1280, 720, im); tx.needsUpdate = true; } catch (e) {} }; im.src = R("assets/nboard-cast.png") + "?v=1"; }
+            /* v742: the characters along the foot moved to a framed picture in the library */
             OUT.nbTex = tx; const dark = lam(0x1b1d22), steel = lam(0x8d939c);
             const bez = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.5, SH + 0.5, 0.45), dark); bez.position.set(0, BY + SH / 2, 0); bez.castShadow = true; NG.add(bez);
             const scr = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false })); scr.position.set(0, BY + SH / 2, 0.235); NG.add(scr);
@@ -9488,6 +9536,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     OUT.sun.position.copy(u.uSun.value).multiplyScalar(240).add(OUT.sunT.position);
     if (!OUT.sunPrev || OUT.sunPrev.distanceToSquared(u.uSun.value) > 4e-5) { OUT.sunPrev = (OUT.sunPrev || new THREE.Vector3()).copy(u.uSun.value); renderer.shadowMap.needsUpdate = true; }
     if (OUT.aptMats) { const nt = 0.08 + 0.95 * (1 - u.uDay.value); for (const m of OUT.aptMats) m.emissiveIntensity = nt; }
+    if (OUT.gateLit) { const nt = 0.5 + 0.6 * (1 - u.uDay.value); for (const m of OUT.gateLit) m.emissiveIntensity = nt; }   /* v742: the ARTERA gateway's uplights */
     if (OUT.parkGlow) OUT.parkGlow.opacity = 0.22 * Math.max(0, 1 - u.uDay.value * 1.6);
     if (OUT.artGlow) { const n = Math.max(0, 1 - u.uDay.value * 1.5); OUT.artGlow.opacity = 0.32 * n; OUT.artFloorGlow.opacity = 0.85 * n; }
     if (OUT.artQ && OUT.artQ.length && cam.z < -4 && (!OUT.qSlow || (performance.now() - (OUT.readyAt || 0) > 2500 && performance.now() - (OUT.qT || 0) > 250))) { OUT.qT = performance.now(); OUT.artQ.shift()();   /* iPhone/iPad: the gardens one at a time a quarter-second apart, and not until the park has settled (arriving back from a game inside the park built them all at once) */ renderer.shadowMap.needsUpdate = true; OUT.colDirty = true; }   // one space a frame, once you are across the road
