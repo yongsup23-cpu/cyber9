@@ -3937,8 +3937,8 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     g.fillStyle = "#f2f0ea"; g.fillRect(4, 0, 7, h); g.fillRect(w - 11, 0, 7, h); g.fillStyle = "rgba(242,240,234,.85)"; g.fillRect(w / 2 - 3, 0, 6, h * 0.45); }, true);
   ribbon(-W / 2, W / 2, 0.05, new THREE.MeshLambertMaterial({ map: asphalt }), 20);
   const kerbT = tex(64, 64, (g, w, h) => { g.fillStyle = "#d8262c"; g.fillRect(0, 0, w, h / 2); g.fillStyle = "#f6f3ee"; g.fillRect(0, h / 2, w, h / 2); }, true);
-  const BEND = new Uint8Array(NS); for (let k = 0; k < NS; k++) { let m = 0; for (let j = -30; j <= 30; j += 6) m = Math.max(m, Math.abs(curvAt((k + j + NS) % NS))); BEND[k] = m > 0.07 ? 1 : 0; } const bendy = (k) => !!BEND[k];
-  [[W / 2, W / 2 + 1.4], [-W / 2 - 1.4, -W / 2]].forEach(([a, b]) => ribbon(a, b, 0.07, new THREE.MeshLambertMaterial({ map: kerbT }), 4, bendy));   /* red-white kerbs through the bends */
+  const BEND = new Int8Array(NS); for (let k = 0; k < NS; k++) { let m = 0, sg = 0; for (let j = -30; j <= 30; j += 6) { const q = (k + j + NS) % NS, c = Math.abs(curvAt(q)); if (c > m) { m = c; sg = TG[(q + 6) % NS].dot(NR[(q - 6 + NS) % NS]) > 0 ? 1 : -1; } } BEND[k] = m > 0.07 ? sg : 0; }   /* v745: +1 a left-hand bend, -1 a right-hander */
+  [[W / 2, W / 2 + 1.4, 1], [-W / 2 - 1.4, -W / 2, -1]].forEach(([a, b, sd]) => ribbon(a, b, 0.07, new THREE.MeshLambertMaterial({ map: kerbT }), 4, (k) => BEND[k] === sd));   /* v745: red-white kerbs only on the inside of each bend, the side it turns to */
   const verge = tex(128, 128, (g, w, h) => { g.fillStyle = "#4a6d2e"; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { g.fillStyle = `hsla(${80 + Math.random() * 30},${40 + Math.random() * 25}%,${28 + Math.random() * 22}%,.6)`; g.fillRect(Math.random() * w, Math.random() * h, 1, 2 + Math.random() * 3); } }, true);
   [[W / 2, BAR], [-BAR, -W / 2]].forEach(([a, b]) => ribbon(a, b, 0.03, new THREE.MeshLambertMaterial({ map: verge }), 8));
   { /* the barriers: grey armco on posts, all round both sides */
@@ -4083,8 +4083,39 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   { const L = new THREE.GLTFLoader(); if (window.MeshoptDecoder) L.setMeshoptDecoder(window.MeshoptDecoder);
     L.load("assets/lite-taxi.glb", (g) => { const m = g.scene, b = new THREE.Box3().setFromObject(m), sz = b.getSize(new THREE.Vector3()), k = CARLEN / Math.max(sz.x, sz.z); m.scale.setScalar(k); m.position.set(-(b.min.x + b.max.x) / 2 * k, -b.min.y * k + 0.04, -(b.min.z + b.max.z) / 2 * k);
       const W2 = new THREE.Group(); W2.add(m); if (sz.x > sz.z) W2.rotation.y = Math.PI / 2;   /* the model is long in x: turn it so its nose points down +z */
-      m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.envMapIntensity = 1; } } }); BODY.add(W2); BODY.userData.W2 = W2; carReady = true; },
+      m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.envMapIntensity = 1; } } }); BODY.add(W2); BODY.userData.W2 = W2; raceKit(W2); carReady = true; },
       undefined, () => { box(BODY, 1.8, 1.4, CARLEN, lam(0x111111), 0, 0.9, 0); carReady = true; }); }
+
+  function raceKit(W2) {   /* v745: the taxi dressed for the circuit: lowered, racing stripes, number roundels, a splitter, side skirts, a rear wing */
+    W2.scale.set(1.04, 0.9, 1); W2.position.y = -0.03; W2.updateMatrixWorld(true); BODY.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(W2), inv = new THREE.Matrix4().copy(BODY.matrixWorld).invert(); bb.applyMatrix4(inv);
+    const x0 = bb.min.x, x1 = bb.max.x, y1 = bb.max.y, z0 = bb.min.z, z1 = bb.max.z, hw = (x1 - x0) / 2, L = z1 - z0;
+    const meshes = []; W2.traverse((o) => { if (o.isMesh) meshes.push(o); });
+    const rc = new THREE.Raycaster(), V = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(BODY.matrixWorld);
+    const hitDown = (x, z) => { rc.set(V(x, y1 + 1, z), new THREE.Vector3(0, -1, 0).transformDirection(BODY.matrixWorld)); const h = rc.intersectObjects(meshes, false)[0]; return h ? h.point.clone().applyMatrix4(inv) : null; };
+    const hitSide = (sd, y, z) => { rc.set(V(sd * (hw + 1), y, z), new THREE.Vector3(-sd, 0, 0).transformDirection(BODY.matrixWorld)); const h = rc.intersectObjects(meshes, false)[0]; return h ? h.point.clone().applyMatrix4(inv) : null; };
+    const red = new THREE.MeshLambertMaterial({ color: 0xa50f18, polygonOffset: true, polygonOffsetFactor: -4 }), wht = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.4, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -4 });
+    // twin stripes over bonnet, roof and boot, laid onto the body's own surface
+    [[0.07, 0.3, red], [0.34, 0.4, wht], [-0.3, -0.07, red], [-0.4, -0.34, wht]].forEach(([a, b, mt]) => { const pos = [], ix = []; let n = 0;
+      for (let i = 0; i <= 60; i++) { const z = z0 + 0.04 * L + (0.92 * L) * i / 60, ha = hitDown(a, z), hb = hitDown(b, z); if (!ha || !hb) { n = 0; continue; }
+        pos.push(a, ha.y + 0.012, z, b, hb.y + 0.012, z); const k = pos.length / 3 - 2; if (n) ix.push(k - 2, k - 1, k, k - 1, k + 1, k); n++; }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, mt); m.material.side = THREE.DoubleSide; BODY.add(m); });
+    // number roundels on the front doors
+    const rt = tex(256, 256, (q, w, h) => { q.fillStyle = "#f4f1ea"; q.beginPath(); q.arc(128, 128, 120, 0, 7); q.fill(); q.lineWidth = 12; q.strokeStyle = "#d8262c"; q.stroke(); q.fillStyle = "#16181c"; q.font = "900 130px Arial, sans-serif"; q.textAlign = "center"; q.textBaseline = "middle"; q.fillText("80", 128, 136); });
+    [1, -1].forEach((sd) => { const zc = z0 + L * 0.52, yc = bb.min.y + (y1 - bb.min.y) * 0.42, h = hitSide(sd, yc, zc); if (!h) return; const d = new THREE.Mesh(new THREE.CircleGeometry(0.34, 32), new THREE.MeshStandardMaterial({ map: rt, roughness: 0.4, transparent: true, polygonOffset: true, polygonOffsetFactor: -4 })); d.position.set(h.x + sd * 0.02, yc, zc); d.rotation.y = sd * Math.PI / 2; BODY.add(d); });
+    const carbon = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.45, metalness: 0.4 }), rd = new THREE.MeshStandardMaterial({ color: 0xb5121b, roughness: 0.45, metalness: 0.1 });
+    const add = (w, h, d, mt, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt); m.position.set(x, y, z); m.castShadow = true; BODY.add(m); return m; };
+    // front splitter and side skirts
+    add(hw * 2 * 0.86, 0.04, 0.3, carbon, 0, 0.17, z1 - 0.32); add(hw * 2 * 0.8, 0.03, 0.04, rd, 0, 0.19, z1 - 0.16);
+    [1, -1].forEach((sd) => { add(0.07, 0.12, L * 0.42, carbon, sd * (hw * 0.86), 0.2, z0 + L * 0.5); add(0.075, 0.03, L * 0.42, rd, sd * (hw * 0.86), 0.27, z0 + L * 0.5); });
+    // the rear wing on two struts, over the boot
+    const tz = z0 + 0.2, top = hitDown(0, tz + 0.15), wy = (top ? top.y : y1 * 0.7) + 0.38;
+    [0.42, -0.42].forEach((x) => { const tp = hitDown(x, tz + 0.15); const by = tp ? tp.y : wy - 0.38; add(0.05, wy - by, 0.12, carbon, x, (wy + by) / 2, tz + 0.12); });
+    const wing = add(hw * 2 * 1.02, 0.05, 0.42, carbon, 0, wy, tz); wing.rotation.x = -0.12;
+    [1, -1].forEach((sd) => add(0.03, 0.26, 0.5, rd, sd * hw * 1.02, wy + 0.03, tz));
+    add(hw * 2 * 1.02, 0.02, 0.06, rd, 0, wy + 0.04, tz - 0.2).rotation.x = -0.12;
+    // twin tail pipes
+    [0.32, 0.46].forEach((x) => { const pm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 14, 1, true), new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.25, metalness: 0.9, side: THREE.DoubleSide })); pm.rotation.x = Math.PI / 2; pm.position.set(x, 0.24, z0 - 0.02); BODY.add(pm); }); }
 
   // ---- driving ----
   const G = { x: 0, z: 0, h: 0, vx: 0, vz: 0, st: 0, i: 0, lap: 0, lapT: 0, t0: 0, run: false, mode: null, view: 0, cpHit: [false, false, false], best: null, bestLap: null, laps: [], lock: true, wrong: 0, bump: 0, slip: 0 };
@@ -4138,7 +4169,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     let vf = G.vx * fx + G.vz * fz, vl = G.vx * lx + G.vz * lz;
     const nb = near(G.x, G.z, lastI); lastI = nb.i; G.i = nb.i; const off = Math.abs(nb.lat) > W / 2 + 0.6, grass = Math.abs(nb.lat) > W / 2 + 1.6;
     const sp0 = () => Math.abs(vf); const up = K.f, dn = K.b, steer = (K.l ? 1 : 0) - (K.r ? 1 : 0), hb = !!K.hb;
-    const kerb = BEND[G.i] && Math.abs(nb.lat) > W / 2 - 0.8 && Math.abs(nb.lat) < W / 2 + 1.9;   /* v740: riding the red-white kerb through a bend: a little faster */
+    const kerb = BEND[G.i] && BEND[G.i] === Math.sign(nb.lat) && Math.abs(nb.lat) > W / 2 - 0.8 && Math.abs(nb.lat) < W / 2 + 1.9;   /* v740: riding the red-white kerb through a bend: a little faster */
     if (kerb && !G.kerb && G.run !== undefined && sp0() > 12) { pop("⚡ 연석 부스트", 700); beep(500, 900, 0.12, 0.05); } G.kerb = kerb;
     G.hold = steer && Math.abs(vf) > 16 ? (G.hold || 0) + dt : 0; if (G.hold > 1.15 && !G.slide) { G.slide = 0.9; pop("💨 슬립! 핸들을 잠깐 놓으세요", 1100); beep(900, 300, 0.35, 0.07); } if (G.slide) { G.slide = steer ? Math.max(G.slide, 0.25) : G.slide - dt; if (G.slide <= 0) G.slide = 0; }   /* holding the wheel over too long at speed: the tyres let go */
     if (G.lock || !G.mode) { vf *= Math.max(0, 1 - dt * 3); }

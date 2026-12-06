@@ -4023,7 +4023,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     for (let s = 60; s < LEN - 40; s += 95) COINS.push({ s, u: (rr() < 0.5 ? -1 : 1) * 4.1, v: 5 });   // silver ×5 near the kerbs
     for (let s = 45; s < LEN - 30; s += 70) { const u = (Math.floor(rr() * 3) - 1) * 3.2; CONES.push({ s: s + 10, u }); } }
   /* red ×10 = the turbo: only three, each on an open stretch by the kerb, cones guarding the way in */
-  [[392, 1], [612, -1], [888, 1]].map(([a, sd]) => [M(a), sd]).forEach(([s0, sd]) => { const u = sd * 3.9; COINS.push({ s: s0, u, v: 10 }); CONES.push({ s: s0 - 8, u: sd * 2.4 }); CONES.push({ s: s0 - 14, u: sd * 4.0 }); });   /* out in the open (nothing in front to hide them): a cone on the kerb, then one just inside it, so the bus must cut in late */
+  [[392, 1], [612, -1], [888, 1]].map(([a, sd]) => [M(a), sd]).forEach(([s0, sd]) => { const u = sd * 3.9; COINS.push({ s: s0, u, v: 10 }); });   /* v745: no cones guarding them any more */   /* out in the open (nothing in front to hide them): a cone on the kerb, then one just inside it, so the bus must cut in late */
   /* v725b: an elevated 360° loop road, as in the drawing: the whole road climbs a ramp on pillars, goes right round a vertical loop (coming out beside where it went in)
      and comes back down a second ramp; the ground under it is a pool. Only a bus already on a booster gets round; without one it drops into the water. */
   const LOOP = { S0: 950, RL: 18, R: 7.5, H: 3, HW: 2.8, uA: -3.4, dr: 0.3, LP: 6.2, k: 0 }; LOOP.s = LOOP.S0; LOOP.e = LOOP.S0 + 2 * LOOP.RL; LOOP.pad = LOOP.S0 - 42; LOOP.padU = LOOP.uA + 0.6;
@@ -4057,13 +4057,17 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     { const pg = tex(512, 128, (c, w, h) => { c.fillStyle = "#1d2a5a"; c.fillRect(0, 0, w, h); c.fillStyle = "#fff"; c.font = `900 50px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("🔄 360° 루프 · 부스터 필수!", w / 2, h / 2); }), sm2 = toon(null, 0x3a3f48);
       const f0 = at(LOOP.S0 - 62), b = new THREE.Group(); b.position.copy(f0.p); b.rotation.y = Math.atan2(f0.t.x, f0.t.z) + Math.PI; scene.add(b); [-1, 1].forEach((x) => add(new THREE.CylinderGeometry(0.08, 0.08, 4.6, 8), toon(null, 0x9aa3b5), x * (RW / 2 + 1), 2.3, 0, b)); add(new THREE.BoxGeometry(RW + 2, 1.2, 0.15), [sm2, sm2, sm2, sm2, new THREE.MeshBasicMaterial({ map: pg }), sm2], 0, 4.4, 0, b); } }
   const mkCoin = (c) => { c.y = c.y || 0.95; const f = at(c.s), g = new THREE.Group(); g.position.copy(f.p).addScaledVector(f.n, c.u); c.h = hAt(c.s, c.u); g.position.y = c.y + c.h; const fc = new THREE.Mesh(cg, [rim[c.v], CM[c.v], CM[c.v]]); fc.castShadow = true; g.add(fc); g.scale.setScalar(c.v > 1 ? 0.85 : 0.68); scene.add(g); c.g = g; c.got = false; c.back = 0; }; COINS.forEach(mkCoin);
+  /* v745: about a fifth fewer obstacles, and none just before a red coin, a jump ramp or the loop's booster pad */
+  const KEYS = [392, 612, 888, 320, 720, 1067].map(M).concat([LEN - 90, LOOP.pad, LOOP.S0]), nearKey = (s) => KEYS.some((k) => k - s > -4 && k - s < 22);
+  { const n0 = CONES.length + 6 + 3 + 4, kept = CONES.filter((c) => !nearKey(c.s)), others = [799, 1015, 1210].map(M).filter((s) => s <= LEN - 40 && !nearKey(s)).length + [180, 1322, 600, 1170].map(M).filter((s) => !nearKey(s)).length;
+    let drop = Math.max(0, kept.length + others - Math.round(n0 * 0.8)); const out = kept.filter((c, i) => { if (drop > 0 && i % 4 === 2) { drop--; return false; } return true; }); CONES.length = 0; out.forEach((c) => CONES.push(c)); window.__obs = [n0, CONES.length + others]; }
   { const cm = toon(null, 0xff6a1a), cw = toon(null, 0xffffff), cgeo = new THREE.ConeGeometry(0.42, 1.1, 14), band = new THREE.CylinderGeometry(0.26, 0.31, 0.2, 14), base = new THREE.BoxGeometry(0.9, 0.1, 0.9);
     CONES.forEach((c) => { const f = at(c.s), g = new THREE.Group(); g.position.copy(f.p).addScaledVector(f.n, c.u); g.position.y = hAt(c.s, c.u); g.rotation.z = 0; scene.add(g); add(cgeo, cm, 0, 0.6, 0, g); add(band, cw, 0, 0.66, 0, g); add(base, cm, 0, 0.05, 0, g); c.g = g; c.hit = 0; }); }
 
   // ---- barricades that slide from side to side, and slippery stretches ----
   const SLIDERS = [], SLICK = [];
   { const bt = tex(256, 64, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#e3343a"; c.beginPath(); c.moveTo(i * 32, h); c.lineTo(i * 32 + 32, h); c.lineTo(i * 32 + 64, 0); c.lineTo(i * 32 + 32, 0); c.fill(); } }), bm = toon(bt), lg = toon(null, 0x2a2f45);
-    [799, 1015, 1210].map(M).forEach((s0, i) => { if (s0 > LEN - 40) return; const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g);
+    [799, 1015, 1210].map(M).forEach((s0, i) => { if (s0 > LEN - 40 || nearKey(s0)) return; const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g);
       const bar = new THREE.Group(); g.add(bar); add(new THREE.BoxGeometry(3.4, 0.7, 0.25), [bm, bm, lg, lg, bm, bm], 0, 0.9, 0, bar); [-1.4, 1.4].forEach((x) => add(new THREE.BoxGeometry(0.16, 0.9, 0.7), lg, x, 0.45, 0, bar));
       SLIDERS.push({ s: s0, g, bar, ph: i * 1.7, sp: 1.3 + (i % 3) * 0.35, u: 0, hit: 0 }); });
     const it = tex(256, 256, (c, w, h) => { c.clearRect(0, 0, w, h); const gr = c.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); gr.addColorStop(0, "rgba(120,200,255,.85)"); gr.addColorStop(0.7, "rgba(150,215,255,.55)"); gr.addColorStop(1, "rgba(150,215,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
@@ -4096,7 +4100,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const CROSS = []; { const bt = tex(256, 128, (c, w, h) => { ["#e3343a", "#ffffff", "#1f6fd1", "#ffffff", "#ffd23f", "#ffffff"].forEach((col, i) => { c.fillStyle = col; c.fillRect(i * w / 6, 0, w / 6 + 1, h); }); }), bm = toon(bt);
     const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.42 : 1, a = Math.PI / 2 + i * Math.PI / 5; if (i) sh.lineTo(Math.cos(a) * r, Math.sin(a) * r); else sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } sh.closePath();
     const sgeo = new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 2 }); sgeo.center(); const sm = toon(null, 0xffc928), bg = new THREE.SphereGeometry(0.95, 20, 14);
-    [180, 1322, 600, 1170].map(M).forEach((s0, i) => { const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g); const star = i % 2 === 1, m = new THREE.Mesh(star ? sgeo : bg, star ? sm : bm); m.castShadow = true; g.add(m);
+    [180, 1322, 600, 1170].map(M).forEach((s0, i) => { if (nearKey(s0)) return; const f = at(s0), g = new THREE.Group(); g.position.copy(f.p); g.rotation.y = Math.atan2(f.t.x, f.t.z); scene.add(g); const star = i % 2 === 1, m = new THREE.Mesh(star ? sgeo : bg, star ? sm : bm); m.castShadow = true; g.add(m);
       CROSS.push({ s: s0, g, m, star, ph: i * 2.1, sp: star ? 0.9 : 0.7 + i * 0.1, u: 0, hit: 0 }); }); }
   // ---- 금호 since 1946: boards along the road, read as you drive past ----
   const HIST = [["1946", "광주택시 창업", "택시 두 대로 금호의 첫걸음"], ["1948", "광주여객 설립", "택시 다음은 버스! 목탄 버스로 달렸어요"], ["1956", "디젤엔진 버스", "국내 최초로 디젤엔진을 들여왔어요"], ["1960", "타이어 생산 시작", "금호가 타이어를 직접 만들기 시작"],
@@ -4169,15 +4173,15 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       const sm = Math.max(0, G.s), air = G.y > 0.05, inPipe = sm > PIPE[0] - 4 && sm < PIPE[1] + 4; G.slick = !air && SLICK.some(([a, b]) => sm > a && sm < b);
       G.cT = (G.cT || 0) + dt; if (G.pL && !key.l) { G.lRel = G.cT; G.lDur = G.hL || 0; } if (G.pR && !key.r) { G.rRel = G.cT; G.rDur = G.hR || 0; }   /* when a side was let go, and how long it had been held */
       G.hL = key.l && !key.r ? (G.hL || 0) + dt : key.l ? G.hL || 0 : 0; G.hR = key.r && !key.l ? (G.hR || 0) + dt : key.r ? G.hR || 0 : 0;   /* how long one side has been held on its own */
-      if (!(G.drift > 0) && !air && G.v > 10) { const rP = key.r && !G.pR, lP = key.l && !G.pL;   /* v710: the other key is no longer a tap: it is armed when pressed, and the drift comes once it has been held 0.2 s */
+      if (!(G.drift > 0) && !air && G.v > 10 && !(G.boost > 0)) {   /* v745: no drift starts while boosting: left-right is plain steering then */ const rP = key.r && !G.pR, lP = key.l && !G.pL;   /* v710: the other key is no longer a tap: it is armed when pressed, and the drift comes once it has been held 0.2 s */
         if (rP) { G.rArm = (key.l && G.hL > 0.6) || (G.cT - (G.lRel || -9) < 0.35 && G.lDur > 0.6); G.rDn = G.cT; } if (lP) { G.lArm = (key.r && G.hR > 0.6) || (G.cT - (G.rRel || -9) < 0.35 && G.rDur > 0.6); G.lDn = G.cT; }
         if (!key.r) G.rArm = false; if (!key.l) G.lArm = false; const rT = G.rArm && G.cT - G.rDn >= 0.2, lT = G.lArm && G.cT - G.lDn >= 0.2; if (rT) G.rArm = false; if (lT) G.lArm = false;   /* drift: hold one way through the bend, then tap the other way once — with both thumbs, or rolling one thumb straight across (let go and tap within 0.35 s) */
         if (rT) driftGo(-1); else if (lT) driftGo(1); }
       G.pL = key.l; G.pR = key.r;
       if (G.drift > 0) { G.drift -= dt; G.dAng += (G.dDir * 0.55 - G.dAng) * Math.min(1, dt * 7); puff(dt); if (G.drift <= 0) { G.boost = Math.max(G.boost, 1.8); G.v = Math.max(G.v, VBOOST); turbo(); pop("💨 드리프트 부스터!", true); buzz([30, 20, 60]); } } else G.dAng *= Math.max(0, 1 - dt * 6);
-      const sd = G.drift > 0 ? G.dDir : (key.r ? 1 : 0) - (key.l ? 1 : 0); G.steer += (sd - G.steer) * Math.min(1, dt * (G.slick ? 1.6 : 4));
-      const target = G.steer * STEER * (air ? 0.35 : 1);
-      if (G.slick) { G.uv += (target * 0.6 - G.uv) * Math.min(1, dt * 0.9) + Math.sin(now / 260) * dt * 6; } else G.uv += (target - G.uv) * Math.min(1, dt * 3.2);   /* a heavy bus: sideways speed builds up and dies away, it does not snap */
+      const sd = G.drift > 0 ? G.dDir : (key.r ? 1 : 0) - (key.l ? 1 : 0); const bst = G.boost > 0 && !G.slick; G.steer += (sd - G.steer) * Math.min(1, dt * (G.slick ? 1.6 : bst ? 7 : 4));
+      const target = G.steer * STEER * (air ? 0.35 : 1) * (bst ? Math.max(1, G.v / VMAX) * 1.1 : 1);   /* v745: on a booster the sideways move keeps pace with the speed, so the bus still answers the keys */
+      if (G.slick) { G.uv += (target * 0.6 - G.uv) * Math.min(1, dt * 0.9) + Math.sin(now / 260) * dt * 6; } else G.uv += (target - G.uv) * Math.min(1, dt * (bst ? 6 : 3.2));   /* a heavy bus: sideways speed builds up and dies away, it does not snap */
       const lim = RW / 2 - 1.3, e = Math.abs(G.u) - PE;
       if (inPipe && e > 0) G.uv -= Math.sign(G.u) * e * 3.2 * dt;   /* up the wall, its slope pulls the bus back down */
       G.u += G.uv * dt;
