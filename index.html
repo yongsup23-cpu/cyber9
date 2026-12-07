@@ -319,7 +319,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
 .iwpin>.iw{position:absolute;left:30px;top:-18px;transform:translateY(-50%)}
 #mapDetail .iwpin{width:auto;height:auto}#mapDetail .iwpin>.iw{position:static;transform:none}
 </style>
-<script src="kr.js?v=23"></script>
+<script src="kr.js?v=24"></script>
 </head>
 <body>
 <div class="app">
@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v748 · 2026.12.07</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v749 · 2026.12.07</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -7412,7 +7412,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     { /* 축하의 벽: the archive's whole street front is the wall of congratulations. It is laid out in equal tiles, 1.8 × 1.2 m (half a stone panel, so the grid falls on the brass joints).
          An empty tile is flecked with gold. Tap it to walk up to it, then tap again to write there (Google sign-in, so a rude note can be traced and hidden by the keeper).
          A written tile carries its words in gold and opens large. Tiles stay clear of the door and the name board. The writing sign is on the bus stop's back glass too, and 아라 at the crossing explains it */
-      const GB_API = "https://script.google.com/macros/s/AKfycbzItNSYR-vwDsJwcZO-ngHEA6CzFP4Wkd2R1El0g-aouOa40ch0XHS8U28tG3QNBP_fQg/exec", GB_CLIENT = window.KUMHO_GOOGLE_CLIENT_ID || "";
+      const GB_API = "https://script.google.com/macros/s/AKfycbxediLQYHeg8AHA2sc-eON_8nMHjLFqEZ5QsWmzLC4LOtadKk5VSwQ76joDgRxWX9DL/exec", GB_CLIENT = window.KUMHO_GOOGLE_CLIENT_ID || ""; window.KUMHO_API = GB_API;
       const Z = HZ - 0.03, TWm = 0.6, THm = 0.6, NC = 99, ROWY = Array.from({ length: 16 }, (_, i) => +(1.2 + i * 0.6).toFixed(1));   /* each 1.8 × 1.2 m panel split in six: 0.6 m squares; columns from x = 30 leftward (as seen from the street, left to right); row bottoms */
       const colX = (c) => 30 - TWm * (c + 0.5), bigC = (c) => Math.floor(c / 3), bigY = (y) => +(1.2 + Math.floor((y - 1.2 + 0.01) / 1.2) * 1.2).toFixed(1), skip = (c, y) => bigC(c) === 0 || (bigC(c) >= 14 && bigC(c) <= 18 && y < 7.2);   /* the end pilaster; the door and the name board above it */
       const TL = []; ROWY.forEach((y) => { for (let c = 0; c < NC; c++) if (!skip(c, y)) TL.push({ c, y, x: colX(c), cy: y + THm / 2, C: bigC(c), Y: bigY(y) }); });
@@ -8502,20 +8502,36 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
           mapSign(65.2, -27.5, 0, true, false); }
           { /* v725: 아테라 타운 게시판 — a big LED screen on the open ground to the right of the archive (seen from its front), v725b: 1.5× as big, beside the zebra crossing (x -44) that leads over to the value hall, on the archive-side pavement in front of the trees; the town's characters stand small along the foot of the screen, telling the group's news */
             const NX = -58, NZ = 18.1, SW = 16.8, SH = 9.45, BY = 3.3, NG = new THREE.Group(); NG.position.set(NX, 0, NZ); NG.rotation.y = Math.PI; world.add(NG);
-            const nbDraw = (g, W, H, im) => {
+            /* v749: the board's news comes from the '게시판' sheet (the same Apps Script as the rankings): each row one set — big figure, title, subtitle, lines, and a shortcut at the foot.
+               Two sets to a page; more than two take turns every 8 s. Until the sheet answers (or if it cannot), the two sets below are shown. */
+            const NB_COL = ["#ffc93c", "#4fd1ff", "#ff8a9a", "#8be08b", "#c9a0ff", "#ffb066"];
+            const NB_DEF = [{ b: "80", t: "금호그룹 창립 80주년", s: "1946 — 2026", c: "택시 두 대로 시작한 금호가\n여든 해를 맞았습니다", ln: "", u: "", col: "#ffc93c" },
+              { b: "60", t: "금호건설 창립 60주년", s: "1967 — 2027", c: "제일토목건축으로 출발한 금호건설이\n예순 해를 맞습니다", ln: "", u: "", col: "#4fd1ff" }];
+            const NBS = OUT.nbState = { items: NB_DEF, page: 0 };
+            const fitF = (g, t, w, f0, wt, f1) => { let f = f0; g.font = `${wt} ${f}px ${FONT}`; while (g.measureText(t).width > w && f > (f1 || 18)) { f -= 2; g.font = `${wt} ${f}px ${FONT}`; } return f; };
+            const wrapL = (g, t, w) => { const out = []; String(t || "").split(/\n/).forEach((para) => { let line = ""; for (const ch of para) { if (g.measureText(line + ch).width > w && line) { out.push(line); line = ch; } else line += ch; } out.push(line); }); return out.filter((x, k, a) => x || k < a.length - 1); };
+            const nbDraw = (g, W, H) => {
               const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0a1233"); bg.addColorStop(1, "#141d4d"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
               g.fillStyle = "rgba(255,255,255,.035)"; for (let y = 2; y < H; y += 6) for (let x = 2; x < W; x += 6) g.fillRect(x, y, 2, 2);   /* the LED dots */
               g.fillStyle = "#c8102e"; g.fillRect(0, 0, W, 96); g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = "#fff"; g.font = `900 54px ${FONT}`; g.fillText("📢 아테라 타운 게시판", 40, 50);
               g.textAlign = "right"; g.fillStyle = "#ffe3b0"; g.font = `800 30px ${FONT}`; g.fillText("아테라 타운 주요 소식을 전합니다", W - 40, 52);
-              const card = (x, big, yr, l1, l2, col) => { g.fillStyle = "rgba(255,255,255,.07)"; g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.roundRect ? g.roundRect(x, 130, 570, 540, 26) : g.rect(x, 130, 570, 540); g.fill(); g.stroke();
-                g.textAlign = "center"; g.fillStyle = col; g.font = `900 160px ${FONT}`; g.fillText(big, x + 285, 262); g.fillStyle = "#fff"; g.font = `900 46px ${FONT}`; g.fillText(yr[0], x + 285, 408);
-                g.fillStyle = "rgba(255,255,255,.75)"; g.font = `700 32px ${FONT}`; g.fillText(yr[1], x + 285, 462); g.fillStyle = "#e9edf8"; g.font = `600 29px ${FONT}`; g.fillText(l1, x + 285, 550); g.fillText(l2, x + 285, 594); };
-              card(50, "80", ["금호그룹 창립 80주년", "1946 — 2026"], "택시 두 대로 시작한 금호가", "여든 해를 맞았습니다", "#ffc93c");
-              card(660, "60", ["금호건설 창립 60주년", "1967 — 2027"], "제일토목건축으로 출발한 금호건설이", "예순 해를 맞습니다", "#4fd1ff");
+              const L = NBS.items, np = Math.max(1, Math.ceil(L.length / 2)), pg = NBS.page % np, show = L.slice(pg * 2, pg * 2 + 2);
+              const card = (x, cw, it, col) => { const cx = x + cw / 2, iw = cw - 60; g.fillStyle = "rgba(255,255,255,.07)"; g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.roundRect ? g.roundRect(x, 124, cw, 556, 26) : g.rect(x, 124, cw, 556); g.fill(); g.stroke();
+                g.textAlign = "center"; let y = 124;
+                if (it.b) { g.fillStyle = col; fitF(g, it.b, iw, 150, 900, 60); g.fillText(it.b, cx, y + 118); y += 210; } else y += 40;
+                if (it.t) { g.fillStyle = "#fff"; fitF(g, it.t, iw, 46, 900, 24); g.fillText(it.t, cx, y + 26); y += 64; }
+                if (it.s) { g.fillStyle = "rgba(255,255,255,.75)"; fitF(g, it.s, iw, 31, 700, 20); g.fillText(it.s, cx, y + 16); y += 58; }
+                if (it.c) { g.fillStyle = "#e9edf8"; g.font = `600 28px ${FONT}`; const room = Math.max(1, Math.floor((680 - (it.ln ? 84 : 24) - y) / 40)); let ls = wrapL(g, it.c, iw); if (ls.length > room) { ls = ls.slice(0, room); ls[room - 1] = ls[room - 1].slice(0, -1) + "…"; } ls.forEach((ln, k) => g.fillText(ln, cx, y + 20 + k * 40)); }
+                if (it.ln) { const lt = "🔗 " + it.ln + " 바로가기"; fitF(g, lt, iw - 40, 28, 800, 18); const bw = Math.min(iw, g.measureText(lt).width + 56); g.fillStyle = col; g.beginPath(); g.roundRect ? g.roundRect(cx - bw / 2, 610, bw, 50, 25) : g.rect(cx - bw / 2, 610, bw, 50); g.fill(); g.fillStyle = "#0a1233"; g.fillText(lt, cx, 636); } };
+              if (show.length === 1) card(50, 1180, show[0], show[0].col || NB_COL[pg * 2 % NB_COL.length]); else show.forEach((it, k) => card(50 + k * 610, 570, it, it.col || NB_COL[(pg * 2 + k) % NB_COL.length]));
+              if (np > 1) { g.textAlign = "center"; for (let k = 0; k < np; k++) { g.fillStyle = k === pg ? "#ffe3b0" : "rgba(255,255,255,.3)"; g.beginPath(); g.arc(W / 2 + (k - (np - 1) / 2) * 26, 702, 7, 0, 7); g.fill(); } }
               };
             const tx = canvasTex(1280, 720, (g, W, H) => nbDraw(g, W, H, null));
             /* v742: the characters along the foot moved to a framed picture in the library */
             OUT.nbTex = tx; const dark = lam(0x1b1d22), steel = lam(0x8d939c);
+            const nbRedraw = () => { const c = tx.image, g = c.getContext("2d"); nbDraw(g, c.width, c.height); tx.needsUpdate = true; };
+            try { fetch((window.KUMHO_API || "") + "?g=nb&_=" + Date.now()).then((r) => r.json()).then((j) => { if (OUT.nbTex !== tx || !j || !j.ok || !Array.isArray(j.list) || !j.list.length) return; NBS.items = j.list; NBS.page = 0; nbRedraw(); }).catch(() => {}); } catch (e) {}
+            { const iv = setInterval(() => { if (OUT.nbTex !== tx) { clearInterval(iv); return; } if (NBS.items.length > 2 && !document.hidden) { NBS.page++; nbRedraw(); } }, 8000); }
             const bez = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.5, SH + 0.5, 0.45), dark); bez.position.set(0, BY + SH / 2, 0); bez.castShadow = true; NG.add(bez);
             const scr = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false })); scr.position.set(0, BY + SH / 2, 0.235); NG.add(scr);
             [-1, 1].forEach((sd) => { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.45, BY + 0.6, 0.45), steel); leg.position.set(sd * SW * 0.32, (BY + 0.6) / 2, -0.1); leg.castShadow = true; NG.add(leg); const ft = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.25, 1.4), dark); ft.position.set(sd * SW * 0.32, 0.125, -0.1); NG.add(ft); });
@@ -12152,7 +12168,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
       taxiCSS(); taxiToast("🌼 노란 프리지아 · 꽃말 ‘새로운 시작’ — 여든 해를 지나 다음 100년으로 새 출발하는 금호를 응원해요", 4200); return; }
     if (o.userData.idx === "yearStone") { const s = o.userData.ys; taxiCSS(); taxiToast(`✨ ${s.y} · ${s.t} — ${s.d}`, 3400); return; }
     if (o.userData.idx === "nBoard") { const B = OUT.nBoard, FP = { x: B.x, z: B.z - 15, yaw: Math.PI, pitch: 0.42 };   /* v725: first tap: stand in front of the town notice board; again: the screen as a card */
-      if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.0) { moveTo(FP); return; } const cv = OUT.nbTex && OUT.nbTex.image; if (cv && cv.toDataURL) bigPic(cv.toDataURL("image/jpeg", 0.92), "📢 아테라 타운 게시판"); return; }
+      if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.0) { moveTo(FP); return; } nbOpen(); return; }
     if (o.userData.idx === "treeSign") { const B = OUT.treeSign, FP = { x: B.x + Math.sin(B.r) * 3.0, z: B.z + Math.cos(B.r) * 3.0, yaw: B.r, pitch: 0.1 };   /* first tap: stand square in front of the board; again: its words as a card */
       if (Math.hypot(cam.x - FP.x, cam.z - FP.z) > 1.0) { moveTo(FP); return; } const cv = OUT.treeTex && OUT.treeTex.image; if (cv && cv.toDataURL) { bigPic(cv.toDataURL("image/jpeg", 0.92), "🌳 여든해 금호나무"); return; } taxiCSS(); taxiToast("🌳 여든해 금호나무 · 금호와 함께 80년을 자란, 단단한 뿌리의 나무예요", 3600); return; }   /* v702: again: the board large */
     if (o.userData.idx === "signLink") { const lk = o.userData.link, P0 = o.userData.post || OUT.signPos || [0, 0], FP = { x: P0[0], z: P0[1] + 4.6, yaw: 0, pitch: 0.1 };   /* the first tap always walks 쿠모 round to stand square in front of the fingerpost; then a tap on an arrow opens its site */
@@ -12362,7 +12378,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
   const cgFlag = (k) => { try { return sessionStorage.getItem(k) === "1"; } catch (e) { return false; } };
   const cgTaxi = () => cgFlag("kumhoTicket") || cgFlag("kumhoTaxiGot");
   function cgReq() { return [["미니버스 또는 미니택시", cgFlag("kumhoBusGot") || cgTaxi()]]; }   /* the race needs one of the two rides */
-  const CG_API = "https://script.google.com/macros/s/AKfycbzItNSYR-vwDsJwcZO-ngHEA6CzFP4Wkd2R1El0g-aouOa40ch0XHS8U28tG3QNBP_fQg/exec";   /* the shared hall of fame: a Google Sheet behind an Apps Script web app (action=top for the best ten, action=add&n=&t= to enter a time); every visitor sees the same list */
+  const CG_API = "https://script.google.com/macros/s/AKfycbxediLQYHeg8AHA2sc-eON_8nMHjLFqEZ5QsWmzLC4LOtadKk5VSwQ76joDgRxWX9DL/exec";   /* the shared hall of fame: a Google Sheet behind an Apps Script web app (action=top for the best ten, action=add&n=&t= to enter a time); every visitor sees the same list */
   function cgLocal() { try { const r = JSON.parse(localStorage.getItem("kumhoCoinRankT") || "[]"); return Array.isArray(r) ? r.slice(0, 10) : []; } catch (e) { return []; } }
   function cgLocalSave(n, t) { const r = cgLocal(), me = { n, t, d: Date.now() }; r.push(me); r.sort((a, b) => a.t - b.t || a.d - b.d); const top = r.slice(0, 10); try { localStorage.setItem("kumhoCoinRankT", JSON.stringify(top)); } catch (e) {} return { top, rank: top.indexOf(me) }; }
   function cgRank() { return CG.top || cgLocal(); }
@@ -12642,6 +12658,17 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
      one-sided spikes carry open funnel blooms (six cupped tepals, golden throat) and closing buds; a little wooden board beside each tells the flower and its meaning.
      Built only while 쿠모 is near (one bed at a time), and handed back when he walks away. */
   var FZ = null;
+  function nbOpen() {   /* v749: the notice board as cards, every set at once, each with its shortcut */
+    const L = (OUT.nbState && OUT.nbState.items) || [], esc = (t) => String(t || "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])), COL = ["#ffc93c", "#4fd1ff", "#ff8a9a", "#8be08b", "#c9a0ff", "#ffb066"];
+    let el = $("nbBox"); if (!el) { el = document.createElement("div"); el.id = "nbBox"; el.style.cssText = "position:fixed;inset:0;z-index:100600;background:rgba(4,8,26,.86);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
+      ["pointerdown", "pointerup", "wheel", "touchstart", "touchend", "keydown"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true })); el.addEventListener("click", (e) => { if (e.target === el || e.target.closest(".x")) el.style.display = "none"; }); document.body.appendChild(el); }
+    const okU = (u) => /^https?:\/\//i.test(u) || /^[\w-]+\.html(\?[\w=&%-]*)?$/i.test(u);
+    el.innerHTML = `<div style="position:relative;width:min(980px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(#0a1233,#141d4d);border:3px solid #c8102e;border-radius:16px;font-family:${FONT};color:#fff;box-sizing:border-box">
+      <div style="background:#c8102e;padding:14px 56px 14px 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px"><b style="font-size:22px;font-weight:900">📢 아테라 타운 게시판</b><span style="font-size:14px;color:#ffe3b0;font-weight:700">아테라 타운 주요 소식을 전합니다</span></div>
+      <button type="button" class="x" aria-label="닫기" style="position:absolute;top:8px;right:10px;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;font-size:20px;cursor:pointer">✕</button>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:18px">${L.map((it, k) => { const col = /^#[0-9a-f]{6}$/i.test(it.col || "") ? it.col : COL[k % COL.length];
+        return `<div style="border:3px solid ${col};border-radius:16px;background:rgba(255,255,255,.07);padding:18px 16px;text-align:center;display:flex;flex-direction:column;gap:6px">${it.b ? `<div style="font-size:64px;font-weight:900;line-height:1.05;color:${col}">${esc(it.b)}</div>` : ""}${it.t ? `<div style="font-size:20px;font-weight:900">${esc(it.t)}</div>` : ""}${it.s ? `<div style="font-size:14px;font-weight:700;color:rgba(255,255,255,.75)">${esc(it.s)}</div>` : ""}${it.c ? `<div style="font-size:15px;line-height:1.6;color:#e9edf8;white-space:pre-line;margin-top:4px">${esc(it.c)}</div>` : ""}<div style="flex:1"></div>${it.ln && okU(it.u || "") ? `<a href="${esc(it.u)}" ${/^https?:/i.test(it.u) ? 'target="_blank" rel="noopener"' : ""} style="margin-top:10px;align-self:center;background:${col};color:#0a1233;font-weight:900;font-size:15px;text-decoration:none;padding:10px 18px;border-radius:999px">🔗 ${esc(it.ln)} 바로가기</a>` : ""}</div>`; }).join("")}</div></div>`;
+    el.style.display = "flex"; }
   function bigPic(src, cap) { let el = $("fzBig"); if (!el) { el = document.createElement("div"); el.id = "fzBig"; el.style.cssText = "position:fixed;inset:0;z-index:100600;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;box-sizing:border-box;cursor:pointer";
     el.innerHTML = `<div class="cp" style="font:900 20px/1.35 ${FONT};color:#ffe27a;text-align:center"></div><img alt="" style="display:block;max-width:min(1100px,calc(100vw - 32px));max-height:calc(100vh - 130px);border:3px solid #e9c25e;border-radius:10px;background:#fbf5e3"><div style="font:700 13px/1.5 ${FONT};color:#f4e9d2;opacity:.75">아무 곳이나 누르면 닫혀요</div>`;
     ["pointerdown", "pointerup", "wheel", "touchstart", "touchend"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true })); el.addEventListener("click", (e) => { e.stopPropagation(); el.style.display = "none"; }); document.body.appendChild(el); }
