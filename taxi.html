@@ -4086,7 +4086,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.envMapIntensity = 1; } } }); BODY.add(W2); BODY.userData.W2 = W2; raceKit(W2); carReady = true; },
       undefined, () => { box(BODY, 1.8, 1.4, CARLEN, lam(0x111111), 0, 0.9, 0); carReady = true; }); }
 
-  function raceKit(W2) {   /* v745: the taxi dressed for the circuit: lowered, racing stripes, number roundels, a splitter, side skirts, a rear wing */
+  function raceKit(W2) {   /* v745: the taxi dressed for the circuit: lowered, racing stripes, number roundels, a splitter, side skirts (v752: in ARTERA orange, the wing and pipes gone) */
     W2.scale.set(1.04, 0.9, 1); W2.position.y = -0.03; W2.updateMatrixWorld(true); BODY.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(W2), inv = new THREE.Matrix4().copy(BODY.matrixWorld).invert(); bb.applyMatrix4(inv);
     const x0 = bb.min.x, x1 = bb.max.x, y1 = bb.max.y, z0 = bb.min.z, z1 = bb.max.z, hw = (x1 - x0) / 2, L = z1 - z0;
@@ -4094,28 +4094,21 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     const rc = new THREE.Raycaster(), V = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(BODY.matrixWorld);
     const hitDown = (x, z) => { rc.set(V(x, y1 + 1, z), new THREE.Vector3(0, -1, 0).transformDirection(BODY.matrixWorld)); const h = rc.intersectObjects(meshes, false)[0]; return h ? h.point.clone().applyMatrix4(inv) : null; };
     const hitSide = (sd, y, z) => { rc.set(V(sd * (hw + 1), y, z), new THREE.Vector3(-sd, 0, 0).transformDirection(BODY.matrixWorld)); const h = rc.intersectObjects(meshes, false)[0]; return h ? h.point.clone().applyMatrix4(inv) : null; };
-    const red = new THREE.MeshLambertMaterial({ color: 0xa50f18, polygonOffset: true, polygonOffsetFactor: -4 }), wht = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.4, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -4 });
+    const red = new THREE.MeshLambertMaterial({ color: new THREE.Color(0xf26a1f).convertSRGBToLinear(), polygonOffset: true, polygonOffsetFactor: -4 }), wht = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.4, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -4 });
     // twin stripes over bonnet, roof and boot, laid onto the body's own surface
     [[0.07, 0.3, red], [0.34, 0.4, wht], [-0.3, -0.07, red], [-0.4, -0.34, wht]].forEach(([a, b, mt]) => { const pos = [], ix = []; let n = 0;
       for (let i = 0; i <= 60; i++) { const z = z0 + 0.04 * L + (0.92 * L) * i / 60, ha = hitDown(a, z), hb = hitDown(b, z); if (!ha || !hb) { n = 0; continue; }
         pos.push(a, ha.y + 0.012, z, b, hb.y + 0.012, z); const k = pos.length / 3 - 2; if (n) ix.push(k - 2, k - 1, k, k - 1, k + 1, k); n++; }
       const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, mt); m.material.side = THREE.DoubleSide; BODY.add(m); });
     // number roundels on the front doors
-    const rt = tex(256, 256, (q, w, h) => { q.fillStyle = "#f4f1ea"; q.beginPath(); q.arc(128, 128, 120, 0, 7); q.fill(); q.lineWidth = 12; q.strokeStyle = "#d8262c"; q.stroke(); q.fillStyle = "#16181c"; q.font = "900 130px Arial, sans-serif"; q.textAlign = "center"; q.textBaseline = "middle"; q.fillText("80", 128, 136); });
+    const rt = tex(256, 256, (q, w, h) => { q.fillStyle = "#f4f1ea"; q.beginPath(); q.arc(128, 128, 120, 0, 7); q.fill(); q.lineWidth = 12; q.strokeStyle = "#f26a1f"; q.stroke(); q.fillStyle = "#16181c"; q.font = "900 130px Arial, sans-serif"; q.textAlign = "center"; q.textBaseline = "middle"; q.fillText("80", 128, 136); });
     [1, -1].forEach((sd) => { const zc = z0 + L * 0.52, yc = bb.min.y + (y1 - bb.min.y) * 0.42, h = hitSide(sd, yc, zc); if (!h) return; const d = new THREE.Mesh(new THREE.CircleGeometry(0.34, 32), new THREE.MeshStandardMaterial({ map: rt, roughness: 0.4, transparent: true, polygonOffset: true, polygonOffsetFactor: -4 })); d.position.set(h.x + sd * 0.02, yc, zc); d.rotation.y = sd * Math.PI / 2; BODY.add(d); });
-    const carbon = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.45, metalness: 0.4 }), rd = new THREE.MeshStandardMaterial({ color: 0xb5121b, roughness: 0.45, metalness: 0.1 });
+    const carbon = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.45, metalness: 0.4 }), rd = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xf26a1f).convertSRGBToLinear(), roughness: 0.45, metalness: 0.1 });
     const add = (w, h, d, mt, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt); m.position.set(x, y, z); m.castShadow = true; BODY.add(m); return m; };
     // front splitter and side skirts
     add(hw * 2 * 0.86, 0.04, 0.3, carbon, 0, 0.17, z1 - 0.32); add(hw * 2 * 0.8, 0.03, 0.04, rd, 0, 0.19, z1 - 0.16);
     [1, -1].forEach((sd) => { add(0.07, 0.12, L * 0.42, carbon, sd * (hw * 0.86), 0.2, z0 + L * 0.5); add(0.075, 0.03, L * 0.42, rd, sd * (hw * 0.86), 0.27, z0 + L * 0.5); });
-    // the rear wing on two struts, over the boot
-    const tz = z0 + 0.2, top = hitDown(0, tz + 0.15), wy = (top ? top.y : y1 * 0.7) + 0.38;
-    [0.42, -0.42].forEach((x) => { const tp = hitDown(x, tz + 0.15); const by = tp ? tp.y : wy - 0.38; add(0.05, wy - by, 0.12, carbon, x, (wy + by) / 2, tz + 0.12); });
-    const wing = add(hw * 2 * 1.02, 0.05, 0.42, carbon, 0, wy, tz); wing.rotation.x = -0.12;
-    [1, -1].forEach((sd) => add(0.03, 0.26, 0.5, rd, sd * hw * 1.02, wy + 0.03, tz));
-    add(hw * 2 * 1.02, 0.02, 0.06, rd, 0, wy + 0.04, tz - 0.2).rotation.x = -0.12;
-    // twin tail pipes
-    [0.32, 0.46].forEach((x) => { const pm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 14, 1, true), new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.25, metalness: 0.9, side: THREE.DoubleSide })); pm.rotation.x = Math.PI / 2; pm.position.set(x, 0.24, z0 - 0.02); BODY.add(pm); }); }
+  }   /* v752: no rear wing, no tail pipes */
 
   // ---- driving ----
   const G = { x: 0, z: 0, h: 0, vx: 0, vz: 0, st: 0, i: 0, lap: 0, lapT: 0, t0: 0, run: false, mode: null, view: 0, cpHit: [false, false, false], best: null, bestLap: null, laps: [], lock: true, wrong: 0, bump: 0, slip: 0 };
@@ -4131,7 +4124,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     setTimeout(() => { try { scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } m.dispose(); }); }); renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} setTimeout(() => location.replace("go.html?to=park.html&g=1" + (IOS ? "" : "&q=1")), IOS ? 300 : 0); }, 200); }   /* as the other games: everything handed back before the heavy town loads */
   $("exitBtn").onclick = leave;
   $("vBtn").onclick = () => { G.view = (G.view + 1) % 2; }; $("mBtn").onclick = () => menu(); $("rBtn").onclick = () => reset();
-  function reset() { if (!G.mode) return; const k = G.i, p = PT[k], t = TG[k]; G.x = p.x; G.z = p.z; G.h = Math.atan2(t.x, t.z); G.vx = G.vz = 0; pop("↺ 코스로 돌아왔어요", 1200); }   /* back onto the track, facing the right way */
+  function reset() { if (!G.mode) return; const k = G.i, p = PT[k], t = TG[k]; G.x = p.x; G.z = p.z; G.h = Math.atan2(t.x, t.z); G.vx = G.vz = 0; G.ch = null; pop("↺ 코스로 돌아왔어요", 1200); }   /* back onto the track, facing the right way */
 
   // audio: a soft engine note that rises with speed
   let AC = null, eng = null;
@@ -4143,7 +4136,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const fmt = (s) => { if (s == null) return "-"; const m = Math.floor(s / 60), r = s - m * 60; return `${m}:${r < 10 ? "0" : ""}${r.toFixed(2)}`; };
   let popT = 0; function pop(t, ms) { const e = $("pop"); e.innerHTML = t; e.classList.add("on"); clearTimeout(popT); popT = setTimeout(() => e.classList.remove("on"), ms || 1400); }
   function menu() { G.run = false; G.lock = true; const m = $("menu"); m.hidden = false; $("mBest").innerHTML = G.best ? `🏆 최고 기록 ${fmt(G.best)} (3바퀴) · 베스트 랩 ${fmt(G.bestLap)}` : "아직 기록이 없어요"; }
-  function start(mode) { $("menu").hidden = true; G.mode = mode; startPos(); G.cp = null; audioOn(); if (scene.userData.ban) scene.userData.ban("금호 그랑프리");
+  function start(mode) { $("menu").hidden = true; G.mode = mode; startPos(); G.cp = null; G.ch = null; audioOn(); if (scene.userData.ban) scene.userData.ban("금호 그랑프리");
     if (mode === "ta") { G.lock = true; const L = scene.userData.lights; let n = 0; L.forEach((l) => l.material.color.set(0x331010));
       const step = () => { if (n < 5) { L[n].material.color.set(0xff2020); beep(520, 520, 0.18, 0.08); n++; setTimeout(step, 650); } else { setTimeout(() => { L.forEach((l) => l.material.color.set(0x22ff55)); beep(1040, 1040, 0.4, 0.1); G.lock = false; G.run = true; G.t0 = G.lapT = performance.now(); pop("GO!", 900); }, 500 + Math.random() * 600); } }; step(); }
     else { G.lock = false; G.run = false; pop("🌳 자유 주행 · 마음껏 달려 보세요", 1800); } }
@@ -4195,7 +4188,8 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     // camera
     const hx = Math.sin(G.h), hz = Math.cos(G.h);
     if (G.view === 1) { camera.position.set(G.x + hx * 0.55, 1.95, G.z + hz * 0.55); camL.set(G.x + hx * 40, -1.2, G.z + hz * 40); camera.lookAt(camL); }   /* from the driver's seat, over the long black bonnet */
-    else { const back = 8.2 + sp * 0.05; tmp.set(G.x - hx * back, 3.1 + sp * 0.012, G.z - hz * back); if (!G.cp) { camP.copy(tmp); G.cp = 1; } camP.lerp(tmp, Math.min(1, dt * 6)); camera.position.copy(camP); camL.set(G.x + hx * 6, 1.25, G.z + hz * 6); camera.lookAt(camL); }
+    else { if (G.ch == null) G.ch = G.h; let dh = G.h - G.ch; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); G.ch += dh * Math.min(1, dt * 5); const cx = Math.sin(G.ch), cz = Math.cos(G.ch), back = 8.2 + Math.min(sp, VMAX) * 0.025;   /* v752: the camera rides at a fixed distance (its heading eased, not its position), so at speed the car sits just a little further ahead than at rest */
+      camera.position.set(G.x - cx * back, 3.1 + sp * 0.008, G.z - cz * back); camL.set(G.x + cx * 6, 1.25, G.z + cz * 6); camera.lookAt(camL); }
     { const fv = (innerWidth / innerHeight < 0.8 ? 72 : 60) + Math.min(14, sp * 0.33); if (Math.abs(camera.fov - fv) > 0.05) { camera.fov += (fv - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); } }
     sun.position.copy(CAR.position).addScaledVector(SUNDIR, 120); sun.target.position.copy(CAR.position); scene.userData.sky.position.copy(camera.position);
     // sound
