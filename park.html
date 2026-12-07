@@ -377,7 +377,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v759 · 2026.12.07</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v760 · 2026.12.07</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -12102,7 +12102,9 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     const leg = () => { const P = legs.shift(), A = (moveTo(P, false, Math.min(2200, 600 + Math.hypot(cam.x - P.x, cam.z - P.z) * 170)), anim), t0 = performance.now();
       doorWait = setInterval(() => { if (anim && anim === A && performance.now() - t0 < 20000) return; clearInterval(doorWait); if (anim !== A && Math.hypot(cam.x - P.x, cam.z - P.z) > 1.2) return; if (legs.length) leg(); else go(); }, 120); };   /* turned aside by another move: drop it; otherwise on to the next leg */
     leg(); }
-  function pick(cx, cy) {
+  function pick(cx, cy) { const c0 = cur; setTimeout(() => { if (cur !== c0) PHK = mode !== "outside"; }, 0); return pick0(cx, cy); }
+  let PHK = false;   /* v760: in the halls the arrows walk 쿠모 (as outside); once a picture has been tapped, left/right step picture to picture until ↑/↓ walks again */
+  function pick0(cx, cy) {
     if (mode === "outside" && OUT.st === "ride") { laneTap(cx, cy); return; }
     const o = hit(cx, cy);
     if (rayThroughDoor()) { goInner(); return; }
@@ -13798,7 +13800,7 @@ ${IT("어디서 보나요?", "아카이브관 정면에서 봤을 때 왼편, �
   const WASD = { KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight" };
   const kx = (ev) => { const t = ev.target, typing = t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable), w = !typing && !ev.ctrlKey && !ev.metaKey && !ev.altKey && WASD[ev.code];
     return w ? { key: w, target: t, altKey: false, ctrlKey: false, metaKey: false, preventDefault: () => ev.preventDefault() } : ev; };
-  window.addEventListener("keyup", (ev) => { const e = kx(ev), k = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "f", ArrowDown: "b" }[e.key]; if (k && ((AIR && (AIR.on || AIR.out)) || mode === "outside")) VK[k] = 0; });   /* outside, the arrow keys walk like the on-screen pad */
+  window.addEventListener("keyup", (ev) => { const e = kx(ev), k = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "f", ArrowDown: "b" }[e.key]; if (k) VK[k] = 0; });   /* outside, the arrow keys walk like the on-screen pad */
   window.addEventListener("blur", () => { VK.f = VK.b = VK.l = VK.r = 0; });
   window.addEventListener("keydown", (ev) => { const e = kx(ev);
     if (e.target && e.target.id === "kQ") { if (e.key === "Escape") e.target.blur(); return; }
@@ -13813,7 +13815,10 @@ ${IT("어디서 보나요?", "아카이브관 정면에서 봤을 때 왼편, �
     if (PZ && e.key === "Escape") { pzEnd(true); return; }
     if (HOOP && e.key === "Escape") { hoopEnd(); return; }
     if (AIR.on || AIR.out) { const k = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "f", ArrowDown: "b" }[e.key]; if (k) { e.preventDefault(); VK[k] = 1; return; } if (e.key === "Escape") { setAir(false); return; } }
-    if (mode === "outside" && !e.altKey && !e.ctrlKey && !e.metaKey) { const k = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "f", ArrowDown: "b" }[e.key]; if (k) { e.preventDefault(); VK[k] = 1; return; } }   /* the park: arrows walk and turn 쿠모, not step through the captions */
+    if (mode === "outside" && !e.altKey && !e.ctrlKey && !e.metaKey) { const k = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "f", ArrowDown: "b" }[e.key]; if (k) { e.preventDefault(); VK[k] = 1; return; } }
+    if (mode !== "outside" && !e.altKey && !e.ctrlKey && !e.metaKey && /^Arrow/.test(e.key)) {   /* v760: halls and lobby — the arrows walk; after a picture was tapped, ←/→ go picture to picture */
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") { PHK = false; e.preventDefault(); VK[e.key === "ArrowUp" ? "f" : "b"] = 1; return; }
+      if (!PHK) { e.preventDefault(); VK[e.key === "ArrowLeft" ? "l" : "r"] = 1; return; } }   /* the park: arrows walk and turn 쿠모, not step through the captions */
     if (e.key === "+" || e.key === "=") setZoom(zoomTarget * 1.25);
     else if (e.key === "-" || e.key === "_") setZoom(zoomTarget * 0.8);
     else if (e.key === "0") setZoom(1);
@@ -13824,8 +13829,8 @@ ${IT("어디서 보나요?", "아카이브관 정면에서 봤을 때 왼편, �
     else if (e.key === "Enter") { const s = stops[cur]; if (s.kind === "door") walkThrough(s.target); else if (s.car) open3D(s); else if (s.model3d || s.dio || s.outside) { if (s.outBus) outBusGo(); showCard(); } else if (s.kind === "photo" || s.kind === "art") openLB(s); else if (s.kind === "map") openMap(); }
     else if (e.key === "Escape" && mode === "hall") go(buildLobby);
   });
-  $("prevBtn").addEventListener("click", () => { auto.next = 0; step(-1); });
-  $("nextBtn").addEventListener("click", () => { auto.next = 0; step(1); });
+  $("prevBtn").addEventListener("click", () => { auto.next = 0; PHK = true; step(-1); });
+  $("nextBtn").addEventListener("click", () => { auto.next = 0; PHK = true; step(1); });
   $("autoBtn").addEventListener("click", () => setAuto(!auto.on));
   if ($("docBtn")) $("docBtn").addEventListener("click", () => setDocent(!DOC.on));
   $("zoomBtn").addEventListener("click", () => { const s = stops[cur];  if (s.kind === "yt") { if (ytOn && ytRec === s.rec) { if (s.data.channel) window.open(s.data.channel, "_blank", "noopener"); } else { ytOn = true; ytRec = s.rec; showCard(); } return; } if (s.car) { open3D(s); return; } if (s.model3d || s.dio || s.outside) return; else if (s.kind === "photo" || s.kind === "art") openLB(s); else if (s.kind === "book") { if (auto.on) setAuto(false); openBook(s.data); } else if (s.kind === "map") { if (auto.on) setAuto(false); openMap(); } });
