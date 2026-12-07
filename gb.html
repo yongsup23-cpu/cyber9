@@ -41,8 +41,8 @@ textarea{height:110px;resize:none}
     <div id="login"><button type="button" class="glog" id="glog"><span>G</span>Google 계정으로 로그인</button></div>
     <div class="me" id="me"></div>
     <input id="nk" maxlength="10" placeholder="이름(닉네임, 10자 이내)" autocomplete="nickname">
-    <textarea id="ms" maxlength="60" placeholder="축하의 말을 남겨 주세요 (60자 이내)"></textarea>
-    <div class="cnt" id="cnt">0 / 60</div>
+    <textarea id="ms" maxlength="80" placeholder="축하의 말을 남겨 주세요 (80자 이내)"></textarea>
+    <div class="cnt" id="cnt">0 / 80</div>
     <div class="krt">🏆 점수 취합 아이디/비밀번호 <span>아테라 타운 내 모든 활동은 점수로 취합되어 게시됩니다. 순위 등록 시 공통으로 사용할 이니셜과 비밀번호를 정해주세요.(선택사항)<br>아이디/비밀번호를 입력하면 이 비밀번호로 축하 글을 고칠 수 있어요.</span></div>
     <div class="krf"><input id="kn" maxlength="3" placeholder="아이디(영문·한글 3자)" autocomplete="off"><input id="kp" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리" autocomplete="off"></div>
     <div class="row"><button type="button" class="p" id="sv">황금 글씨로 새기기</button><button type="button" class="cc" id="cc">닫기</button></div>
@@ -112,7 +112,7 @@ textarea{height:110px;resize:none}
 
   /* the draft survives the trip too */
   $("nk").value = ss.get("gbwN") || ""; $("ms").value = ss.get("gbwM") || "";
-  var cnt = function () { $("cnt").textContent = $("ms").value.length + " / 60"; ss.set("gbwN", $("nk").value); ss.set("gbwM", $("ms").value); };
+  var cnt = function () { $("cnt").textContent = $("ms").value.length + " / 80"; ss.set("gbwN", $("nk").value); ss.set("gbwM", $("ms").value); };
   $("ms").oninput = cnt; $("nk").oninput = cnt; cnt();
   (function () { var id = null; try { id = JSON.parse(localStorage.getItem("kumhoID") || "null"); } catch (e) {} $("kn").value = ss.get("gbwKn") || (id && id.n) || ""; $("kp").value = ss.get("gbwKp") || (id && id.p) || "";
     $("kn").oninput = function (event) { if (event && event.isComposing) return; $("kn").value = $("kn").value.toUpperCase().replace(/[^A-Z0-9가-힣ㄱ-ㅎㅏ-ㅣ]/g, "").slice(0, 3); ss.set("gbwKn", $("kn").value); }; $("kp").oninput = function () { $("kp").value = $("kp").value.replace(/\D/g, "").slice(0, 4); ss.set("gbwKp", $("kp").value); }; })();
