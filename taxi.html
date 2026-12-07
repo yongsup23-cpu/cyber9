@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1220;font-family:"N
 #pad{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
 #pad .g{display:flex;gap:10px;pointer-events:auto}
 #pad button{width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(14,18,32,.45);color:#fff;font:900 26px/1 inherit;font-family:inherit;touch-action:none}
-#pad button.on{background:rgba(255,210,63,.55)}#pad .gas{width:86px;height:110px;border-radius:22px;background:rgba(40,140,70,.55)}#pad .brk{width:76px;height:84px;border-radius:20px;background:rgba(200,16,46,.5);font-size:17px}#pad .hb{width:64px;height:64px;font-size:13px}
+#pad button.on{background:rgba(255,210,63,.55)}#pad .gas,#pad .brk{width:86px;height:110px;border-radius:22px;font-size:20px;line-height:1.25}#pad .gas{background:rgba(40,140,70,.55)}#pad .brk{background:rgba(200,16,46,.5)}#pad .hb{width:64px;height:64px;font-size:13px}
 @media (hover:hover) and (pointer:fine){#pad{display:none}#spd{bottom:22px}}
 #menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(6,10,22,.55);backdrop-filter:blur(2px)}
 #menu[hidden]{display:none}
