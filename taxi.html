@@ -4081,25 +4081,21 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       for (let y = 1.2; y < 8; y += 1.6) box(g, 0.14, 0.14, 1.6, std(0x8d949d, 0.5, 0.7), sd * (W / 2 + 2), y, 0.8);   /* rungs between the two legs */
       box(g, 1.5, 0.12, 2.5, std(0x6f767e, 0.6, 0.6), sd * (W / 2 + 2), 0.06, 0.8); });   /* base plate */
     const housT = tex(512, 128, (q, w, h) => { q.fillStyle = "#2b2e33"; q.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 128) { q.fillStyle = "#1b1d21"; q.fillRect(x, 0, 3, h); for (let y = 18; y < h - 14; y += 9) { q.fillStyle = "#16181b"; q.fillRect(x + 20, y, 88, 4); q.fillStyle = "#3a3e44"; q.fillRect(x + 20, y + 4, 88, 1); } q.fillStyle = "#55595f"; [[8, 8], [120, 8], [8, h - 8], [120, h - 8]].forEach(([a, c]) => { q.beginPath(); q.arc(x + a, c, 2.5, 0, 7); q.fill(); }); }
-      q.fillStyle = "#c8102e"; q.fillRect(0, 0, w, 5); q.fillRect(0, h - 5, w, 5); }, true); housT.repeat.set((W + 5) / 4, 1);
+      q.fillStyle = "#b8944a"; q.fillRect(0, 0, w, 5); q.fillRect(0, h - 5, w, 5); }, true); housT.repeat.set((W + 5) / 4, 1);
     box(g, W + 5, 1.6, 1.8, std(0xffffff, 0.7, 0.3, { map: housT }), 0, 8.6, 0.8);
     const BW = 2048, BH = 320, bc = document.createElement("canvas"); bc.width = BW; bc.height = BH; const ban = new THREE.CanvasTexture(bc); ban.encoding = THREE.sRGBEncoding; ban.anisotropy = 8;
-    const PIT = 6, CX = BW / PIT, CY = BH / PIT, oc = document.createElement("canvas"); oc.width = CX; oc.height = CY;   /* the words are drawn small, one pixel per LED, then each pixel lit as a dot */
-    const banDraw = (big, small) => { const o = oc.getContext("2d"); o.clearRect(0, 0, CX, CY); o.textAlign = "center"; o.textBaseline = "middle";
-      o.fillStyle = "#ff2a2a"; o.fillRect(0, 0, CX, 2); o.fillRect(0, CY - 2, CX, 2);
-      if (small) { o.fillStyle = "#ffffff"; fitText(o, big, CX / 2, CY * 0.36, CX * 0.94, 25, 900); o.fillStyle = "#ffb31a"; fitText(o, small, CX / 2, CY * 0.76, CX * 0.94, 14, 800); }
-      else { o.fillStyle = "#ffb31a"; fitText(o, big, CX / 2, CY * 0.53, CX * 0.94, 40, 900); }
-      const d = o.getImageData(0, 0, CX, CY).data, q = bc.getContext("2d"); q.fillStyle = "#07080a"; q.fillRect(0, 0, BW, BH);
-      const lit = document.createElement("canvas"); lit.width = BW; lit.height = BH; const L = lit.getContext("2d");
-      for (let y = 0; y < CY; y++) for (let x = 0; x < CX; x++) { const i = (y * CX + x) * 4, a = d[i + 3] / 255; const px = x * PIT + 0.5, py = y * PIT + 0.5;
-        q.fillStyle = "#1a1c20"; q.fillRect(px, py, PIT - 1, PIT - 1);   /* every LED, dark when off */
-        if (a > 0.35) { L.fillStyle = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; L.fillRect(px, py, PIT - 1, PIT - 1); } }
-      q.save(); q.filter = "blur(7px)"; q.globalCompositeOperation = "lighter"; q.globalAlpha = 0.9; q.drawImage(lit, 0, 0); q.restore(); q.drawImage(lit, 0, 0);   /* the glow round each lit dot, then the dots */
-      q.fillStyle = "rgba(255,255,255,.05)"; q.fillRect(0, 0, BW, BH * 0.45);   /* a faint sheen on the cover glass */
-      ban.needsUpdate = true; };
+    /* v766: the board drawn like the town's ranking board — deep navy, a gold frame, a small gold heading and big white words that read from far down the straight */
+    const banDraw = (big, small) => { const q = bc.getContext("2d"), w = BW, h = BH; const bg = q.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "#1d2a52"); bg.addColorStop(1, "#0f162e"); q.fillStyle = bg; q.fillRect(0, 0, w, h);
+      q.strokeStyle = "#d8b25e"; q.lineWidth = 8; q.strokeRect(14, 14, w - 28, h - 28); q.lineWidth = 2; q.strokeRect(30, 30, w - 60, h - 60);
+      q.textAlign = "center"; q.textBaseline = "middle"; q.fillStyle = "#e9c25e"; q.font = `800 40px ${FONT}`; q.fillText("ARTERA TOWN GRAND PRIX", w / 2, 70);
+      q.fillStyle = "#e9c25e"; [[w * 0.27, 70], [w * 0.73, 70]].forEach(([x, y]) => { q.fillRect(x - (x < w / 2 ? 230 : -30) , y - 2, 200, 4); });
+      q.shadowColor = "rgba(0,0,0,.45)"; q.shadowBlur = 10; q.shadowOffsetY = 4;
+      if (small) { q.fillStyle = "#ffffff"; fitText(q, big, w / 2, 168, w * 0.86, 108, 900); q.shadowBlur = 0; q.shadowOffsetY = 0; q.fillStyle = "#e9c25e"; fitText(q, small, w / 2, 260, w * 0.86, 48, 800); }
+      else { q.fillStyle = "#ffffff"; fitText(q, "🏁 " + big, w / 2, 192, w * 0.86, 150, 900); }
+      q.shadowColor = "transparent"; ban.needsUpdate = true; };
     banDraw("금호 그랑프리"); scene.userData.ban = banDraw;
     [[-0.13, Math.PI], [1.73, 0]].forEach(([z, r]) => { const s = sign(g, ban, W + 3.4, (W + 3.4) * BH / BW, 0, 8.6, z); s.rotation.y = r; });   /* both faces of the beam: 금호 그랑프리, and each lap's time as it is run */
-    const lm = []; for (let i = 0; i < 5; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0x331010 })); l.position.set(-2.4 + i * 1.2, 7.4, -0.1); g.add(l); lm.push(l); } scene.userData.lights = lm;
+    const lm = []; for (let i = 0; i < 5; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0x331010 })); l.position.set(-2.4 + i * 1.2, 6.75, -0.1); g.add(l); lm.push(l); } scene.userData.lights = lm;
     const ck = tex(64, 64, (q, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { q.fillStyle = (x + y) % 2 ? "#111" : "#f4f4f4"; q.fillRect(x * 16, y * 16, 16, 16); } }, true); ck.repeat.set(10, 1);
     const ln = new THREE.Mesh(new THREE.PlaneGeometry(W, 1.6), new THREE.MeshLambertMaterial({ map: ck })); ln.rotation.x = -Math.PI / 2; ln.position.set(0, 0.075, 0); g.add(ln); }
   // grandstand by the start
