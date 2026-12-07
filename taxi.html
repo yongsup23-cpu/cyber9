@@ -4068,13 +4068,37 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const BB = [["금호그룹 창립 80주년", "1946 — 2026", "#c8102e"], ["금호건설 창립 60주년", "1967 — 2027", "#1d2a5a"], ["ARTERA", "아테라 · 금호건설", "#1f3f8a"], ["금호고속", "KUMHO EXPRESS", "#d8262c"], ["창업택시 1946", "택시 두 대로 시작한 금호", "#2a2a2a"], ["금호 아카이브", "금호 80년의 기록", "#14161a"]];
   [0.09, 0.27, 0.46, 0.6, 0.83, 0.92].forEach((u, i) => { const [a, b, c] = BB[i % BB.length], P = place(u, i % 2 ? 1 : -1, BAR + 3, 0, 13, 2), g = group(P); [-4.5, 4.5].forEach((x) => box(g, 0.35, 5, 0.35, std(0x777d85, 0.5, 0.6), x, 2.5, -0.3)); box(g, 12.4, 4.4, 0.4, lam(0x2a2d33), 0, 5.6, -0.25); sign(g, label(a, b, 12, 4, c, "#fff"), 12, 4, 0, 5.6, -0.04); solid(P, 13, 2); });
   // the start gantry over the line
-  { const k = 0, p = PT[k], t = TG[k], g = new THREE.Group(); g.position.copy(p); g.rotation.y = Math.atan2(t.x, t.z); scene.add(g); const tm = std(0x9aa1aa, 0.45, 0.7);
-    [-1, 1].forEach((sd) => { box(g, 0.8, 9, 0.8, tm, sd * (W / 2 + 2), 4.5, 0); box(g, 0.8, 9, 0.8, tm, sd * (W / 2 + 2), 4.5, 1.6); });
-    box(g, W + 5, 1.6, 1.8, tm, 0, 8.6, 0.8); const bc = document.createElement("canvas"); bc.width = 1024; bc.height = 160; const ban = new THREE.CanvasTexture(bc); ban.encoding = THREE.sRGBEncoding; ban.anisotropy = 8;
-    const banDraw = (big, small) => { const q = bc.getContext("2d"), w = bc.width, h = bc.height; q.fillStyle = "#c8102e"; q.fillRect(0, 0, w, h); q.fillStyle = "#ffd23f"; q.fillRect(0, 0, w, 6); q.fillRect(0, h - 6, w, 6); q.fillStyle = "#fff"; q.textAlign = "center"; q.textBaseline = "middle";
-      if (small) { fitText(q, big, w / 2, h * 0.4, w * 0.92, 70, 900); q.fillStyle = "#ffe08a"; fitText(q, small, w / 2, h * 0.8, w * 0.92, 30, 800); } else fitText(q, big, w / 2, h * 0.52, w * 0.92, 92, 900); ban.needsUpdate = true; };
+  { const k = 0, p = PT[k], t = TG[k], g = new THREE.Group(); g.position.copy(p); g.rotation.y = Math.atan2(t.x, t.z); scene.add(g);
+    /* v765: the gantry made real — galvanised steel posts with a lattice of cross braces, bolted plates and weathering; a dark louvred housing on the beam; and the 금호 그랑프리 board as an LED screen (a grid of lit dots with glow) */
+    const steelT = tex(128, 1024, (q, w, h) => { q.fillStyle = "#9ca3ac"; q.fillRect(0, 0, w, h);
+      for (let i = 0; i < 900; i++) { const v = 140 + Math.random() * 50 | 0; q.fillStyle = `rgba(${v},${v + 4},${v + 10},.25)`; q.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 6 + Math.random() * 40); }   /* spangle of hot-dip zinc */
+      q.strokeStyle = "rgba(60,66,74,.85)"; q.lineWidth = 7; q.strokeRect(5, 0, w - 10, h); q.lineWidth = 5; const n = 8, sh = h / n;
+      for (let i = 0; i < n; i++) { const y = i * sh; q.beginPath(); q.moveTo(8, y); q.lineTo(w - 8, y + sh); q.moveTo(w - 8, y); q.lineTo(8, y + sh); q.stroke(); q.fillStyle = "rgba(60,66,74,.85)"; q.fillRect(0, y - 3, w, 6);
+        q.fillStyle = "#6c737c"; [[14, y + 10], [w - 14, y + 10]].forEach(([x, yy]) => { q.beginPath(); q.arc(x, yy, 4, 0, 7); q.fill(); }); }
+      const gr = q.createLinearGradient(0, h * 0.82, 0, h); gr.addColorStop(0, "rgba(90,70,50,0)"); gr.addColorStop(1, "rgba(90,70,50,.35)"); q.fillStyle = gr; q.fillRect(0, h * 0.82, w, h * 0.18); });   /* road grime at the foot */
+    const tm = std(0xffffff, 0.5, 0.65, { map: steelT });
+    [-1, 1].forEach((sd) => { box(g, 0.8, 9, 0.8, tm, sd * (W / 2 + 2), 4.5, 0); box(g, 0.8, 9, 0.8, tm, sd * (W / 2 + 2), 4.5, 1.6);
+      for (let y = 1.2; y < 8; y += 1.6) box(g, 0.14, 0.14, 1.6, std(0x8d949d, 0.5, 0.7), sd * (W / 2 + 2), y, 0.8);   /* rungs between the two legs */
+      box(g, 1.5, 0.12, 2.5, std(0x6f767e, 0.6, 0.6), sd * (W / 2 + 2), 0.06, 0.8); });   /* base plate */
+    const housT = tex(512, 128, (q, w, h) => { q.fillStyle = "#2b2e33"; q.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 128) { q.fillStyle = "#1b1d21"; q.fillRect(x, 0, 3, h); for (let y = 18; y < h - 14; y += 9) { q.fillStyle = "#16181b"; q.fillRect(x + 20, y, 88, 4); q.fillStyle = "#3a3e44"; q.fillRect(x + 20, y + 4, 88, 1); } q.fillStyle = "#55595f"; [[8, 8], [120, 8], [8, h - 8], [120, h - 8]].forEach(([a, c]) => { q.beginPath(); q.arc(x + a, c, 2.5, 0, 7); q.fill(); }); }
+      q.fillStyle = "#c8102e"; q.fillRect(0, 0, w, 5); q.fillRect(0, h - 5, w, 5); }, true); housT.repeat.set((W + 5) / 4, 1);
+    box(g, W + 5, 1.6, 1.8, std(0xffffff, 0.7, 0.3, { map: housT }), 0, 8.6, 0.8);
+    const BW = 2048, BH = 320, bc = document.createElement("canvas"); bc.width = BW; bc.height = BH; const ban = new THREE.CanvasTexture(bc); ban.encoding = THREE.sRGBEncoding; ban.anisotropy = 8;
+    const PIT = 6, CX = BW / PIT, CY = BH / PIT, oc = document.createElement("canvas"); oc.width = CX; oc.height = CY;   /* the words are drawn small, one pixel per LED, then each pixel lit as a dot */
+    const banDraw = (big, small) => { const o = oc.getContext("2d"); o.clearRect(0, 0, CX, CY); o.textAlign = "center"; o.textBaseline = "middle";
+      o.fillStyle = "#ff2a2a"; o.fillRect(0, 0, CX, 2); o.fillRect(0, CY - 2, CX, 2);
+      if (small) { o.fillStyle = "#ffffff"; fitText(o, big, CX / 2, CY * 0.36, CX * 0.94, 25, 900); o.fillStyle = "#ffb31a"; fitText(o, small, CX / 2, CY * 0.76, CX * 0.94, 14, 800); }
+      else { o.fillStyle = "#ffb31a"; fitText(o, big, CX / 2, CY * 0.53, CX * 0.94, 40, 900); }
+      const d = o.getImageData(0, 0, CX, CY).data, q = bc.getContext("2d"); q.fillStyle = "#07080a"; q.fillRect(0, 0, BW, BH);
+      const lit = document.createElement("canvas"); lit.width = BW; lit.height = BH; const L = lit.getContext("2d");
+      for (let y = 0; y < CY; y++) for (let x = 0; x < CX; x++) { const i = (y * CX + x) * 4, a = d[i + 3] / 255; const px = x * PIT + 0.5, py = y * PIT + 0.5;
+        q.fillStyle = "#1a1c20"; q.fillRect(px, py, PIT - 1, PIT - 1);   /* every LED, dark when off */
+        if (a > 0.35) { L.fillStyle = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; L.fillRect(px, py, PIT - 1, PIT - 1); } }
+      q.save(); q.filter = "blur(7px)"; q.globalCompositeOperation = "lighter"; q.globalAlpha = 0.9; q.drawImage(lit, 0, 0); q.restore(); q.drawImage(lit, 0, 0);   /* the glow round each lit dot, then the dots */
+      q.fillStyle = "rgba(255,255,255,.05)"; q.fillRect(0, 0, BW, BH * 0.45);   /* a faint sheen on the cover glass */
+      ban.needsUpdate = true; };
     banDraw("금호 그랑프리"); scene.userData.ban = banDraw;
-    [[-0.13, Math.PI], [1.73, 0]].forEach(([z, r]) => { const s = sign(g, ban, W + 4, (W + 4) * 160 / 1024, 0, 8.6, z); s.rotation.y = r; });   /* both faces of the beam: 금호 그랑프리, and each lap's time as it is run */
+    [[-0.13, Math.PI], [1.73, 0]].forEach(([z, r]) => { const s = sign(g, ban, W + 3.4, (W + 3.4) * BH / BW, 0, 8.6, z); s.rotation.y = r; });   /* both faces of the beam: 금호 그랑프리, and each lap's time as it is run */
     const lm = []; for (let i = 0; i < 5; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0x331010 })); l.position.set(-2.4 + i * 1.2, 7.4, -0.1); g.add(l); lm.push(l); } scene.userData.lights = lm;
     const ck = tex(64, 64, (q, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { q.fillStyle = (x + y) % 2 ? "#111" : "#f4f4f4"; q.fillRect(x * 16, y * 16, 16, 16); } }, true); ck.repeat.set(10, 1);
     const ln = new THREE.Mesh(new THREE.PlaneGeometry(W, 1.6), new THREE.MeshLambertMaterial({ map: ck })); ln.rotation.x = -Math.PI / 2; ln.position.set(0, 0.075, 0); g.add(ln); }
