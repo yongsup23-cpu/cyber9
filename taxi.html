@@ -4020,15 +4020,19 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     solid(P, 18, 18); }
   // v753: flags along the course — the 80th anniversary, and wishes for the leap ahead
   const FLAGS = [];
-  { const MSG = ["금호 80주년을 축하합니다!", "금호의 도약을 기원하며~!", "택시 두 대에서 시작한 80년의 길", "새로운 100년의 시작~!", "1946 → 2026, 함께 달려온 80년", "다시, 힘차게 달리는 금호!", "고객과 함께한 80년, 고맙습니다", "더 높이, 더 멀리, 금호!", "금호건설 60주년(2027)을 향하여!", "아테라 타운에서 함께 달려요!"];
+  { const MSG = ["금호 80주년 축하!", "금호의 도약을 기원하며!", "택시 2대로 시작한 80년", "새로운 100년의 시작!", "1946 → 2026, 80년", "다시, 힘차게 금호!", "함께한 80년, 고맙습니다", "더 높이, 더 멀리 금호!", "금호건설 60주년을 향해!", "아테라 타운, 함께 달려요!"];   /* v755: shorter, set large like the billboards */
     const COL = [["#c8102e", "#fff"], ["#f26a1f", "#fff"], ["#1f2a5c", "#ffd23f"], ["#ffd23f", "#1f2a5c"], ["#ffffff", "#c8102e"]];
-    const pm = std(0xd9dde2, 0.4, 0.7), FW = 8, FH = 3.4;
-    [0.035, 0.13, 0.205, 0.33, 0.395, 0.505, 0.575, 0.695, 0.8, 0.875].forEach((u, i) => { const side = i % 2 ? 1 : -1, P = place(u, side, BAR - 2.2, 0, 1, 1), g = group(P), [bg, fg] = COL[i % COL.length];
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 10, 10), pm); pole.position.set(-FW / 2, 5, 0); pole.castShadow = true; g.add(pole);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), lam(0xffd23f)); ball.position.set(-FW / 2, 10.1, 0); g.add(ball);
-      const t = tex(1024, 435, (q, w, h) => { q.fillStyle = bg; q.fillRect(0, 0, w, h); q.fillStyle = fg; q.fillRect(0, 0, w, 16); q.fillRect(0, h - 16, w, 16); q.textAlign = "center"; q.textBaseline = "middle"; fitText(q, MSG[i], w / 2, h * 0.52, w * 0.9, 120, 900); });
-      const geo = new THREE.PlaneGeometry(FW, FH, 16, 4), fl = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, toneMapped: false })); fl.position.set(0, 10 - FH / 2 - 0.2, 0); g.add(fl);
-      const base = Float32Array.from(geo.attributes.position.array); FLAGS.push({ geo, base, ph: i * 1.3 }); }); }
+    const pm = std(0xd9dde2, 0.4, 0.7), FW = 13, FH = 4.6;
+    [0.035, 0.13, 0.205, 0.33, 0.395, 0.505, 0.575, 0.695, 0.8, 0.875].forEach((u, i) => { const side = i % 2 ? 1 : -1, k = Math.floor(u * NS), p = PT[k], t = TG[k], nr = NR[k], [bg, fg] = COL[i % COL.length];
+      /* v755: each flag turned square to the oncoming car, so its words are read head-on while driving; it hangs over the verge from a pole by the barrier */
+      const off = W / 2 + 5.2, g = new THREE.Group(); g.position.set(p.x + nr.x * side * off, 0, p.z + nr.z * side * off); g.rotation.y = Math.atan2(-t.x, -t.z); scene.add(g);
+      const dir = side < 0 ? -1 : 1;   /* which local end of the flag is the outer one (where the pole stands) */
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 10.5, 10), pm); pole.position.set(dir * FW / 2, 5.25, 0); pole.castShadow = true; g.add(pole);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), lam(0xffd23f)); ball.position.set(dir * FW / 2, 10.6, 0); g.add(ball);
+      const tx = tex(1024, 362, (q, w, h) => { q.fillStyle = bg; q.fillRect(0, 0, w, h); q.fillStyle = fg; q.fillRect(0, 0, w, 14); q.fillRect(0, h - 14, w, 14); q.textAlign = "center"; q.textBaseline = "middle"; fitText(q, MSG[i], w / 2, h * 0.53, w * 0.92, 190, 900); });
+      const geo = new THREE.PlaneGeometry(FW, FH, 16, 4), fl = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide, toneMapped: false })); fl.position.set(0, 10.4 - FH / 2 - 0.2, 0); g.add(fl);
+      solids.push([g.position.x, g.position.z, g.rotation.y, FW / 2 + 9, -8, 48]);   /* the trees keep clear of the view to it, from the approach */
+      const base = Float32Array.from(geo.attributes.position.array); FLAGS.push({ geo, base, ph: i * 1.3, fw: FW, dir }); }); }
   // billboards along the straights
   const BB = [["금호그룹 창립 80주년", "1946 — 2026", "#c8102e"], ["금호건설 창립 60주년", "1967 — 2027", "#1d2a5a"], ["ARTERA", "아테라 · 금호건설", "#1f3f8a"], ["금호고속", "KUMHO EXPRESS", "#d8262c"], ["창업택시 1946", "택시 두 대로 시작한 금호", "#2a2a2a"], ["금호 아카이브", "금호 80년의 기록", "#14161a"]];
   [0.09, 0.27, 0.46, 0.6, 0.83, 0.92].forEach((u, i) => { const [a, b, c] = BB[i % BB.length], P = place(u, i % 2 ? 1 : -1, BAR + 3, 0, 13, 2), g = group(P); [-4.5, 4.5].forEach((x) => box(g, 0.35, 5, 0.35, std(0x777d85, 0.5, 0.6), x, 2.5, -0.3)); box(g, 12.4, 4.4, 0.4, lam(0x2a2d33), 0, 5.6, -0.25); sign(g, label(a, b, 12, 4, c, "#fff"), 12, 4, 0, 5.6, -0.04); solid(P, 13, 2); });
@@ -4230,7 +4234,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     runStep(dt, G.i / NS, vf);
     MIX.forEach((mx) => mx.update(dt));
     if (MARK) MARK.rotation.y += dt * 0.45;
-    { const tt = now / 1000; FLAGS.forEach((f) => { const a = f.geo.attributes.position, b = f.base; for (let k = 0; k < a.count; k++) { const x = b[k * 3] + 4, w = x / 8; a.array[k * 3 + 2] = Math.sin(tt * 3.2 + f.ph - x * 0.7) * 0.45 * w; a.array[k * 3 + 1] = b[k * 3 + 1] - 0.25 * w * w; } a.needsUpdate = true; }); }
+    { const tt = now / 1000; FLAGS.forEach((f) => { const a = f.geo.attributes.position, b = f.base; for (let k = 0; k < a.count; k++) { const x = f.fw / 2 - f.dir * b[k * 3], w = x / f.fw; a.array[k * 3 + 2] = Math.sin(tt * 3.2 + f.ph - x * 0.7) * 0.45 * w; a.array[k * 3 + 1] = b[k * 3 + 1] - 0.25 * w * w; } a.needsUpdate = true; }); }
     if ((mmT += dt) > 0.08) { mmT = 0; drawMini(); }
     if (window.__ov) { camera.position.set(...window.__ov.p); camera.lookAt(...window.__ov.l); scene.fog.far = 4000; }
     renderer.render(scene, camera); }
