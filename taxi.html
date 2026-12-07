@@ -3925,10 +3925,15 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   for (let i = 0; i < NS; i++) { const u = i / NS, p = curve.getPointAt(u), t = curve.getTangentAt(u).setY(0).normalize(); PT.push(p); TG.push(t); NR.push(new THREE.Vector3(-t.z, 0, t.x)); S.push(u * LEN); }   /* NR: to the driver's left (h increases to the left) */
   const ds = LEN / NS;
   const curvAt = (i) => { const a = TG[(i + 6) % NS], b = TG[(i - 6 + NS) % NS]; return Math.atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z); };
+  /* v757: banked corners, as at a driving centre: through a sharp bend the road tilts, its inside edge at ground level and the outside raised, so the car is helped round.
+     BK[k]: the slope across the road (+ a left-hander, - a right-hander), smoothed along the lap; hAt(k, lat) the height of the surface at that point */
+  const BK = new Float32Array(NS); { const raw = new Float32Array(NS); for (let k = 0; k < NS; k++) { const sl = TG[(k + 6) % NS].dot(NR[(k - 6 + NS) % NS]), kap = Math.asin(Math.max(-1, Math.min(1, sl))) / (12 * ds); raw[k] = Math.sign(kap) * Math.min(0.2, Math.max(0, Math.abs(kap) - 0.01) * 10); }
+    let a = raw; for (let pass = 0; pass < 2; pass++) { const b = new Float32Array(NS); for (let k = 0; k < NS; k++) { let sm = 0; for (let j = -24; j <= 24; j++) sm += a[(k + j + NS) % NS]; b[k] = sm / 49; } a = b; } BK.set(a); }
+  const KO = W / 2 + 1.4, hAt = (k, o) => { const b = BK[((k % NS) + NS) % NS], sg = b >= 0 ? 1 : -1, a = Math.abs(b), t = sg * o; if (a < 1e-4 || t >= W / 2) return 0; if (t >= -KO) return a * (W / 2 - t); const e = a * (W / 2 + KO); return e * Math.max(0, 1 - (-t - KO) / (BAR - KO)); };
   function ribbon(o0, o1, y, mat, vLen, filter) {   // a strip from lateral offset o0 to o1 (left +) all round the loop
     const pos = [], uv = [], ix = []; let acc = 0, n = 0;
     for (let i = 0; i <= NS; i++) { const k = i % NS, p = PT[k], nr = NR[k]; if (i) acc += ds;
-      pos.push(p.x + nr.x * o0, y, p.z + nr.z * o0, p.x + nr.x * o1, y, p.z + nr.z * o1); uv.push(0, acc / vLen, 1, acc / vLen);
+      pos.push(p.x + nr.x * o0, y + hAt(k, o0), p.z + nr.z * o0, p.x + nr.x * o1, y + hAt(k, o1), p.z + nr.z * o1); uv.push(0, acc / vLen, 1, acc / vLen);
       if (i < NS && (!filter || filter(k))) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m); return m; }
@@ -3940,7 +3945,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const BEND = new Int8Array(NS); for (let k = 0; k < NS; k++) { let m = 0, sg = 0; for (let j = -30; j <= 30; j += 6) { const q = (k + j + NS) % NS, c = Math.abs(curvAt(q)); if (c > m) { m = c; sg = TG[(q + 6) % NS].dot(NR[(q - 6 + NS) % NS]) > 0 ? 1 : -1; } } BEND[k] = m > 0.07 ? sg : 0; }   /* v745: +1 a left-hand bend, -1 a right-hander */
   [[W / 2, W / 2 + 1.4, 1], [-W / 2 - 1.4, -W / 2, -1]].forEach(([a, b, sd]) => ribbon(a, b, 0.07, new THREE.MeshLambertMaterial({ map: kerbT }), 4, (k) => BEND[k] === sd));   /* v745: red-white kerbs only on the inside of each bend, the side it turns to */
   const verge = tex(128, 128, (g, w, h) => { g.fillStyle = "#4a6d2e"; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { g.fillStyle = `hsla(${80 + Math.random() * 30},${40 + Math.random() * 25}%,${28 + Math.random() * 22}%,.6)`; g.fillRect(Math.random() * w, Math.random() * h, 1, 2 + Math.random() * 3); } }, true);
-  [[W / 2, BAR], [-BAR, -W / 2]].forEach(([a, b]) => ribbon(a, b, 0.03, new THREE.MeshLambertMaterial({ map: verge }), 8));
+  { const vm = new THREE.MeshLambertMaterial({ map: verge }); [[W / 2, KO], [KO, BAR], [-KO, -W / 2], [-BAR, -KO]].forEach(([a, b]) => ribbon(a, b, 0.03, vm, 8)); }   /* split at the kerb's outer edge, where the banked slope turns down to the barrier */
   { /* the barriers: grey armco on posts, all round both sides */
     const am = std(0xc9ced4, 0.35, 0.75), pm = std(0x8a9098, 0.5, 0.6);
     [BAR, -BAR].forEach((o) => { const pos = [], ix = []; for (let i = 0; i <= NS; i++) { const k = i % NS, p = PT[k], nr = NR[k]; [0.42, 0.95].forEach((y) => pos.push(p.x + nr.x * o, y, p.z + nr.z * o)); if (i < NS) { const a = i * 2; ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
@@ -4020,12 +4025,12 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     solid(P, 18, 18); }
   // v753: flags along the course — the 80th anniversary, and wishes for the leap ahead
   const FLAGS = [];
-  { const MSG = ["금호 80주년 축하!", "금호의 도약을 기원하며!", "택시 2대로 시작한 80년", "새로운 100년의 시작!", "1946 → 2026, 80년", "다시, 힘차게 금호!", "함께한 80년, 고맙습니다", "더 높이, 더 멀리 금호!", "금호건설 60주년을 향해!", "아테라 타운, 함께 달려요!"];   /* v755: shorter, set large like the billboards */
+  { const MSG = ["금호 80주년 축하!", "금호의 도약을 기원하며!", "택시 2대로 시작한 80년", "새로운 100년의 시작!", "1946 → 2026, 80년", "다시, 힘차게 금호!", "함께한 80년, 고맙습니다", "더 높이, 더 멀리 금호!", "금호건설 60주년 축하!", "아테라 타운, 함께 달려요!"];   /* v755: shorter, set large like the billboards */
     const COL = [["#c8102e", "#fff"], ["#f26a1f", "#fff"], ["#1f2a5c", "#ffd23f"], ["#ffd23f", "#1f2a5c"], ["#ffffff", "#c8102e"]];
     const pm = std(0xd9dde2, 0.4, 0.7), FW = 13, FH = 4.6;
     [0.035, 0.13, 0.205, 0.33, 0.395, 0.505, 0.575, 0.695, 0.8, 0.875].forEach((u, i) => { const side = i % 2 ? 1 : -1, k = Math.floor(u * NS), p = PT[k], t = TG[k], nr = NR[k], [bg, fg] = COL[i % COL.length];
       /* v755: each flag turned square to the oncoming car, so its words are read head-on while driving; it hangs over the verge from a pole by the barrier */
-      const off = W / 2 + 5.2, g = new THREE.Group(); g.position.set(p.x + nr.x * side * off, 0, p.z + nr.z * side * off); g.rotation.y = Math.atan2(-t.x, -t.z); scene.add(g);
+      const off = W / 2 + 5.2, g = new THREE.Group(); g.position.set(p.x + nr.x * side * off, hAt(k, side * off), p.z + nr.z * side * off); g.rotation.y = Math.atan2(-t.x, -t.z); scene.add(g);
       const dir = side < 0 ? -1 : 1;   /* which local end of the flag is the outer one (where the pole stands) */
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 10.5, 10), pm); pole.position.set(dir * FW / 2, 5.25, 0); pole.castShadow = true; g.add(pole);
       const ball = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), lam(0xffd23f)); ball.position.set(dir * FW / 2, 10.6, 0); g.add(ball);
@@ -4136,7 +4141,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   // ---- driving ----
   const G = { x: 0, z: 0, h: 0, vx: 0, vz: 0, st: 0, i: 0, lap: 0, lapT: 0, t0: 0, run: false, mode: null, view: 0, cpHit: [false, false, false], best: null, bestLap: null, laps: [], lock: true, wrong: 0, bump: 0, slip: 0 };
   try { G.best = +localStorage.getItem("kumhoGP3") || null; G.bestLap = +localStorage.getItem("kumhoGPlap") || null; } catch (e) {}
-  const LAPS = 3, VMAX = 38, K = {};
+  const LAPS = 3, VMAX = 44.4, K = {};   /* v757: 160 km/h at the top */
   function startPos() { const k = NS - 14, p = PT[k], t = TG[k]; G.x = p.x + NR[k].x * 2.5; G.z = p.z + NR[k].z * 2.5; G.h = Math.atan2(t.x, t.z); G.vx = G.vz = 0; G.st = 0; G.i = k; lastI = k; G.lap = 0; G.cpHit = [false, false, false]; G.laps = []; G.wrong = 0; }
   const KM = { KeyW: "f", KeyA: "l", KeyD: "r", KeyS: "b", ArrowUp: "f", ArrowLeft: "l", ArrowRight: "r", ArrowDown: "b" };   /* v753: ↓ backs up */
   addEventListener("keydown", (e) => { if (e.code === "KeyC" || e.code === "KeyV") { G.view = (G.view + 1) % 2; return; } if (e.code === "KeyR" && G.mode) { reset(); return; } const k = KM[e.code]; if (!k) return; K[k] = 1; e.preventDefault(); audioOn(); });
@@ -4199,12 +4204,12 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     if (kerb && !G.kerb && G.run !== undefined && sp0() > 12) { pop("⚡ 연석 부스트", 700); beep(500, 900, 0.12, 0.05); } G.kerb = kerb;
     G.hold = steer && Math.abs(vf) > 16 ? (G.hold || 0) + dt : 0; if (G.hold > 1.15 && !G.slide) { G.slide = 0.9; pop("💨 슬립! 핸들을 잠깐 놓으세요", 1100); beep(900, 300, 0.35, 0.07); } if (G.slide) { G.slide = steer ? Math.max(G.slide, 0.25) : G.slide - dt; if (G.slide <= 0) G.slide = 0; }   /* holding the wheel over too long at speed: the tyres let go */
     if (G.lock || !G.mode) { vf *= Math.max(0, 1 - dt * 3); }
-    else { const top = grass ? 14 : VMAX + (kerb ? 5 : 0);
-      if (up) vf += (vf < 0 ? 26 : 13 * (kerb ? 1.4 : 1) * Math.max(0, 1 - vf / top) + (vf > top ? -(vf - top) * 2 : 0)) * dt; else if (dn) vf = Math.max(-10, vf - (vf > 0.5 ? 30 : 9) * dt); else vf -= Math.sign(vf) * Math.min(Math.abs(vf), (grass ? 7 : 4.5) * dt);
-      if (grass && vf > top) vf -= (vf - top) * dt * 2.2; vf = Math.max(-10, Math.min(VMAX + 6, vf)); if (G.slide) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 5 * dt); if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 9 * dt); }
+    else { const top = grass ? 14 : VMAX;
+      if (up) vf += (vf < 0 ? 26 : 14.5 * (kerb ? 1.4 : 1) * Math.max(0, 1 - vf / top) + (vf > top ? -(vf - top) * 2 : 0)) * dt; else if (dn) vf = Math.max(-10, vf - (vf > 0.5 ? 30 : 9) * dt); else vf -= Math.sign(vf) * Math.min(Math.abs(vf), (grass ? 7 : 4.5) * dt);
+      if (grass && vf > top) vf -= (vf - top) * dt * 2.2; vf = Math.max(-10, Math.min(VMAX, vf)); if (G.slide) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 5 * dt); if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 9 * dt); }
     G.st += (steer - G.st) * Math.min(1, dt * (Math.abs(steer) > 0 ? 5 : 8)); const sp = Math.abs(vf), turnK = (1.85 - 1.05 * Math.min(1, sp / VMAX)) * Math.min(1, sp / 5) * Math.sign(vf || 1);
-    G.h += G.st * turnK * dt * (hb ? 1.35 : G.slide ? 1.45 : 1);
-    const grip = hb ? 1.6 : G.slide ? 1.2 : grass ? 4 : 9; vl *= Math.exp(-grip * dt); G.slip = Math.abs(vl);
+    const bkH = 1 + Math.abs(BK[G.i]) * 3.5 * (Math.abs(nb.lat) < W / 2 + 1.4 ? 1 : 0); G.h += G.st * turnK * bkH * dt * (hb ? 1.35 : G.slide ? 2.3 : 1) + (G.slide ? Math.sign(G.st || vl) * Math.min(1.6, G.slip * 0.09) * dt : 0);   /* v757: in a slip the tail swings further round */
+    const grip = hb ? 1.6 : G.slide ? 0.75 : grass ? 4 : 9; vl *= Math.exp(-grip * (G.slide ? 1 : bkH) * dt);   /* on the banking the car turns more readily and holds its line */ G.slip = Math.abs(vl);
     const nfx = Math.sin(G.h), nfz = Math.cos(G.h), nlx = Math.cos(G.h), nlz = -Math.sin(G.h); G.vx = nfx * vf + nlx * vl; G.vz = nfz * vf + nlz * vl;
     G.x += G.vx * dt; G.z += G.vz * dt;
     { const n2 = near(G.x, G.z, lastI), lim = BAR - 1.3; if (Math.abs(n2.lat) > lim) { const p = PT[n2.i], nr = NR[n2.i], sgn = Math.sign(n2.lat); G.x = p.x + nr.x * sgn * lim; G.z = p.z + nr.z * sgn * lim; const vn = G.vx * nr.x * sgn + G.vz * nr.z * sgn; if (vn > 0) { G.vx -= nr.x * sgn * vn * 1.35; G.vz -= nr.z * sgn * vn * 1.35; G.vx *= 0.82; G.vz *= 0.82; if (vn > 5 && now - G.bump > 400) { G.bump = now; beep(140, 60, 0.18, 0.12); try { navigator.vibrate && navigator.vibrate(50); } catch (e) {} } } } }   /* the armco: the car glances off it */
@@ -4217,12 +4222,14 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       const tf = TG[G.i], back = G.vx * tf.x + G.vz * tf.z < -4; G.wrong = back ? G.wrong + dt : 0; }
     G.prevU = G.i / NS;
     // car pose
-    CAR.position.set(G.x, 0, G.z); CAR.rotation.y = G.h; BODY.rotation.z = -G.st * Math.min(1, sp / VMAX) * 0.045 - Math.sign(vl) * Math.min(0.05, G.slip * 0.006); BODY.rotation.x = (up && sp < 12 ? -0.02 : dn && vf > 2 ? 0.025 : 0); BODY.position.y = Math.sin(now / 90) * 0.006 * Math.min(1, sp / 10) + (grass ? Math.sin(now / 45) * 0.03 * Math.min(1, sp / 8) : 0) + (G.kerb ? Math.sin(now / 18) * 0.025 * Math.min(1, sp / 10) : 0); if (G.slide) BODY.rotation.y = Math.sin(now / 70) * 0.04; else BODY.rotation.y = 0;
+    const lxv = Math.cos(G.h), lzv = -Math.sin(G.h), latOf = (x, z) => { const p = PT[G.i], nr = NR[G.i]; return (x - p.x) * nr.x + (z - p.z) * nr.z; };
+    const gy = hAt(G.i, nb.lat), yL = hAt(G.i, latOf(G.x + lxv, G.z + lzv)), yR = hAt(G.i, latOf(G.x - lxv, G.z - lzv)); G.gy = (G.gy == null ? gy : G.gy + (gy - G.gy) * Math.min(1, dt * 12));
+    CAR.rotation.order = "YXZ"; CAR.position.set(G.x, G.gy, G.z); CAR.rotation.y = G.h; CAR.rotation.z = Math.atan2(yL - yR, 2);   /* v757: riding the banked corner, tilted with it */ BODY.rotation.z = -G.st * Math.min(1, sp / VMAX) * 0.045 - Math.sign(vl) * Math.min(0.05, G.slip * 0.006); BODY.rotation.x = (up && sp < 12 ? -0.02 : dn && vf > 2 ? 0.025 : 0); BODY.position.y = Math.sin(now / 90) * 0.006 * Math.min(1, sp / 10) + (grass ? Math.sin(now / 45) * 0.03 * Math.min(1, sp / 8) : 0) + (G.kerb ? Math.sin(now / 18) * 0.025 * Math.min(1, sp / 10) : 0); if (G.slide) BODY.rotation.y = Math.sin(now / 70) * 0.05 + Math.sign(G.st || 1) * 0.22; else BODY.rotation.y *= 0.85;
     // camera
     const hx = Math.sin(G.h), hz = Math.cos(G.h);
-    if (G.view === 1) { camera.position.set(G.x + hx * 0.55, 1.95, G.z + hz * 0.55); camL.set(G.x + hx * 40, -1.2, G.z + hz * 40); camera.lookAt(camL); }   /* from the driver's seat, over the long black bonnet */
+    if (G.view === 1) { camera.position.set(G.x + hx * 0.55, 1.95 + G.gy, G.z + hz * 0.55); camL.set(G.x + hx * 40, -1.2 + G.gy, G.z + hz * 40); camera.lookAt(camL); }   /* from the driver's seat, over the long black bonnet */
     else { if (G.ch == null) G.ch = G.h; let dh = G.h - G.ch; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); G.ch += dh * Math.min(1, dt * 5); const cx = Math.sin(G.ch), cz = Math.cos(G.ch), back = 8.2 + Math.min(sp, VMAX) * 0.008;   /* v752: the camera rides at a fixed distance (its heading eased, not its position), so at speed the car sits just a little further ahead than at rest */
-      camera.position.set(G.x - cx * back, 3.1 + sp * 0.008, G.z - cz * back); camL.set(G.x + cx * 6, 1.25, G.z + cz * 6); camera.lookAt(camL); }
+      camera.position.set(G.x - cx * back, 3.1 + sp * 0.008 + G.gy, G.z - cz * back); camL.set(G.x + cx * 6, 1.25 + G.gy, G.z + cz * 6); camera.lookAt(camL); }
     { const fv = (innerWidth / innerHeight < 0.8 ? 72 : 60) + Math.min(3, sp * 0.08);   /* v753: barely widens at speed, so the car keeps its size */ if (Math.abs(camera.fov - fv) > 0.05) { camera.fov += (fv - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); } }
     sun.position.copy(CAR.position).addScaledVector(SUNDIR, 120); sun.target.position.copy(CAR.position); scene.userData.sky.position.copy(camera.position);
     // sound
