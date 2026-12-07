@@ -43,9 +43,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1220;font-family:"N
 <div id="top"><button type="button" id="exitBtn">← 아테라 타운</button><button type="button" id="mBtn">메뉴</button><button type="button" id="vBtn">🎥 시점</button><button type="button" id="rBtn">↺ 복귀</button><button type="button" id="sBtn">🔊</button></div>
 <canvas id="mini" width="160" height="160"></canvas>
 <div id="fade"></div><div id="hud"></div><div id="spd"></div><div id="pop"></div>
-<div id="pad"><div class="g"><button type="button" class="gas" data-k="f">▲<br>가속</button></div><div class="g"><button type="button" data-k="l">◀</button><button type="button" data-k="r">▶</button></div></div>
+<div id="pad"><div class="g" style="align-items:flex-end"><button type="button" class="gas" data-k="f">▲<br>가속</button><button type="button" class="brk" data-k="b">▼<br>후진</button></div><div class="g"><button type="button" data-k="l">◀</button><button type="button" data-k="r">▶</button></div></div>
 <div id="menu"><div class="c"><div class="k">ARTERA TOWN GRAND PRIX</div><h1>🚕 창업택시 그랑프리</h1>
-<p>1946년 금호의 첫 택시를 몰고 아테라 타운 도심 서킷을 달려 보세요.<br>금호 아카이브 · 유·스퀘어 · 아테라 아파트 · 금호 타워 · 금호도서관 · 가치체계관을 지나요.<br>↑ 가속 · ← → 핸들 · C 시점 · R 복귀</p>
+<p>1946년 금호의 첫 택시를 몰고 아테라 타운 도심 서킷을 달려 보세요.<br>금호 아카이브 · 유·스퀘어 · 아테라 아파트 · 금호 타워 · 금호도서관 · 가치체계관을 지나요.<br>↑ 가속 · ↓ 후진 · ← → 핸들 · C 시점 · R 복귀</p>
 <button type="button" id="goTA">🏁 타임어택 (3바퀴)</button><button type="button" class="f" id="goFree">🌳 자유 주행</button><div id="mBest"></div></div></div>
 <script>/**
  * @license
@@ -4004,15 +4004,31 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     box(g, 50, 14, 30, st3, 0, 7, 0); box(g, 54, 1.4, 34, lam(0xd8d2c6), 0, 14.7, 0); for (let i = 0; i < 8; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.9, 11, 14), lam(0xfaf8f3)); c.position.set(-21 + i * 6, 5.5, 16.5); c.castShadow = true; g.add(c); }
     box(g, 50, 1, 4, lam(0xd8d2c6), 0, 11.5, 16.5); sign(g, label("금호도서관", "KUMHO LIBRARY · 헤리티지북", 22, 3.4, "#24311f", "#f0e6c8"), 22, 3.4, 0, 12.8, 18.6); box(g, 52, 0.6, 6, lam(0xd8d2c6), 0, 0.3, 17);
     solid(P, 54, 34); }
-  // 가치체계관: the Artera mark's chevron
-  { const P = place(0.76, -1, BAR + 30, 0, 34, 12), g = group(P), m1 = lam(0x1f3f8a), m2 = lam(0xe9e6df);
-    [-1, 1].forEach((sd) => { const b = box(g, 8, 34, 7, sd < 0 ? m1 : m2, sd * 8, 15, 0); b.rotation.z = sd * 0.42; });
-    box(g, 34, 1.2, 10, lam(0xc9c3b6), 0, 0.6, 0); sign(g, label("가치체계관", "THE KUMHO SPIRIT", 18, 3, "#1f3f8a", "#fff"), 18, 3, 0, 3.4, 5.2); solid(P, 34, 12); }
+  // 가치체계관: v753 — the ARTERA mark in navy, slowly turning on a round plinth (as by the value hall's door)
+  let MARK = null;
+  { const P = place(0.76, -1, BAR + 30, 0, 26, 26), g = group(P), VW = 20, VL = VW * 168 / 228, nb = VW * 0.193, na = VL * 0.31, sh = VL * 0.429, S = new THREE.Shape();
+    S.moveTo(-VW / 2, 0); S.lineTo(-nb, 0); S.lineTo(0, na); S.lineTo(nb, 0); S.lineTo(VW / 2, 0); S.lineTo(VW / 2, sh); S.lineTo(VW * 0.098, VL); S.lineTo(-VW * 0.098, VL); S.lineTo(-VW / 2, sh); S.closePath();
+    const pl = new THREE.Mesh(new THREE.CylinderGeometry(11, 11.5, 2.2, 48), lam(0x2b2e34)); pl.position.y = 1.1; pl.receiveShadow = true; g.add(pl);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(11.1, 11.1, 0.3, 48), new THREE.MeshLambertMaterial({ color: new THREE.Color(0xf26a1f).convertSRGBToLinear() })); cap.position.y = 2.3; g.add(cap);
+    MARK = new THREE.Group(); MARK.position.y = 2.45; g.add(MARK); const geo = new THREE.ExtrudeGeometry(S, { depth: 2.4, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.12, bevelSegments: 2 }); geo.translate(0, 0, -1.2);
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: new THREE.Color(0x24357a).convertSRGBToLinear(), roughness: 0.4, metalness: 0.15 })); m.castShadow = true; MARK.add(m);
+    sign(g, label("가치체계관", "THE KUMHO SPIRIT", 14, 2.4, "#1f3f8a", "#fff"), 14, 2.4, 0, 1.2, 11.6); solid(P, 24, 24); }
   // 소원분수: the fountain by the start straight, inside the loop
   { const P = place(0.965, 1, BAR + 18, 0, 18, 18), g = group(P), stn = lam(0xd9d4c8), wtr = new THREE.MeshLambertMaterial({ color: 0x5aa9e6, transparent: true, opacity: 0.85 });
     const c1 = new THREE.Mesh(new THREE.CylinderGeometry(8, 8.4, 1, 32), stn); c1.position.y = 0.5; g.add(c1); const w1 = new THREE.Mesh(new THREE.CylinderGeometry(7.4, 7.4, 0.2, 32), wtr); w1.position.y = 1.0; g.add(w1);
     const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1, 4, 16), stn); c2.position.y = 3; g.add(c2); const c3 = new THREE.Mesh(new THREE.CylinderGeometry(3, 2, 0.6, 24), stn); c3.position.y = 5; g.add(c3); const c4 = new THREE.Mesh(new THREE.SphereGeometry(1.4, 16, 10), wtr); c4.position.y = 6; g.add(c4);
     solid(P, 18, 18); }
+  // v753: flags along the course — the 80th anniversary, and wishes for the leap ahead
+  const FLAGS = [];
+  { const MSG = ["금호 80주년을 축하합니다!", "금호의 도약을 기원하며~!", "택시 두 대에서 시작한 80년의 길", "새로운 100년의 시작~!", "1946 → 2026, 함께 달려온 80년", "다시, 힘차게 달리는 금호!", "고객과 함께한 80년, 고맙습니다", "더 높이, 더 멀리, 금호!", "금호건설 60주년(2027)을 향하여!", "아테라 타운에서 함께 달려요!"];
+    const COL = [["#c8102e", "#fff"], ["#f26a1f", "#fff"], ["#1f2a5c", "#ffd23f"], ["#ffd23f", "#1f2a5c"], ["#ffffff", "#c8102e"]];
+    const pm = std(0xd9dde2, 0.4, 0.7), FW = 8, FH = 3.4;
+    [0.035, 0.13, 0.205, 0.33, 0.395, 0.505, 0.575, 0.695, 0.8, 0.875].forEach((u, i) => { const side = i % 2 ? 1 : -1, P = place(u, side, BAR - 2.2, 0, 1, 1), g = group(P), [bg, fg] = COL[i % COL.length];
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 10, 10), pm); pole.position.set(-FW / 2, 5, 0); pole.castShadow = true; g.add(pole);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), lam(0xffd23f)); ball.position.set(-FW / 2, 10.1, 0); g.add(ball);
+      const t = tex(1024, 435, (q, w, h) => { q.fillStyle = bg; q.fillRect(0, 0, w, h); q.fillStyle = fg; q.fillRect(0, 0, w, 16); q.fillRect(0, h - 16, w, 16); q.textAlign = "center"; q.textBaseline = "middle"; fitText(q, MSG[i], w / 2, h * 0.52, w * 0.9, 120, 900); });
+      const geo = new THREE.PlaneGeometry(FW, FH, 16, 4), fl = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, toneMapped: false })); fl.position.set(0, 10 - FH / 2 - 0.2, 0); g.add(fl);
+      const base = Float32Array.from(geo.attributes.position.array); FLAGS.push({ geo, base, ph: i * 1.3 }); }); }
   // billboards along the straights
   const BB = [["금호그룹 창립 80주년", "1946 — 2026", "#c8102e"], ["금호건설 창립 60주년", "1967 — 2027", "#1d2a5a"], ["ARTERA", "아테라 · 금호건설", "#1f3f8a"], ["금호고속", "KUMHO EXPRESS", "#d8262c"], ["창업택시 1946", "택시 두 대로 시작한 금호", "#2a2a2a"], ["금호 아카이브", "금호 80년의 기록", "#14161a"]];
   [0.09, 0.27, 0.46, 0.6, 0.83, 0.92].forEach((u, i) => { const [a, b, c] = BB[i % BB.length], P = place(u, i % 2 ? 1 : -1, BAR + 3, 0, 13, 2), g = group(P); [-4.5, 4.5].forEach((x) => box(g, 0.35, 5, 0.35, std(0x777d85, 0.5, 0.6), x, 2.5, -0.3)); box(g, 12.4, 4.4, 0.4, lam(0x2a2d33), 0, 5.6, -0.25); sign(g, label(a, b, 12, 4, c, "#fff"), 12, 4, 0, 5.6, -0.04); solid(P, 13, 2); });
@@ -4103,6 +4119,9 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     // number roundels on the front doors
     const rt = tex(256, 256, (q, w, h) => { q.fillStyle = "#f4f1ea"; q.beginPath(); q.arc(128, 128, 120, 0, 7); q.fill(); q.lineWidth = 12; q.strokeStyle = "#f26a1f"; q.stroke(); q.fillStyle = "#16181c"; q.font = "900 130px Arial, sans-serif"; q.textAlign = "center"; q.textBaseline = "middle"; q.fillText("80", 128, 136); });
     [1, -1].forEach((sd) => { const zc = z0 + L * 0.52, yc = bb.min.y + (y1 - bb.min.y) * 0.42, h = hitSide(sd, yc, zc); if (!h) return; const d = new THREE.Mesh(new THREE.CircleGeometry(0.34, 32), new THREE.MeshStandardMaterial({ map: rt, roughness: 0.4, transparent: true, polygonOffset: true, polygonOffsetFactor: -4 })); d.position.set(h.x + sd * 0.02, yc, zc); d.rotation.y = sd * Math.PI / 2; BODY.add(d); });
+    { /* v754: the same roundel on the boot, square to the body where it is hit */ const yc = bb.min.y + (y1 - bb.min.y) * 0.5; rc.set(V(0, yc, z0 - 1.5), new THREE.Vector3(0, 0, 1).transformDirection(BODY.matrixWorld)); const h = rc.intersectObjects(meshes, false)[0];
+      if (h) { const pt = h.point.clone().applyMatrix4(inv), nm = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld).transformDirection(inv) : new THREE.Vector3(0, 0, -1); if (nm.z > -0.2) nm.set(0, 0.3, -1).normalize();
+        const d = new THREE.Mesh(new THREE.CircleGeometry(0.3, 32), new THREE.MeshStandardMaterial({ map: rt, roughness: 0.4, transparent: true, polygonOffset: true, polygonOffsetFactor: -6 })); d.position.copy(pt).addScaledVector(nm, 0.03); d.lookAt(d.position.clone().add(nm)); BODY.add(d); } }
     const carbon = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.45, metalness: 0.4 }), rd = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xf26a1f).convertSRGBToLinear(), roughness: 0.45, metalness: 0.1 });
     const add = (w, h, d, mt, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt); m.position.set(x, y, z); m.castShadow = true; BODY.add(m); return m; };
     // front splitter and side skirts
@@ -4115,7 +4134,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   try { G.best = +localStorage.getItem("kumhoGP3") || null; G.bestLap = +localStorage.getItem("kumhoGPlap") || null; } catch (e) {}
   const LAPS = 3, VMAX = 38, K = {};
   function startPos() { const k = NS - 14, p = PT[k], t = TG[k]; G.x = p.x + NR[k].x * 2.5; G.z = p.z + NR[k].z * 2.5; G.h = Math.atan2(t.x, t.z); G.vx = G.vz = 0; G.st = 0; G.i = k; lastI = k; G.lap = 0; G.cpHit = [false, false, false]; G.laps = []; G.wrong = 0; }
-  const KM = { KeyW: "f", KeyA: "l", KeyD: "r", ArrowUp: "f", ArrowLeft: "l", ArrowRight: "r" };
+  const KM = { KeyW: "f", KeyA: "l", KeyD: "r", KeyS: "b", ArrowUp: "f", ArrowLeft: "l", ArrowRight: "r", ArrowDown: "b" };   /* v753: ↓ backs up */
   addEventListener("keydown", (e) => { if (e.code === "KeyC" || e.code === "KeyV") { G.view = (G.view + 1) % 2; return; } if (e.code === "KeyR" && G.mode) { reset(); return; } const k = KM[e.code]; if (!k) return; K[k] = 1; e.preventDefault(); audioOn(); });
   addEventListener("keyup", (e) => { const k = KM[e.code]; if (k) K[k] = 0; });
   document.querySelectorAll("[data-k]").forEach((b) => { const k = b.dataset.k, on = (e) => { e.preventDefault(); K[k] = 1; b.classList.add("on"); audioOn(); }, off = (e) => { e.preventDefault(); K[k] = 0; b.classList.remove("on"); };
@@ -4142,8 +4161,18 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     else { G.lock = false; G.run = false; pop("🌳 자유 주행 · 마음껏 달려 보세요", 1800); } }
   $("goTA").onclick = () => start("ta"); $("goFree").onclick = () => start("free");
 
+  function confetti() {   /* v753: the finish: a shower of paper petals over the screen */
+    let cv = $("confetti"); if (!cv) { cv = document.createElement("canvas"); cv.id = "confetti"; cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40"; document.body.appendChild(cv); }
+    const g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1), W0 = innerWidth, H0 = innerHeight; cv.width = W0 * dpr; cv.height = H0 * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const C = ["#ffd23f", "#f26a1f", "#c8102e", "#ffffff", "#4fd1ff", "#8be08b", "#ff8ad8"], N = Math.min(380, Math.round(W0 * H0 / 3200)), ps = [];
+    for (let i = 0; i < N; i++) ps.push({ x: Math.random() * W0, y: -20 - Math.random() * H0 * 0.6 + (i < N / 3 ? H0 * 0.45 * Math.random() : 0), vx: (Math.random() - 0.5) * 60, vy: 90 + Math.random() * 140, s: 6 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - 0.5) * 9, c: C[i % C.length], w: Math.random() * 6, round: Math.random() < 0.3 });
+    const t0 = performance.now(); let last = t0;
+    const step = (now) => { const dt = Math.min(0.05, (now - last) / 1000), age = (now - t0) / 1000; last = now; g.clearRect(0, 0, W0, H0); g.globalAlpha = age > 4.5 ? Math.max(0, 1 - (age - 4.5) / 1.2) : 1;
+      ps.forEach((p) => { p.x += (p.vx + Math.sin(age * 3 + p.w) * 40) * dt; p.y += p.vy * dt; p.r += p.vr * dt; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; if (p.round) { g.beginPath(); g.arc(0, 0, p.s * 0.45, 0, 7); g.fill(); } else g.fillRect(-p.s / 2, -p.s * 0.3 * Math.abs(Math.cos(p.r * 1.7)) - 1, p.s, p.s * 0.6 * Math.abs(Math.cos(p.r * 1.7)) + 2); g.restore(); });
+      if (age < 5.7) requestAnimationFrame(step); else g.clearRect(0, 0, W0, H0); };
+    requestAnimationFrame(step); }
   function finishRace(now) { G.run = false; const t = (now - G.t0) / 1000, nb = !G.best || t < G.best, bl = Math.min(...G.laps); if (nb) G.best = t; if (!G.bestLap || bl < G.bestLap) G.bestLap = bl; try { localStorage.setItem("kumhoGP3", String(G.best)); localStorage.setItem("kumhoGPlap", String(G.bestLap)); } catch (e) {}
-    pop(`🏁 완주! ${fmt(t)}<small>${nb ? "🏆 최고 기록!" : "최고 " + fmt(G.best)} · 베스트 랩 ${fmt(bl)}</small>`, 3000); beep(660, 1320, 0.5, 0.12);
+    pop(`🎉 완주를 축하합니다! ${fmt(t)}<small>금호의 새로운 100년을 향해 · ${nb ? "🏆 최고 기록!" : "최고 " + fmt(G.best)} · 베스트 랩 ${fmt(bl)}</small>`, 4200); beep(660, 1320, 0.5, 0.12); confetti();
     setTimeout(() => { if (window.KR && KR.panel) { try { KR.panel("taxi", Math.round(t * 100) / 100, { title: "3바퀴", again: () => start("ta"), close: menu }); return; } catch (e) {} } menu(); }, 2600); }   /* the record goes on the town's ranking (1등 40점) */
 
   // minimap
@@ -4167,7 +4196,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     G.hold = steer && Math.abs(vf) > 16 ? (G.hold || 0) + dt : 0; if (G.hold > 1.15 && !G.slide) { G.slide = 0.9; pop("💨 슬립! 핸들을 잠깐 놓으세요", 1100); beep(900, 300, 0.35, 0.07); } if (G.slide) { G.slide = steer ? Math.max(G.slide, 0.25) : G.slide - dt; if (G.slide <= 0) G.slide = 0; }   /* holding the wheel over too long at speed: the tyres let go */
     if (G.lock || !G.mode) { vf *= Math.max(0, 1 - dt * 3); }
     else { const top = grass ? 14 : VMAX + (kerb ? 5 : 0);
-      if (up) vf += (vf < 0 ? 26 : 13 * (kerb ? 1.4 : 1) * Math.max(0, 1 - vf / top) + (vf > top ? -(vf - top) * 2 : 0)) * dt; else if (dn) vf -= (vf > 0.5 ? 30 : 8) * dt; else vf -= Math.sign(vf) * Math.min(Math.abs(vf), (grass ? 7 : 4.5) * dt);
+      if (up) vf += (vf < 0 ? 26 : 13 * (kerb ? 1.4 : 1) * Math.max(0, 1 - vf / top) + (vf > top ? -(vf - top) * 2 : 0)) * dt; else if (dn) vf = Math.max(-10, vf - (vf > 0.5 ? 30 : 9) * dt); else vf -= Math.sign(vf) * Math.min(Math.abs(vf), (grass ? 7 : 4.5) * dt);
       if (grass && vf > top) vf -= (vf - top) * dt * 2.2; vf = Math.max(-10, Math.min(VMAX + 6, vf)); if (G.slide) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 5 * dt); if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 9 * dt); }
     G.st += (steer - G.st) * Math.min(1, dt * (Math.abs(steer) > 0 ? 5 : 8)); const sp = Math.abs(vf), turnK = (1.85 - 1.05 * Math.min(1, sp / VMAX)) * Math.min(1, sp / 5) * Math.sign(vf || 1);
     G.h += G.st * turnK * dt * (hb ? 1.35 : G.slide ? 1.45 : 1);
@@ -4188,9 +4217,9 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     // camera
     const hx = Math.sin(G.h), hz = Math.cos(G.h);
     if (G.view === 1) { camera.position.set(G.x + hx * 0.55, 1.95, G.z + hz * 0.55); camL.set(G.x + hx * 40, -1.2, G.z + hz * 40); camera.lookAt(camL); }   /* from the driver's seat, over the long black bonnet */
-    else { if (G.ch == null) G.ch = G.h; let dh = G.h - G.ch; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); G.ch += dh * Math.min(1, dt * 5); const cx = Math.sin(G.ch), cz = Math.cos(G.ch), back = 8.2 + Math.min(sp, VMAX) * 0.025;   /* v752: the camera rides at a fixed distance (its heading eased, not its position), so at speed the car sits just a little further ahead than at rest */
+    else { if (G.ch == null) G.ch = G.h; let dh = G.h - G.ch; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); G.ch += dh * Math.min(1, dt * 5); const cx = Math.sin(G.ch), cz = Math.cos(G.ch), back = 8.2 + Math.min(sp, VMAX) * 0.008;   /* v752: the camera rides at a fixed distance (its heading eased, not its position), so at speed the car sits just a little further ahead than at rest */
       camera.position.set(G.x - cx * back, 3.1 + sp * 0.008, G.z - cz * back); camL.set(G.x + cx * 6, 1.25, G.z + cz * 6); camera.lookAt(camL); }
-    { const fv = (innerWidth / innerHeight < 0.8 ? 72 : 60) + Math.min(14, sp * 0.33); if (Math.abs(camera.fov - fv) > 0.05) { camera.fov += (fv - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); } }
+    { const fv = (innerWidth / innerHeight < 0.8 ? 72 : 60) + Math.min(3, sp * 0.08);   /* v753: barely widens at speed, so the car keeps its size */ if (Math.abs(camera.fov - fv) > 0.05) { camera.fov += (fv - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); } }
     sun.position.copy(CAR.position).addScaledVector(SUNDIR, 120); sun.target.position.copy(CAR.position); scene.userData.sky.position.copy(camera.position);
     // sound
     if (eng && AC) { const r = 0.35 + Math.min(1, sp / VMAX), gear = (sp % 11) / 11; eng.o.frequency.setTargetAtTime(48 + r * 70 + gear * 40, AC.currentTime, 0.05); eng.o2.frequency.setTargetAtTime(24 + r * 35 + gear * 20, AC.currentTime, 0.05); eng.f.frequency.setTargetAtTime(380 + r * 900, AC.currentTime, 0.08); eng.g.gain.setTargetAtTime(G.snd && G.mode ? 0.035 + (up ? 0.03 : 0) : 0, AC.currentTime, 0.1); }
@@ -4200,6 +4229,8 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     else $("hud").innerHTML = G.mode === "free" ? '<span class="b">🌳 자유 주행</span>' : "";
     runStep(dt, G.i / NS, vf);
     MIX.forEach((mx) => mx.update(dt));
+    if (MARK) MARK.rotation.y += dt * 0.45;
+    { const tt = now / 1000; FLAGS.forEach((f) => { const a = f.geo.attributes.position, b = f.base; for (let k = 0; k < a.count; k++) { const x = b[k * 3] + 4, w = x / 8; a.array[k * 3 + 2] = Math.sin(tt * 3.2 + f.ph - x * 0.7) * 0.45 * w; a.array[k * 3 + 1] = b[k * 3 + 1] - 0.25 * w * w; } a.needsUpdate = true; }); }
     if ((mmT += dt) > 0.08) { mmT = 0; drawMini(); }
     if (window.__ov) { camera.position.set(...window.__ov.p); camera.lookAt(...window.__ov.l); scene.fog.far = 4000; }
     renderer.render(scene, camera); }
