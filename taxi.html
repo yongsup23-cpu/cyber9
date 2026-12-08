@@ -35,7 +35,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1220;font-family:"N
 #menu button{display:block;width:100%;margin:8px 0;padding:14px;border:0;border-radius:14px;font:800 17px/1.2 inherit;font-family:inherit;cursor:pointer;color:#fff;background:#c8102e}
 #menu button.f{background:#1d2a5a}#mBest{font-size:13px;color:#8a6a2a;margin-top:6px}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}
-</style>
+#menu button:disabled{opacity:.45;cursor:wait}</style>
 <script src="kr.js?v=26"></script>
 </head>
 <body>
@@ -46,7 +46,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1220;font-family:"N
 <div id="pad"><div class="g" style="align-items:flex-end"><button type="button" class="gas" data-k="f">▲<br>가속</button><button type="button" class="brk" data-k="b">▼<br>후진</button></div><div class="g"><button type="button" data-k="l">◀</button><button type="button" data-k="r">▶</button></div></div>
 <div id="menu"><div class="c"><div class="k">ARTERA TOWN GRAND PRIX</div><h1>🚕 창업택시 그랑프리</h1>
 <p>1946년 금호의 첫 택시를 몰고 아테라 타운 도심 서킷을 달려 보세요.<br>금호 아카이브 · 유·스퀘어 · 아테라 아파트 · 금호 타워 · 금호도서관 · 가치체계관을 지나요.<br>↑ 가속 · ↓ 후진 · ← → 핸들 · C 시점 · R 복귀</p>
-<button type="button" id="goTA">🏁 타임어택 (3바퀴)</button><button type="button" class="f" id="goFree">🌳 자유 주행</button><div id="mBest"></div></div></div>
+<div id="mLoad" style="margin:6px 0 10px;font-weight:700;color:#f2b33d">⏳ 서킷을 준비하는 중… 잠시만요</div><button type="button" id="goTA" disabled>🏁 타임어택 (3바퀴)</button><button type="button" class="f" id="goFree" disabled>🌳 자유 주행</button><div id="mBest"></div></div></div>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -3897,7 +3897,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const FONT = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
   const cv = $("stage"), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: "high-performance" });
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IOS ? 1.5 : 2)); renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IOS || matchMedia("(pointer: coarse)").matches ? 1.5 : 2));   /* v769: phones draw at 1.5× at most */ renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xcfe0ea, 140, 760);
   const camera = new THREE.PerspectiveCamera(62, 1, 0.3, 2400);
@@ -4214,7 +4214,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     if (mode === "ta") { G.lock = true; const L = scene.userData.lights; let n = 0; L.forEach((l) => l.material.color.set(0x331010));
       const step = () => { if (n < 5) { L[n].material.color.set(0xff2020); beep(520, 520, 0.18, 0.08); n++; setTimeout(step, 650); } else { setTimeout(() => { L.forEach((l) => l.material.color.set(0x22ff55)); beep(1040, 1040, 0.4, 0.1); G.lock = false; G.run = true; G.t0 = G.lapT = performance.now(); pop("GO!", 900); }, 500 + Math.random() * 600); } }; step(); }
     else { G.lock = false; G.run = false; pop("🌳 자유 주행 · 마음껏 달려 보세요", 1800); } }
-  $("goTA").onclick = () => start("ta"); $("goFree").onclick = () => start("free");
+  $("goTA").onclick = () => { if (!$("goTA").disabled) start("ta"); }; $("goFree").onclick = () => { if (!$("goFree").disabled) start("free"); };
 
   function confetti() {   /* v753: the finish: a shower of paper petals over the screen */
     let cv = $("confetti"); if (!cv) { cv = document.createElement("canvas"); cv.id = "confetti"; cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40"; document.body.appendChild(cv); }
@@ -4241,7 +4241,9 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   // ---- the loop ----
   const ck = new THREE.Clock(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), camP = new THREE.Vector3(), camL = new THREE.Vector3();
   let mmT = 0;
-  function frame() { requestAnimationFrame(frame); const dt = Math.min(0.05, ck.getDelta()), now = performance.now(); if (document.hidden) return;
+  let FC = 0; function frame() { requestAnimationFrame(frame); const dt = Math.min(0.05, ck.getDelta()), now = performance.now(); if (document.hidden) return; FC++;
+    if (FC === 3) { ["goTA", "goFree"].forEach((id) => { $(id).disabled = false; }); const ml = $("mLoad"); if (ml) ml.remove(); }   /* v769: the start buttons wake once the circuit has drawn (its shaders built), so a tap is never lost */
+    if (!$("menu").hidden && FC > 3 && (FC & 1)) return;   /* behind the menu, every other frame: taps answer at once */
     const fx = Math.sin(G.h), fz = Math.cos(G.h), lx = Math.cos(G.h), lz = -Math.sin(G.h);   /* forward, and to the left */
     let vf = G.vx * fx + G.vz * fz, vl = G.vx * lx + G.vz * lz;
     const nb = near(G.x, G.z, lastI); lastI = nb.i; G.i = nb.i; const off = Math.abs(nb.lat) > W / 2 + 0.6, grass = Math.abs(nb.lat) > W / 2 + 1.6;
