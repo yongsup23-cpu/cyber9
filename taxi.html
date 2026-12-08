@@ -35,10 +35,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1220;font-family:"N
 #menu button{display:block;width:100%;margin:8px 0;padding:14px;border:0;border-radius:14px;font:800 17px/1.2 inherit;font-family:inherit;cursor:pointer;color:#fff;background:#c8102e}
 #menu button.f{background:#1d2a5a}#mBest{font-size:13px;color:#8a6a2a;margin-top:6px}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}
-#menu button:disabled{opacity:.45;cursor:wait}</style>
+#menu button:disabled{opacity:.45;cursor:wait}#ldr{position:fixed;inset:0;z-index:60;word-break:keep-all;background:radial-gradient(120% 90% at 50% 30%,#1d2a5a,#070a1c 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;font:700 18px/1.5 "Noto Sans KR",system-ui,sans-serif;text-align:center;padding:24px;transition:opacity .45s}
+#ldr.done{opacity:0;pointer-events:none}
+#ldr .wh{width:92px;height:92px;border-radius:50%;border:10px solid #2b2f36;border-top-color:#f26a1f;border-right-color:#f2c14e;animation:ldrSpin .9s linear infinite;box-shadow:0 0 0 6px #11141a inset}
+#ldr .bar{width:min(280px,70vw);height:8px;border-radius:8px;background:#ffffff22;overflow:hidden}
+#ldr .bar i{display:block;width:40%;height:100%;border-radius:8px;background:linear-gradient(90deg,#f26a1f,#f2c14e);animation:ldrBar 1.3s ease-in-out infinite}
+#ldr .t1{font-size:22px;letter-spacing:.02em}#ldr .t2{font-size:14px;font-weight:500;color:#c9cce0}
+#ldr button{margin-top:6px;padding:10px 22px;border-radius:12px;border:0;background:#f26a1f;color:#fff;font:800 16px "Noto Sans KR",sans-serif}
+@keyframes ldrSpin{to{transform:rotate(360deg)}}@keyframes ldrBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+</style>
 <script src="kr.js?v=26"></script>
 </head>
 <body>
+<div id="ldr"><div class="wh"></div><div class="t1">🏁 금호 그랑프리 서킷을 준비하는 중…</div><div class="bar"><i></i></div><div class="t2" id="ldrT">처음 접속할 때는 잠시 시간이 걸려요. 준비가 끝나면 자동으로 시작 화면이 열려요.</div></div>
+<script>/* v775: a loading screen from the very first paint; if building takes too long or fails, say so and offer a reload */
+(function () { var L = function () { return document.getElementById("ldr"); }; var stuck = function (msg) { var l = L(); if (!l || l.classList.contains("done")) return; var t = document.getElementById("ldrT"); t.innerHTML = msg + '<br><button type="button" onclick="location.reload()">↻ 다시 불러오기</button>'; };
+  setTimeout(function () { stuck("생각보다 오래 걸리고 있어요. 조금만 더 기다리거나 다시 불러와 주세요."); }, 20000);
+  window.addEventListener("error", function () { stuck("서킷을 불러오다 문제가 생겼어요."); }); })();</script>
 <canvas id="stage"></canvas>
 <div id="top"><button type="button" id="exitBtn">← 아테라 타운</button><button type="button" id="mBtn">메뉴</button><button type="button" id="vBtn">🎥 시점</button><button type="button" id="rBtn">↺ 복귀</button><button type="button" id="sBtn">🔊</button></div>
 <canvas id="mini" width="160" height="160"></canvas>
@@ -4247,7 +4260,7 @@ window.__GAME = function () {
   const ck = new THREE.Clock(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), camP = new THREE.Vector3(), camL = new THREE.Vector3();
   let mmT = 0;
   let FC = 0; function frame() { requestAnimationFrame(frame); const dt = Math.min(0.05, ck.getDelta()), now = performance.now(); if (document.hidden) return; FC++;
-    if (FC === 3) { ["goTA", "goFree"].forEach((id) => { $(id).disabled = false; }); const ml = $("mLoad"); if (ml) ml.remove(); }   /* v769: the start buttons wake once the circuit has drawn (its shaders built), so a tap is never lost */
+    if (FC === 3) { ["goTA", "goFree"].forEach((id) => { $(id).disabled = false; }); const ml = $("mLoad"); if (ml) ml.remove(); const ld = $("ldr"); if (ld) { ld.classList.add("done"); setTimeout(() => ld.remove(), 600); } }   /* v769: the start buttons wake once the circuit has drawn (its shaders built), so a tap is never lost */
     if (!$("menu").hidden && FC > 3 && (FC & 1)) return;   /* behind the menu, every other frame: taps answer at once */
     const fx = Math.sin(G.h), fz = Math.cos(G.h), lx = Math.cos(G.h), lz = -Math.sin(G.h);   /* forward, and to the left */
     let vf = G.vx * fx + G.vz * fz, vl = G.vx * lx + G.vz * lz;
