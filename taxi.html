@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1220;font-family:"N
 <div id="fade"></div><div id="hud"></div><div id="spd"></div><div id="pop"></div>
 <div id="pad"><div class="g" style="align-items:flex-end"><button type="button" class="gas" data-k="f">▲<br>가속</button><button type="button" class="brk" data-k="b">▼<br>후진</button></div><div class="g"><button type="button" data-k="l">◀</button><button type="button" data-k="r">▶</button></div></div>
 <div id="menu"><div class="c"><div class="k">ARTERA TOWN GRAND PRIX</div><h1>🚕 창업택시 그랑프리</h1>
-<p>1946년 금호의 첫 택시를 몰고 아테라 타운 도심 서킷을 달려 보세요.<br>금호 아카이브 · 유·스퀘어 · 아테라 아파트 · 금호 타워 · 금호도서관 · 가치체계관을 지나요.<br>↑ 가속 · ↓ 후진 · ← → 핸들 · C 시점 · R 복귀</p>
+<p>1946년 금호의 첫 택시를 몰고 아테라 타운 도심 서킷을 달려 보세요.<br>↑ 가속 · ↓ 후진 · ← → 핸들 · C 시점 · R 복귀</p>
 <div id="mLoad" style="margin:6px 0 10px;font-weight:700;color:#f2b33d">⏳ 서킷을 준비하는 중… 잠시만요</div><button type="button" id="goTA" disabled>🏁 타임어택 (3바퀴)</button><button type="button" class="f" id="goFree" disabled>🌳 자유 주행</button><div id="mBest"></div></div></div>
 <script>/**
  * @license
@@ -3920,7 +3920,8 @@ window.__GAME = function () {
   const SUNDIR = new THREE.Vector3(-0.45, 0.8, 0.35).normalize();
 
   // ---- the circuit: a closed curve, 14 m of asphalt, kerbs, a strip of grass, then the barriers ----
-  const CP = [[0, 0], [200, 0], [260, -20], [300, 10], [290, 70], [330, 120], [420, 110], [470, 160], [440, 240], [360, 250], [320, 300], [360, 370], [300, 440], [200, 420], [160, 360], [90, 380], [40, 450], [-60, 440], [-90, 370], [-40, 320], [-90, 260], [-190, 280], [-260, 220], [-240, 140], [-300, 90], [-260, 30], [-150, 10]];   /* v740: a twistier lap — esses, a chicane, hairpins — after the start straight in front of the archive */
+  const CP = [[0, 0], [185, 0], [255, 0], [298, 35], [315, 88], [350, 120], [420, 110],   /* v771: the first corner opened out (radius 21 m → 42 m) */
+    [470, 160], [440, 240], [360, 250], [320, 300], [360, 370], [300, 440], [200, 420], [160, 360], [90, 380], [40, 450], [-60, 440], [-90, 370], [-40, 320], [-90, 260], [-190, 280], [-260, 220], [-240, 140], [-300, 90], [-260, 30], [-150, 10]];   /* v740: a twistier lap — esses, a chicane, hairpins — after the start straight in front of the archive */
   const curve = new THREE.CatmullRomCurve3(CP.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, "centripetal", 0.5); curve.arcLengthDivisions = 4000;
   const LEN = curve.getLength(), NS = 2400, W = 14, RUN = 9, BAR = W / 2 + RUN;   /* half-widths: road 7 m, the barrier 16 m out */
   const PT = [], TG = [], NR = [], S = [];
@@ -3951,7 +3952,9 @@ window.__GAME = function () {
     /* v760: no rubber painted in: the tyre marks are laid separately, only where the bends are deep */
     g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(0, 0, w, 3); g.fillRect(0, h / 2 - 2, w, 4); }, true);
   const BEND = new Int8Array(NS); for (let k = 0; k < NS; k++) { let m = 0, sg = 0; for (let j = -30; j <= 30; j += 6) { const q = (k + j + NS) % NS, c = Math.abs(curvAt(q)); if (c > m) { m = c; sg = TG[(q + 6) % NS].dot(NR[(q - 6 + NS) % NS]) > 0 ? 1 : -1; } } BEND[k] = m > 0.07 ? sg : 0; }   /* v745: +1 a left-hand bend, -1 a right-hander */
-  [[W / 2, W / 2 + 1.4, 1], [-W / 2 - 1.4, -W / 2, -1]].forEach(([a, b, sd]) => ribbon(a, b, 0.07, new THREE.MeshLambertMaterial({ map: kerbT }), 4, (k) => BEND[k] === sd));   /* v745: red-white kerbs only on the inside of each bend, the side it turns to */
+  [[W / 2, W / 2 + 1.4, 1], [-W / 2 - 1.4, -W / 2, -1]].forEach(([a, b, sd]) => ribbon(a, b, 0.07, new THREE.MeshLambertMaterial({ map: kerbT }), 4, (k) => BEND[k] === sd));
+  const DEEP = new Uint8Array(NS); for (let k = 0; k < NS; k++) { let m = 0; for (let j = -30; j <= 30; j++) m = Math.max(m, KAP[(k + j + NS) % NS]); DEEP[k] = m > 0.03 ? 1 : 0; }
+  [[W / 2 + 1.4, W / 2 + 2.8, 1], [-W / 2 - 2.8, -W / 2 - 1.4, -1]].forEach(([a, b, sd]) => ribbon(a, b, 0.07, new THREE.MeshLambertMaterial({ map: kerbT }), 4, (k) => BEND[k] === sd && DEEP[k]));   /* v771: through the deep bends the kerb runs twice as wide */   /* v745: red-white kerbs only on the inside of each bend, the side it turns to */
   { /* v760: tyre marks — only through the deep bends, on the inside kerb and the edge of the road beside it; long streaks that start and stop, some short, some running on */
     const mk = tex(256, 2048, (g, w, h) => { g.clearRect(0, 0, w, h); const R = Math.random;
       for (let n = 0; n < 13; n++) { let y = R() * h; const L = 160 + R() * 1100, x0 = 20 + R() * (w - 60), wd = 10 + R() * 18, dx = (R() - 0.5) * 70, a = 0.38 + R() * 0.32;
@@ -4250,7 +4253,7 @@ window.__GAME = function () {
     let vf = G.vx * fx + G.vz * fz, vl = G.vx * lx + G.vz * lz;
     const nb = near(G.x, G.z, lastI); lastI = nb.i; G.i = nb.i; const off = Math.abs(nb.lat) > W / 2 + 0.6, grass = Math.abs(nb.lat) > W / 2 + 1.6;
     const sp0 = () => Math.abs(vf); const up = K.f, dn = K.b, steer = (K.l ? 1 : 0) - (K.r ? 1 : 0), hb = !!K.hb;
-    const kerb = BEND[G.i] && BEND[G.i] === Math.sign(nb.lat) && Math.abs(nb.lat) > W / 2 - 0.8 && Math.abs(nb.lat) < W / 2 + 1.9;   /* v740: riding the red-white kerb through a bend: a little faster */
+    const kerb = BEND[G.i] && BEND[G.i] === Math.sign(nb.lat) && Math.abs(nb.lat) > W / 2 - 0.8 && Math.abs(nb.lat) < W / 2 + (DEEP[G.i] ? 3.3 : 1.9);   /* v740: riding the red-white kerb through a bend: a little faster */
     if (kerb && !G.kerb && G.run !== undefined && sp0() > 12) { pop("⚡ 연석 부스트", 700); beep(500, 900, 0.12, 0.05); } G.kerb = kerb;
     G.hold = steer && Math.abs(vf) > 16 ? (G.hold || 0) + dt : 0; if (G.hold > 1.15 && !G.slide) { G.slide = 0.9; pop("💨 슬립! 핸들을 잠깐 놓으세요", 1100); beep(900, 300, 0.35, 0.07); } if (G.slide) { G.slide = steer ? Math.max(G.slide, 0.25) : G.slide - dt; if (G.slide <= 0) G.slide = 0; }   /* holding the wheel over too long at speed: the tyres let go */
     if (G.lock || !G.mode) { vf *= Math.max(0, 1 - dt * 3); }
