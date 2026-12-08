@@ -3889,6 +3889,8 @@ else (typeof self !== 'undefined' ? self : this).MeshoptDecoder = MeshoptDecoder
 window.MeshoptDecoder=MeshoptDecoder;</script>
 
 <script>
+/* v770: the circuit is built only after the menu (with its 준비 중 note) has been painted */
+window.__GAME = function () {
 /* 아테라 타운 그랑프리 — the founding taxi (1946) round a forest circuit lined with the town's buildings
    (금호 아카이브, 유·스퀘어, 금호도서관, 가치체계관, 아테라 아파트, 금호 타워). Chase camera or bonnet view; a 3-lap time attack, or free driving. */
 (function () {
@@ -4300,6 +4302,8 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   window.__G = G; window.__RN = RN; window.__S = solids; window.__T = { PT, TG, NS, setI: (k) => { lastI = k; } };
 })();
 
+};
+requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(window.__GAME, 30)));
 </script>
 </body>
 </html>
