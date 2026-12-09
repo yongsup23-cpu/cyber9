@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8">
-<script>/* found items (헤리티지북 · 쉬운 책 · 공원 안내도) last only while moving between the site's own pages: a reload or a fresh visit starts from the beginning */
+<script>/* found items (헤리티지북 · 쉽게 보는 금호 · 공원 안내도) last only while moving between the site's own pages: a reload or a fresh visit starts from the beginning */
 (function () { try { var h = +sessionStorage.getItem("kumhoHop") || 0; sessionStorage.removeItem("kumhoHop"); var nv = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null, reload = nv ? nv.type === "reload" : !!(performance.navigation && performance.navigation.type === 1), inSite = !!document.referrer && document.referrer.indexOf(location.origin) === 0;
   var carry = null; try { carry = JSON.parse(sessionStorage.getItem("kumhoItemsCarry") || "null"); } catch (e) {}
   if (!(inSite || Date.now() - h < 120000) && !reload) ["kumhoHeritageGot", "kumhoEasyGot", "kumhoMapGot", "kumhoGuideGot", "kumhoTicket", "kumhoBusGot", "kumhoTaxiGot", "kumhoHoopDone", "kumhoCoinDone", "kumhoAirGot", "kumhoCgGot"].concat(["kumhoPz"]).forEach(function (k) { sessionStorage.removeItem(k); });
@@ -4263,7 +4263,7 @@ body #mapBtn[hidden],body #hbBtn[hidden],body #ezBtn[hidden],body #bookBtn[hidde
 @media (min-width:900px){body #mapBtn,body #hbBtn,body #ezBtn,body #bookBtn,body #easyBtn,body #guideBtn,body #invMap,body #invHb,body #invEz,body #invBus{right:24px!important}}body #invBus{--ico:url(assets/items/minibus.png)}body #invMap{--ico:url(assets/items/map.png)}body #invHb{--ico:url(assets/items/heritage.png)}body #invEz{--ico:url(assets/items/easy.png)}body #invTk{--ico:url(assets/items/ticket.png)}
 .invView{position:fixed;inset:0;z-index:100600;background:rgba(14,12,10,.95);display:flex;flex-direction:column}.invView[hidden]{display:none}.invView .bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;color:#efe4cf}.invView .bar .pg{font-size:13px;color:#c9a86a;margin-left:8px}.invView button{background:rgba(40,36,30,.9);color:#f2e7d2;border:1px solid rgba(201,168,106,.6);border-radius:999px;padding:8px 16px;font:600 14px/1.2 system-ui,sans-serif;cursor:pointer}.invView .st{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 12px}.invView .st img{max-width:100%;max-height:100%;border-radius:8px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6)}.invView .nav{display:flex;justify-content:center;gap:16px;padding:12px}.invView .x{position:absolute;top:12px;right:12px;z-index:2}
 </style>
-<script>(function () { const IDS = ["mapBtn", "invMap", "hbBtn", "bookBtn", "invHb", "ezBtn", "easyBtn", "invEz", "guideBtn", "invTk", "invBus"], CAP = { invTk: "승차권", invBus: "미니버스", mapBtn: "지도", invMap: "지도", hbBtn: "헤리티지북", bookBtn: "헤리티지북", invHb: "헤리티지북", ezBtn: "쉬운 책", easyBtn: "쉬운 책", invEz: "쉬운 책", guideBtn: "아테라\n안내서" };   /* stack whichever items are shown, one under another with no gaps, below the page's own buttons at the top right */
+<script>(function () { const IDS = ["mapBtn", "invMap", "hbBtn", "bookBtn", "invHb", "ezBtn", "easyBtn", "invEz", "guideBtn", "invTk", "invBus"], CAP = { invTk: "승차권", invBus: "미니버스", mapBtn: "지도", invMap: "지도", hbBtn: "헤리티지북", bookBtn: "헤리티지북", invHb: "헤리티지북", ezBtn: "쉽게 보는 금호", easyBtn: "쉽게 보는 금호", invEz: "쉽게 보는 금호", guideBtn: "아테라\n안내서" };   /* stack whichever items are shown, one under another with no gaps, below the page's own buttons at the top right */
   const $ = (id) => document.getElementById(id), got = (k) => { try { return sessionStorage.getItem(k) === "1"; } catch (e) { return false; } };
   const stop = (el) => ["pointerdown", "pointerup", "wheel", "touchstart"].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
   const view = (id, html) => { let v = $(id); if (!v) { v = document.createElement("div"); v.id = id; v.className = "invView"; v.hidden = true; v.innerHTML = html; document.body.appendChild(v); stop(v); } return v; };
@@ -4284,7 +4284,7 @@ body #mapBtn[hidden],body #hbBtn[hidden],body #ezBtn[hidden],body #bookBtn[hidde
   const TOWN = window.KUMHO_PAGE === "park", PARKP = true;   /* v688: 쿠모의 집 · 도서관 · 가치체계관 · 유·스퀘어 too: all eight slots, exactly as out in the park */   /* the lobby and the halls show the same eight slots as the town (they used to show only the items that open there) */
   const SLOTS = [["slMap", "지도", ["mapBtn", "invMap"], "kumhoMapGot", "map", "🗺 지도 : 길 건너편에 있는 캐릭터(도서관 할아버지)에게 말을 걸면 받을 수 있어요."],
     ["slHb", "헤리티지북", ["hbBtn", "bookBtn", "invHb"], "kumhoHeritageGot", "heritage", "📖 헤리티지북 : 금호도서관에 들어가 사서 할아버지를 만나면 받을 수 있어요."],
-    ["slEz", "쉬운 책", ["ezBtn", "easyBtn", "invEz"], "kumhoEasyGot", "easy", "📗 쉬운 책 : 헤리티지북을 받은 뒤 금호도서관 2층 오른쪽 끝 책장에서 찾을 수 있어요."],
+    ["slEz", "쉽게 보는 금호", ["ezBtn", "easyBtn", "invEz"], "kumhoEasyGot", "easy", "📗 쉽게 보는 금호 : 헤리티지북을 받은 뒤 금호도서관 2층 오른쪽 끝 책장에서 찾을 수 있어요."],
     ["slBus", "미니버스", ["invBus"], "kumhoBusGot", "minibus", "🚌 미니버스 탑승권 : 소원 동전 10개를 분수에 던지거나, 엔조이코트 농구 3단계를 통과하거나, 사진 퍼즐 3개를 맞추면 얻어요."],
     ["slTk", "승차권", ["invTk"], "kumhoTicket", "ticket", "🎫 미니택시 승차권 : 미니버스 탑승권을 얻은 뒤 유·스퀘어 안 무인발권기에서 받을 수 있어요."],
     ["slGd", "아테라\n안내서", ["guideBtn"], "kumhoGuideGot", "guide", "🏠 아테라 안내서 : 공원 뒤 아테라 아파트의 쿠모의 집에 들어가 안내서를 누르면 얻어요."],
