@@ -4121,19 +4121,19 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   function giveBook() { setGI("hb"); const gi = $("getItem"); gi.classList.add("on"); LIB.given = true; try { sessionStorage.setItem("kumhoHeritageGot", "1"); } catch (e) {} $("bookBtn").hidden = false; }
   $("getItem").addEventListener("click", (e) => { e.stopPropagation(); if (Date.now() - (GI.at || 0) < 700) return;   // iPad: the tap that found the book also lands here as a click a moment later — it must not close the screen at once
     if (e.target.closest("#giBook")) openGI(); else $("getItem").classList.remove("on"); });
-  function openEbook(i) { HB.i = i || 0; $("ebook").classList.add("on"); ebShow(); }
-  function ebShow() { const img = $("ebImg"); img.classList.add("ld"); const u = HB.dir + String(HB.i + 1).padStart(2, "0") + ".jpg", pre = new Image(); img.dataset.want = u;
+  let EB = HB; function openEbook(i, B) { EB = B || HB; EB.i = i || 0; document.querySelector("#ebook .bar b").textContent = EB.title || "금호 헤리티지북"; $("ebImg").alt = (EB.title || "금호 헤리티지북") + " 페이지"; $("ebook").classList.add("on"); ebShow(); }   /* v790: the same viewer also shows the 금호건설 brochure (BRO.book) */
+  function ebShow() { const img = $("ebImg"); img.classList.add("ld"); const u = EB.dir + String(EB.i + 1).padStart(2, "0") + ".jpg", pre = new Image(); img.dataset.want = u;
     pre.onload = () => { if (img.dataset.want === u) { img.src = u; img.classList.remove("ld"); } }; pre.src = u;
-    [HB.i - 1, HB.i + 1].forEach((j) => { if (j >= 0 && j < HB.n) new Image().src = HB.dir + String(j + 1).padStart(2, "0") + ".jpg"; });
-    $("ebPg").textContent = `${HB.i + 1} / ${HB.n}`; $("ebPrev").disabled = HB.i <= 0; $("ebNext").disabled = HB.i >= HB.n - 1; }
-  const ebGo = (d) => { const j = Math.max(0, Math.min(HB.n - 1, HB.i + d)); if (j !== HB.i) { HB.i = j; ebShow(); } };
+    [EB.i - 1, EB.i + 1].forEach((j) => { if (j >= 0 && j < EB.n) new Image().src = EB.dir + String(j + 1).padStart(2, "0") + ".jpg"; });
+    $("ebPg").textContent = `${EB.i + 1} / ${EB.n}`; $("ebPrev").disabled = EB.i <= 0; $("ebNext").disabled = EB.i >= EB.n - 1; }
+  const ebGo = (d) => { const j = Math.max(0, Math.min(EB.n - 1, EB.i + d)); if (j !== EB.i) { EB.i = j; ebShow(); } };
   $("ebPrev").addEventListener("click", (e) => { e.stopPropagation(); ebGo(-1); }); $("ebNext").addEventListener("click", (e) => { e.stopPropagation(); ebGo(1); });
   $("ebClose").addEventListener("click", (e) => { e.stopPropagation(); $("ebook").classList.remove("on"); });
   { let sx = null; const st = $("ebStage"); st.addEventListener("pointerdown", (e) => { sx = e.clientX; }); st.addEventListener("pointerup", (e) => { if (sx == null) return; const dx = e.clientX - sx; sx = null;
       if (Math.abs(dx) > 40) ebGo(dx < 0 ? 1 : -1); else { const r = st.getBoundingClientRect(); ebGo(e.clientX > r.left + r.width / 2 ? 1 : -1); } }); }
   $("bookBtn").hidden = !LIB.given; $("bookBtn").addEventListener("click", (e) => { e.stopPropagation(); openEbook(HB.i); });
   // ---- 2층 오른쪽 끝 책장: 쉽게 보는 금호 80년, a teal book standing out from the shelf, glowing and twinkling ----
-  const EASY = { hint: false, t: 0, sp: [] };
+  const EASY = { hint: false, t: 0, sp: [] }, BRO = { t: 0, sp: [], book: { n: 47, dir: "brochure/p", i: 0, title: "금호건설 회사 소개 브로슈어" } };
   { const ex = 13.6, ez = Z0 + 1.7, TH = 0.82, ey = MY + TH + 0.44, G = new THREE.Group();   // on a small oak display table in front of the shelf end
     { const oakT = lam(0x7a5236), legM = lam(0x3a2a20); box(1.3, 0.06, 0.8, oakT, ex, MY + TH - 0.03, ez); [[-0.58, -0.33], [0.58, -0.33], [-0.58, 0.33], [0.58, 0.33]].forEach(([dx, dz]) => box(0.05, TH - 0.06, 0.05, legM, ex + dx, MY + (TH - 0.06) / 2, ez + dz));
       box(0.5, 0.03, 0.26, lam(0xb48a4e), ex, MY + TH + 0.015, ez + 0.05); const st = box(0.04, 0.5, 0.04, lam(0xb48a4e), ex, MY + TH + 0.25, ez - 0.07); st.rotation.x = -0.25; block(ex - 0.7, ex + 0.7, ez - 0.45, ez + 0.45, MY, MY + 1.2); } G.position.set(ex, ey, ez); scene.add(G); EASY.G = G;
@@ -4144,7 +4144,15 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     const halo = tex(128, 128, (g, w, h) => { const r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, "rgba(255,226,150,.9)"); r.addColorStop(0.45, "rgba(255,206,110,.35)"); r.addColorStop(1, "rgba(255,206,110,0)"); g.fillStyle = r; g.fillRect(0, 0, w, h); });
     EASY.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); EASY.glow.scale.set(1.9, 1.9, 1); EASY.glow.position.set(0, 0, 0.3); G.add(EASY.glow);
     for (let i = 0; i < 7; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sp.userData.ph = i * 0.9; sp.userData.p = [(rnd() - 0.5) * 1.1, (rnd() - 0.5) * 1.1, 0.35 + rnd() * 0.2]; G.add(sp); EASY.sp.push(sp); }
-    const pk = box(1.2, 1.4, 0.8, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 0, 0.3, G); pk.userData.idx = "easyBook"; PICK.push(pk); }
+    const pk = box(1.2, 1.4, 0.8, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 0, 0.3, G); pk.userData.idx = "easyBook"; PICK.push(pk);
+    /* v790: the 금호건설 company brochure, propped on the book pile beside the librarian; it glows and sparkles like the easy book, and a tap opens it in the book viewer */
+    { const bx = DX + LX, bz = DZ - 0.6, by = DH + 0.295, B = new THREE.Group(); B.position.set(bx, by + 0.27, bz); scene.add(B); BRO.G = B;
+      const st = box(0.03, 0.4, 0.03, lam(0xb48a4e), bx, by + 0.2, bz - 0.1); st.rotation.x = -0.25; box(0.3, 0.02, 0.16, lam(0xb48a4e), bx, by + 0.01, bz);
+      const cvT = new THREE.TextureLoader().load("assets/img/brochure_cv.jpg"); cvT.encoding = THREE.sRGBEncoding; cvT.anisotropy = ANISO;
+      const bs = new THREE.MeshBasicMaterial({ color: 0xe9e4da }); const bb = box(0.36, 0.46, 0.03, [bs, bs, bs, bs, new THREE.MeshBasicMaterial({ map: cvT, toneMapped: false }), bs], 0, 0, 0, B); bb.rotation.x = -0.25;
+      BRO.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); BRO.glow.position.set(0, 0, 0.2); B.add(BRO.glow);
+      for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sp.userData.ph = i * 1.05; sp.userData.p = [(rnd() - 0.5) * 0.7, (rnd() - 0.5) * 0.7, 0.22 + rnd() * 0.12]; B.add(sp); BRO.sp.push(sp); }
+      const bp = box(0.7, 0.8, 0.5, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 0, 0.15, B); bp.userData.idx = "brochure"; PICK.push(bp); } }
   // ---- 아라 on the 2nd floor, by the easy book: she tells 쿠모 it is the Heritage Book made easy ----
   const ARA = { obj: null, mix: null, aT: null, aI: null, w: 0, was: 0, talk: 0, pend: false, x: 12.1, z: Z0 + 1.8 };
   if (THREE.GLTFLoader) { const L = new THREE.GLTFLoader(); if (window.MeshoptDecoder && L.setMeshoptDecoder) L.setMeshoptDecoder(window.MeshoptDecoder);
@@ -4164,10 +4172,10 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     if (Math.hypot(S.x - ARA.x, S.z - ARA.z) < 2.6) return meetAra(); ARA.pend = true; S.tx = ARA.x - 1.2; S.tz = ARA.z + 1.4; S.v = 0; }   // walk up to her first
   function takeEasy() { if (!LIB.given) { toast("먼저 1층 안내데스크의 할아버지에게 말을 걸어 보세요 📚"); return; }   // the Heritage Book comes first
     if (S.fy < MY - 0.5) { toast("2층 오른쪽 끝 책장에 있어요. 계단으로 올라가 보세요 ✨"); return; } LIB.easy = true; setGI("easy"); $("getItem").classList.add("on"); try { sessionStorage.setItem("kumhoEasyGot", "1"); } catch (e) {} $("easyBtn").hidden = false; }
-  window.__libT = { LIB, ARA, ara: () => askAra(), easy: () => takeEasy(), ask: () => askLibrarian(), open: (i) => openEbook(i) };
+  window.__libT = { LIB, ARA, ara: () => askAra(), easy: () => takeEasy(), ask: () => askLibrarian(), open: (i) => openEbook(i), bro: () => openEbook(0, BRO.book), BRO };
   const uiOpen = () => $("ebook").classList.contains("on") || $("getItem").classList.contains("on") || dlg.el.classList.contains("on");
   function meetLibrarian() { LIB.pend = false; S.tx = null; S.yaw = Math.atan2(-(LIB.x - S.x), -(LIB.z - S.z)) + 0.42; S.pitch = -0.02;   /* seen on the diagonal, so 쿠모 does not hide him */
-    if (!LIB.given) say(["금호 도서관에 잘 왔어.", "네게 줄 금호 헤리티지북이 있어.", "그리고 2층 오른쪽 끝 책장에는 '쉽게 보는 금호 80년'이라는 책도 숨어 있단다. 계단으로 올라가서 꼭 찾아보렴!"], () => { EASY.hint = true; giveBook(); });   /* the first talk: the book, and the easy one upstairs at once (it used to wait for a second talk) */
+    if (!LIB.given) say(["금호 도서관에 잘 왔어.", "네게 줄 금호 헤리티지북이 있어.", "여기 금호건설 브로슈어도 있으니 읽어보렴.", "그리고 2층 오른쪽 끝 책장에는 '쉽게 보는 금호 80년'이라는 책도 숨어 있단다. 계단으로 올라가서 꼭 찾아보렴!"], () => { EASY.hint = true; giveBook(); });   /* the first talk: the book, and the easy one upstairs at once (it used to wait for a second talk) */
     else if (LIB.easy || sessionStorage.getItem("kumhoEasyGot") === "1") say(["쉽게 보는 금호 80년도 찾았구나! 잘했다, 쿠모.", "이제 밖으로 나가 공원을 둘러보렴. 그네도 타고, 소원 동전도 줍고, 농구도 하고, 미니버스도 탈 수 있단다.", "공원에서 나도 산책하고 있을 테니 만나면 인사하렴. 즐거운 시간 보내거라!"]);   // both books found: off to enjoy the park
     else say(["또 왔구나! 금호 헤리티지북은 잘 보고 있니?", "2층 책장 끝에 가 보렴. 좀 더 쉽게 풀어 쓴 헤리티지북이 꽂혀 있단다.", "관심 있으면 한번 찾아보렴. 반짝이고 있을 거야!"], () => { EASY.hint = true; toast("2층 오른쪽 끝 책장에서 반짝이는 책을 찾아보세요 ✨"); }); }
   function askLibrarian() { const dx = LIB.x - S.x, dz = (DZ + DD / 2 + 1.0) - S.z;
@@ -4238,7 +4246,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const endP = (e) => { PT.delete(e.pointerId); if (pinch) { if (PT.size < 2) { pinch = null; drag = null; } return; }
     clearTimeout(holdT); if (hold) { hold = null; drag = null; return; } const d = drag; drag = null; if (d && d.tp) { TP.dragging = false; canvas.style.cursor = ""; if (d.moved <= 4) { if (window.kumoCard) kumoCard(); else toast("안녕! 나는 쿠모야 👋 끌어서 돌려 봐"); } return; } if (!d || d.moved > 8) return;
     const r = aim(e.clientX, e.clientY), hp = r.intersectObjects(PICK, false)[0], hf = r.intersectObjects(FLOORS, false)[0];
-    if (hp && (!hf || hp.distance <= hf.distance + 0.5)) { if (hp.object.userData.idx === "exit") return askLeave(); if (hp.object.userData.idx === "desk" || hp.object.userData.idx === "librarian") return askLibrarian(); if (hp.object.userData.idx === "easyBook") return takeEasy(); if (hp.object.userData.idx === "tv") return openTV(); if (hp.object.userData.idx === "freesia") return toast(FREESIA.msg, 4200); if (hp.object.userData.idx === "ara") return askAra(); }
+    if (hp && (!hf || hp.distance <= hf.distance + 0.5)) { if (hp.object.userData.idx === "exit") return askLeave(); if (hp.object.userData.idx === "desk" || hp.object.userData.idx === "librarian") return askLibrarian(); if (hp.object.userData.idx === "easyBook") return takeEasy(); if (hp.object.userData.idx === "brochure") return openEbook(BRO.book.i, BRO.book); if (hp.object.userData.idx === "tv") return openTV(); if (hp.object.userData.idx === "freesia") return toast(FREESIA.msg, 4200); if (hp.object.userData.idx === "ara") return askAra(); }
     if (hf) { const dx = hf.point.x - S.x, dz = hf.point.z - S.z, dd = Math.hypot(dx, dz), L = Math.min(dd, 7); if (dd > 0.3) { S.tx = S.x + dx / dd * L; S.tz = S.z + dz / dd * L; S.v = 0; } } };
   canvas.addEventListener("pointerup", endP); canvas.addEventListener("pointercancel", (e) => { PT.delete(e.pointerId); if (PT.size < 2) pinch = null; clearTimeout(holdT); hold = null; drag = null; TP.dragging = false; });
  { let tUp = 0; canvas.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") tUp = performance.now(); }); addEventListener("click", (e) => { if (performance.now() - tUp < 450 && e.target !== canvas) { e.stopPropagation(); e.preventDefault(); } }, true); }   /* v693 (phones): the click a touch makes after a tap on the scene landed on whatever that tap had just opened (a big view, the pick-up moment) and shut it at once: swallowed */
@@ -4316,6 +4324,8 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     if (mixer) mixer.update(dt);
     if (EASY.G) { EASY.t += dt; const k = EASY.hint ? 1.25 : 1; EASY.glow.material.opacity = (0.55 + 0.3 * Math.sin(EASY.t * 2.4)) * Math.min(1, k); EASY.glow.scale.setScalar(1.7 * k + 0.2 * Math.sin(EASY.t * 2.4));
       EASY.sp.forEach((sp) => { const a = (Math.sin(EASY.t * 2.2 + sp.userData.ph) + 1) / 2, p = sp.userData.p; sp.material.opacity = a * a; sp.scale.setScalar(0.12 + 0.22 * a); sp.position.set(p[0], p[1] + 0.06 * Math.sin(EASY.t + sp.userData.ph), p[2]); }); }
+    if (BRO.G) { BRO.t += dt; BRO.glow.material.opacity = 0.5 + 0.3 * Math.sin(BRO.t * 2.4); BRO.glow.scale.setScalar(1.05 + 0.14 * Math.sin(BRO.t * 2.4));
+      BRO.sp.forEach((sp) => { const a = (Math.sin(BRO.t * 2.2 + sp.userData.ph) + 1) / 2, p = sp.userData.p; sp.material.opacity = a * a; sp.scale.setScalar(0.08 + 0.15 * a); sp.position.set(p[0], p[1] + 0.04 * Math.sin(BRO.t + sp.userData.ph), p[2]); }); }
     if (ARA.pend && S.tx == null) { if (Math.hypot(S.x - ARA.x, S.z - ARA.z) < 3.2) meetAra(); else ARA.pend = false; }
     if (ARA.obj) { const wa = (v, to, k) => v + (to - v) * Math.min(1, dt * k); if (ARA.aT) { ARA.aT.setEffectiveWeight(0); ARA.aI.setEffectiveWeight(1); }   /* no talking gestures */ if (ARA.mix) ARA.mix.update(dt);
       const near = S.fy > MY - 0.5 && Math.hypot(S.x - ARA.x, S.z - ARA.z) < 7, want = near ? Math.atan2(S.x - ARA.x, S.z - ARA.z) : 0; ARA.obj.rotation.y += Math.atan2(Math.sin(want - ARA.obj.rotation.y), Math.cos(want - ARA.obj.rotation.y)) * Math.min(1, dt * 3); }   // she turns to 쿠모 when 쿠모 comes up
