@@ -4024,13 +4024,6 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     [[-3, 5.3, IMG.mark, "#f4efe4"], [1.6, 5.3, IMG.bus, "#efe8da"]].forEach(([z, y, src, mat]) => { box(0.08, 1.6, 2.45, lam(0x2a221a), X0 + 0.05, y, z);
       const p = add(new THREE.PlaneGeometry(2.25, 1.43), new THREE.MeshBasicMaterial({ map: pic(src, mat), toneMapped: false }), X0 + 0.1, y, z); p.rotation.y = Math.PI / 2;
       box(0.25, 0.06, 1.1, bronzeL, X0 + 0.18, y + 0.92, z); }); }
-  { /* v742: across the hall from the librarian, on the front wall he faces: the town's friends in one long walnut frame (쿠모, 아라, 양, 말, 할아버지, 직원, 버스기사), moved here from the notice board */
-    const W = 1800, H = 330, mat = "#f4efe4", t = tex(W, H, (g) => { g.fillStyle = mat; g.fillRect(0, 0, W, H); }), fx = 0.2, fy = 2.75, fz = Z1 - 0.06;
-    const im = new Image(); im.onload = () => { const g = t.image.getContext("2d"); g.fillStyle = mat; g.fillRect(0, 0, W, H); const k = Math.min((W - 140) / im.width, (H - 70) / im.height), w = im.width * k, h = im.height * k;
-      g.drawImage(im, (W - w) / 2, (H - h) / 2 + 6, w, h); g.strokeStyle = "rgba(120,96,60,.35)"; g.lineWidth = 3; g.strokeRect(26, 26, W - 52, H - 52); t.needsUpdate = true; }; im.src = "assets/nboard-cast.png?v=1";
-    box(6.25, 1.35, 0.08, lam(0x2a221a), fx, fy, fz);
-    const p = add(new THREE.PlaneGeometry(6.0, 1.1), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), fx, fy, fz - 0.05); p.rotation.y = Math.PI;
-    box(2.4, 0.06, 0.25, bronzeL, fx, fy + 0.8, fz - 0.13); }
   // a tall plant in a stone urn at the foot of the stair
   { const pts = [[0, 0], [0.32, 0.02], [0.44, 0.3], [0.42, 0.8], [0.3, 1.05], [0.32, 1.1]].map(([r, y]) => new THREE.Vector2(r, y)); add(new THREE.LatheGeometry(pts, 24), lam(0x9a8f80), -12.5, 0, 2.4);
     const lf = lam(0x4f7a3e); for (let i = 0; i < 26; i++) { const a = rnd() * 7, r = rnd() * 0.55, y = 1.4 + rnd() * 1.4; const s = add(new THREE.SphereGeometry(0.22 + rnd() * 0.15, 8, 6), lf, -12.5 + Math.cos(a) * r, y, 2.4 + Math.sin(a) * r); s.scale.y = 0.6; }
@@ -4061,7 +4054,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const PICK = [];
   { /* v797: on the same front wall, beside the friends' frame, a wall screen playing the archive's concept film (금호 80주년, AI영상). Drawn as a real display:
        a slim black cabinet off the wall, a thin bezel, the glass with a soft sheen, a standby light, and the light it throws on the stone. */
-    const vx = 7.6, vy = 2.75, vz = Z1 - 0.06, vw = 3.9, vh = vw * 9 / 16, bz = 0.05;
+    const vx = 0.2, vy = 2.95, vz = Z1 - 0.06, vw = 4.6, vh = vw * 9 / 16, bz = 0.055;
     const glowT = tex(128, 128, (g, w) => { const c = w / 2, r = g.createRadialGradient(c, c, 0, c, c, c); r.addColorStop(0, "rgba(255,226,180,0.5)"); r.addColorStop(0.55, "rgba(255,214,160,0.14)"); r.addColorStop(1, "rgba(255,210,150,0)"); g.fillStyle = r; g.fillRect(0, 0, w, w); });
     const gl = add(new THREE.PlaneGeometry(vw * 1.75, vh * 2.2), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.6 }), vx, vy, vz - 0.03); gl.rotation.y = Math.PI; gl.renderOrder = 2;
     box(vw + 2 * bz, vh + 2 * bz, 0.08, lam(0x0b0b0c), vx, vy, vz - 0.015);                                   // the cabinet, standing a little off the wall
@@ -4074,12 +4067,11 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     const sh = add(new THREE.PlaneGeometry(vw, vh), new THREE.MeshBasicMaterial({ map: sheenT, transparent: true, depthWrite: false }), vx, vy, vz - 0.06); sh.rotation.y = Math.PI; sh.renderOrder = 3;   // the glass
     const dot = add(new THREE.CircleGeometry(0.009, 12), new THREE.MeshBasicMaterial({ color: 0xff4a3a }), vx + vw / 2 - 0.07, vy - vh / 2 - bz / 2, vz - 0.062); dot.rotation.y = Math.PI;   // standby light
     box(1.7, 0.06, 0.25, bronzeL, vx, vy + vh / 2 + 0.3, vz - 0.13);                                          // a picture light, like the frames beside it
-    const capT = tex(1100, 250, (g, w, h) => { g.clearRect(0, 0, w, h);
+    const capT = tex(900, 170, (g, w, h) => { g.clearRect(0, 0, w, h);
       g.shadowColor = "rgba(0,0,0,0.75)"; g.shadowBlur = 10; g.shadowOffsetY = 2;
-      g.fillStyle = "#d8bd8c"; g.fillRect(0, 34, 6, 168);
-      g.textAlign = "left"; g.fillStyle = "#edd6a6"; g.font = '600 46px "Noto Sans KR", sans-serif'; g.fillText("금호 아카이브 컨셉 영상", 38, 86);
-      g.fillStyle = "#fffaf0"; g.font = '400 88px Georgia, serif'; g.fillText("금호 80주년(AI영상)", 34, 192); });
-    const cap = add(new THREE.PlaneGeometry(3.0, 3.0 * 250 / 1100), new THREE.MeshBasicMaterial({ map: capT, transparent: true, depthWrite: false }), vx - vw / 2 + 1.5, vy - vh / 2 - 0.48, vz - 0.05); cap.rotation.y = Math.PI; cap.renderOrder = 4; }
+      g.fillStyle = "#d8bd8c"; g.fillRect(0, 26, 6, 112);
+      g.textAlign = "left"; g.fillStyle = "#fffaf0"; g.font = '400 96px Georgia, serif'; g.fillText("금호 80주년", 34, 124); });
+    const cap = add(new THREE.PlaneGeometry(2.4, 2.4 * 170 / 900), new THREE.MeshBasicMaterial({ map: capT, transparent: true, depthWrite: false }), vx - vw / 2 + 1.2, vy - vh / 2 - 0.45, vz - 0.05); cap.rotation.y = Math.PI; cap.renderOrder = 4; }
   { box(1.0, HT, 2.6, wallM(2.6, HT), X1 - 0.5, HT / 2, -1.8); block(X1 - 1.1, X1, -3.2, -0.4, 0, 9);
     const sg = tex(512, 340, (g, w, h) => { g.fillStyle = "#6e5232"; g.fillRect(0, 0, w, h); const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#c9a46a"); gr.addColorStop(1, "#8a6a3e"); g.fillStyle = gr; g.fillRect(12, 12, w - 24, h - 24);
       g.fillStyle = "#2a1c10"; g.font = `700 150px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("도서관", w / 2, h / 2 - 22); g.font = `600 40px "Helvetica Neue", Arial, ${FONT}`; g.fillText("KUMHO LIBRARY", w / 2, h - 70); });
