@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v790 · 2026.12.10</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v792 · 2026.12.11</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -9674,7 +9674,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
   }
   function buildLobby() {
     const ND = DATA.length, SP = ND > 3 ? 2.75 : 3;
-    clearWorld(); mode = "lobby"; hallIndex = -1; RT = false; WALL_H = 4.53; ticker = null; HX = Math.max(4.6, (ND - 1) * SP / 2 + 1.7); HZ = ND > 3 ? 9 : 8;
+    clearWorld(); mode = "lobby"; hallIndex = -1; RT = false; WALL_H = 4.53; ticker = null; HX = Math.max(4.6, (ND - 1) * SP / 2 + 1.7); HZ = ND > 3 ? 10.5 : 8;   /* v791: the lobby is 3 m deeper so the left wall holds the welcome text, the wall screen and the 80 in a row */
     DOME = { roof: true };
     roomShell();
     buildSkyDome();
@@ -9687,7 +9687,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
       stops.push({ kind: "door", side: 0, u, cy: 1.6, w: 2.5, h: 3.3, target, data: h, hall: i, P: A.P, n: A.n,
         pose: () => focusAt(A.P, A.n, 1.6, 2.5, 3.3, 2 * HZ - 2) });
     });
-    hangPanel(3, 0.9, { ci: true, ink: "white", kicker: "", title: "금호아카이브", big: true, sub: "집념으로 닦아온 금호의 궤적",
+    hangPanel(3, -0.5, { ci: true, ink: "white", kicker: "", title: "금호아카이브", big: true, sub: "집념으로 닦아온 금호의 궤적",
       text: `택시 두 대로 시작한 금호의 역사를 ${KNUM} 개의 전시관에 담았습니다.\n금호의 발자취를 시간의 순서대로 만나 보고, 특별관에서는 금호가 짓고 이어 온 길을 지도와 함께 둘러보시기 바랍니다.` }, 3.6, 3.2);
     hangPanel(1, 0, { kicker: "HOW TO VISIT", title: "관람 안내",
       text: "화면을 끌어 전시실을 둘러볼 수 있습니다.\n문을 누르면 문이 열리고 전시관으로 들어갑니다.\n사진을 누르면 그 앞으로 다가가고, 한 번 더 누르면 크게 봅니다.\n전시관 안에서는 마우스나 손가락을 누르고 있으면 그 방향으로 빠르게 걸어갑니다.\n아래 필름을 끌거나 눌러 원하는 사진으로 바로 갈 수 있습니다." }, 3.2, 3.1);
@@ -9706,8 +9706,9 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     stops.unshift({ kind: "art", carsign: true, data: CAR.data, pose: () => CAR.signPose() });
     stops.unshift(taxiArt);
     stops.unshift({ kind: "overview" });
-    stops.unshift({ kind: "panel", side: 3, u: 0.9, cy: 2.3, w: 3.8, h: 2.4, title: "금호 아카이브", sub: "KUMHO ARCHIVES",
+    stops.unshift({ kind: "panel", side: 3, u: -0.5, cy: 2.3, w: 3.8, h: 2.4, title: "금호 아카이브", sub: "KUMHO ARCHIVES",
       text: `택시 두 대로 시작한 금호의 역사를 ${KNUM} 개의 전시관에 담았습니다. 금호의 발자취를 시간의 순서대로 만나 보고, 특별관에서는 금호가 짓고 이어 온 길을 지도와 함께 둘러보시기 바랍니다.` });
+    stops.unshift(hangTV());   /* v791: the wall screen, between the welcome text and the 80 */
     stops.unshift(art);
     buildChips(); updateHud(); setNav();
     cur = lobbyHome(); moveTo(atEasel ? easelPose() : lobbyOverview(), true); showCard();
@@ -9770,7 +9771,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
   /* the lobby tutorial, once a visit: the view turns to each thing in turn (the doors, the live sky and tree, the '80', the founding taxi, the wall where the way out to 아테라 타운 appears) */
   function lobbyTut() {
     if (mode !== "lobby" || busy || document.querySelector(".tutBox")) return; let seen = false; try { seen = sessionStorage.getItem("kumhoLobbyTut") === "1"; sessionStorage.setItem("kumhoLobbyTut", "1"); } catch (e) {} if (seen) return;
-    const s80 = stops.find((t) => t.kind === "art" && t.data && /80/.test(t.data.title || "")), sTx = stops.find((t) => t.kind === "art" && !t.carsign && t.data && /포드/.test(t.data.title || ""));
+    const s80 = stops.find((t) => t.kind === "art" && !t.tv && t.data && /80/.test(t.data.title || "")), sTx = stops.find((t) => t.kind === "art" && !t.carsign && t.data && /포드/.test(t.data.title || ""));
     const ov = lobbyOverview();
     tutRun([{ pose: ov, t: "문을 누르면 각 전시관으로 입장해요. 1관부터 특별관 Ⅱ까지 다섯 개의 관이 있어요." },
       { pose: Object.assign({}, ov, { pitch: 0.78 }), t: "위쪽의 하늘과 나무는 지금의 계절과 날씨, 시간을 실시간으로 반영해요." },
@@ -10003,8 +10004,44 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     if (w < 0.5) { placeCarView(CAR.A, va, 1, _tc); placeCarView(CAR.B, vb, w * 2, _tc); }
     else { placeCarView(CAR.A, vb, 1, _tc); placeCarView(CAR.B, va, (1 - w) * 2, _tc); }
   }
+  /* v791: a gallery wall screen on the lobby's left wall (welcome text · screen · the 80). Drawn as a real display: a slim black cabinet
+     standing off the wall, a thin bezel, the glass with a soft diagonal sheen, a standby light, and the light it throws on the fabric
+     round it. The first tap walks up to it; the second opens the film large (a YouTube player over the page, nothing is hosted here). */
+  const TV = { video: "rvU-7NNb3Jw", data: { file: "assets/img/tv80.jpg", year: "AI VIDEO", co: "금호건설", title: "금호 80주년 · AI 영상",
+    cap: "AI로 다시 걷는 금호 80년 (1분 28초)",
+    detail: "아카이브 로비에서 출발해 1946년 광주의 택시와 첫 버스, 고속버스 개통, 해외 현장과 공항을 지나 오늘의 아테라까지 이어지는 여정을 아카이브의 실제 사진을 바탕으로 AI가 재현한 영상입니다. 화면을 한 번 더 누르면 크게 재생됩니다." } };
+  function hangTV() {
+    const side = 3, u = 3.5, w = 3.0, h = w * 9 / 16, cy = 2.3, bz = 0.045;
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(w + 2 * bz, h + 2 * bz, 0.07), basic(0x0b0b0c)); onWall(cab, side, u, cy, 0.05);   // the cabinet, 7 cm deep, 1.5 cm clear of the wall
+    onWall(plane(w + 2 * bz + 0.012, h + 2 * bz + 0.012, basic(0x2a2a2c)), side, u, cy, 0.0855);                                       // a hairline of brushed metal round the bezel
+    onWall(plane(w + 2 * bz, h + 2 * bz, basic(0x050506)), side, u, cy, 0.0865);                                                       // the bezel face
+    const mat = new THREE.MeshBasicMaterial({ color: 0x16181d });
+    loadTex(R(TV.data.file)).then((t) => { mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true; }).catch(() => {});
+    const scr = onWall(plane(w, h, mat), side, u, cy, 0.0875); scr.userData.idx = "tv80"; pickables.push(scr);
+    const sheenT = canvasTex(256, 144, (g, W, H) => { const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, "rgba(255,255,255,0.20)"); gr.addColorStop(0.28, "rgba(255,255,255,0.05)"); gr.addColorStop(0.5, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(255,255,255,0.03)"); g.fillStyle = gr; g.fillRect(0, 0, W, H); });
+    const sheen = onWall(plane(w, h, new THREE.MeshBasicMaterial({ map: sheenT, transparent: true, depthWrite: false })), side, u, cy, 0.0885); sheen.renderOrder = 3;   // the glass
+    const glowT = canvasTex(128, 128, (g, W) => { const c = W / 2, r = g.createRadialGradient(c, c, 0, c, c, c); r.addColorStop(0, "rgba(255,226,180,0.55)"); r.addColorStop(0.55, "rgba(255,214,160,0.16)"); r.addColorStop(1, "rgba(255,210,150,0)"); g.fillStyle = r; g.fillRect(0, 0, W, W); });
+    const glow = onWall(plane(w * 1.7, h * 2.1, new THREE.MeshBasicMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 })), side, u, cy, 0.012); glow.renderOrder = 2;   // its light on the wall
+    onWall(new THREE.Mesh(new THREE.CircleGeometry(0.008, 12), new THREE.MeshBasicMaterial({ color: 0xff4a3a })), side, u + w / 2 - 0.06, cy - h / 2 - bz / 2, 0.088);   // standby light
+    const lbl = panelMesh({ kicker: "AI VIDEO", title: "금호 80주년", text: "AI로 다시 걷는 80년 · 눌러서 재생" }, 1.7);
+    onWall(lbl, side, u + 0.1, cy - h / 2 - bz - 0.14 - lbl.userData.h / 2, 0.02);
+    return { kind: "art", tv: true, side, u, cy, w: w + 0.5, h: h + 0.5, data: TV.data };
+  }
+  function openTV() {
+    let v = $("tvView");
+    if (!v) { v = document.createElement("div"); v.id = "tvView"; v.hidden = true;
+      v.innerHTML = '<div class="bx"><iframe title="금호 80주년 AI 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><button type="button">닫기 ✕</button>';
+      const st = document.createElement("style"); st.textContent = "#tvView{position:fixed;inset:0;z-index:100500;background:rgba(6,6,7,.93);display:flex;align-items:center;justify-content:center}#tvView[hidden]{display:none}#tvView .bx{width:min(94vw,calc((100vh - 110px)*16/9));aspect-ratio:16/9;background:#000;box-shadow:0 20px 80px rgba(0,0,0,.7);border:1px solid rgba(201,168,106,.35)}#tvView iframe{width:100%;height:100%;border:0;display:block}#tvView button{position:absolute;top:14px;right:14px;background:rgba(40,36,30,.9);color:#f2e7d2;border:1px solid rgba(201,168,106,.6);border-radius:999px;padding:8px 16px;font:600 14px inherit;font-family:inherit;cursor:pointer}";
+      document.head.appendChild(st); document.body.appendChild(v);
+      const close = () => { v.hidden = true; v.querySelector("iframe").removeAttribute("src"); if (v._snd) setSound(true); };
+      v.querySelector("button").addEventListener("click", close); v.addEventListener("click", (e) => { if (e.target === v) close(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !v.hidden) { e.stopPropagation(); close(); } }, true); }
+    v._snd = !!(typeof SND !== "undefined" && SND.on); if (v._snd) setSound(false);   // the 그룹사가 steps aside while the film plays
+    v.querySelector("iframe").src = `https://www.youtube-nocookie.com/embed/${TV.video}?rel=0&playsinline=1&autoplay=1`;
+    v.hidden = false;
+  }
   function hangWing() {
-    const side = 3, u = 5.65, size = 2.3, cy = 2.3;
+    const side = 3, u = 6.95, size = 2.3, cy = 2.3;
     const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     loadTex(WING.file).then((t) => { mat.map = t; mat.needsUpdate = true; }).catch(() => {});
     const m = onWall(plane(size, size, mat), side, u, cy, 0.02);
@@ -10662,6 +10699,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     $("zoomBtn").hidden = s.kind !== "photo" && s.kind !== "map" && s.kind !== "art" && s.kind !== "book";
     $("zoomBtn").textContent = s.kind === "map" ? "지도 열기" : "크게 보기"; $("zoomBtn").style.width = "";
     if (s.kind === "photo" && s.data && s.data.links) $("zoomBtn").textContent = "크게 보기 · 관련 기사";
+    if (s.tv) $("zoomBtn").textContent = "영상 크게 보기";
     $("enterBtn2").hidden = s.kind !== "door";
     $("prevBtn").disabled = cur === 0;
     $("nextBtn").disabled = mode === "lobby" && cur === stops.length - 1;
@@ -10867,6 +10905,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
   function withFallback(img, it) { img.onerror = () => { img.onerror = null; atlasCrop(it).then((u) => { if (u) img.src = u; }); }; return img; }
   const HIRES = new Set(["founding_000.jpg", "founding_001.jpg", "founding_002.jpg", "founding_003.jpg", "founding_004.jpg", "founding_005.jpg", "founding_006.jpg", "founding_009.jpg", "founding_010.jpg", "founding_012.jpg", "founding_015.jpg", "founding_016.jpg", "founding_019.jpg", "founding_021.jpg", "founding_022.jpg", "founding_023.jpg", "founding_024.jpg", "founding_026.jpg", "founding_027.jpg", "founding_028.jpg", "founding_029.jpg", "founding_031.jpg", "founding_032.jpg", "founding_033.jpg", "founding_034.jpg", "founding_035.jpg", "founding_036.jpg", "founding_037.jpg", "founding_039.jpg", "founding_040.jpg", "founding_041.jpg", "founding_042.jpg", "founding_043.jpg", "founding_044.jpg", "founding_045.jpg", "founding_046.jpg", "founding_047.jpg", "founding_048.jpg", "founding_049.jpg", "founding_050.jpg", "founding_051.jpg", "founding_052.jpg", "founding_053.jpg", "founding_055.jpg", "founding_056.jpg", "founding_057.jpg", "founding_058.jpg", "growth_002.jpg", "growth_003.jpg", "growth_004.jpg", "growth_005.jpg", "growth_006.jpg", "growth_007.jpg", "growth_008.jpg", "growth_009.jpg", "growth_010.jpg", "growth_011.jpg", "growth_012.jpg", "growth_013.jpg", "growth_014.jpg", "growth_015.jpg", "growth_016.jpg", "growth_017.jpg", "growth_018.jpg", "growth_019.jpg", "growth_020.jpg", "growth_021.jpg", "growth_023.jpg", "growth_025.jpg", "growth_026.jpg", "growth_027.jpg", "growth_028.jpg", "growth_030.jpg", "growth_031.jpg", "growth_032.jpg", "growth_033.jpg", "growth_037.jpg", "growth_038.jpg", "growth_039.jpg", "growth_040.jpg", "growth_041.jpg", "growth_042.jpg", "growth_043.jpg", "growth_044.jpg", "growth_045.jpg", "growth_046.jpg", "growth_047.jpg", "growth_048.jpg", "growth_049.jpg", "growth_050.jpg", "growth_052.jpg", "growth_053.jpg", "growth_054.jpg", "growth_055.jpg", "growth_056.jpg", "growth_057.jpg", "growth_060.jpg", "growth_061.jpg", "growth_062.jpg", "growth_063.jpg", "growth_064.jpg", "growth_065.jpg", "growth_066.jpg", "growth_067.jpg", "growth_068.jpg", "growth_069.jpg", "growth_070.jpg", "growth_071.jpg", "growth_072.jpg", "growth_073.jpg", "growth_074.jpg", "growth_075.jpg", "growth_079.jpg", "growth_080.jpg", "growth_081.jpg", "growth_082.jpg", "growth_083.jpg", "growth_084.jpg", "growth_085.jpg", "growth_086.jpg", "growth_089.jpg", "growth_090.jpg", "growth_091.jpg", "growth_092.jpg", "growth_093.jpg", "growth_094.jpg", "growth_095.jpg", "growth_097.jpg", "growth_099.jpg", "growth_100.jpg", "growth_101.jpg", "growth_102.jpg", "growth_105.jpg", "growth_106.jpg", "growth_107.jpg", "growth_108.jpg", "growth_109.jpg", "growth_110.jpg", "growth_111.jpg", "growth_112.jpg", "growth_113.jpg", "growth_115.jpg", "growth_116.jpg", "growth_117.jpg", "growth_118.jpg", "growth_119.jpg", "growth_121.jpg", "growth_122.jpg", "growth_123.jpg", "growth_124.jpg", "growth_125.jpg", "growth_126.jpg", "growth_127.jpg", "growth_128.jpg", "growth_129.jpg", "growth_130.jpg", "growth_131.jpg", "growth_132.jpg", "growth_133.jpg", "growth_134.jpg", "growth_135.jpg", "growth_136.jpg", "growth_137.jpg", "growth_138.jpg", "growth_139.jpg", "growth_140.jpg", "growth_141.jpg", "growth_142.jpg", "growth_143.jpg", "growth_144.jpg", "growth_145.jpg", "growth_147.jpg", "growth_148.jpg", "growth_149.jpg", "growth_150.jpg", "growth_151.jpg", "growth_152.jpg", "growth_153.jpg", "growth_154.jpg", "growth_156.jpg", "growth_157.jpg", "growth_158.jpg", "growth_159.jpg", "growth_160.jpg", "growth_161.jpg", "growth_162.jpg", "growth_163.jpg", "growth_164.jpg", "growth_165.jpg", "growth_166.jpg", "growth_167.jpg", "growth_168.jpg", "growth_169.jpg", "growth_170.jpg", "growth_171.jpg", "growth_172.jpg", "growth_173.jpg", "growth_175.jpg", "growth_176.jpg", "growth_177.jpg", "growth_178.jpg", "growth_179.jpg", "growth_180.jpg", "growth_181.jpg", "growth_182.jpg", "growth_183.jpg", "growth_184.jpg", "growth_185.jpg", "growth_186.jpg", "growth_187.jpg", "growth_188.jpg", "growth_189.jpg", "growth_190.jpg", "growth_191.jpg", "growth_192.jpg", "growth_201.jpg"]);   // 1관: old photos sharpened and enlarged (AI upscale), only for the large view
   function openLB(s) {
+    if (s && s.tv) return openTV();   /* v791: the wall screen opens its film, not a still */
     const it = s.data;
     const lbi = $("lbImg"); lbi.removeAttribute("src"); lbi.alt = it.title; lbi.dataset.want = it.file; { const k3 = /(founding|growth|revival)_/.test(it.file || "") ? 0.7 : 1, k = Math.min(it.k || 1, k3); lbi.style.transform = k < 1 ? `scale(${k})` : ""; }   /* halls 1–3: old, soft photos are shown at 70% in the large view */   /* a soft photo shown smaller in the large view too */
     withFallback(lbi, it); photoSrc(it.file).then((src) => { if (lbi.dataset.want === it.file) lbi.src = src; });
@@ -12214,7 +12253,8 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     if (o.userData.idx === "book") { autoPause(); const si = stops.findIndex((t) => t.kind === "book" && t.bi === o.userData.book); if (si === cur && !anim && !looked) openBook(stops[si].data); else setStop(si); return; }
     if (o.userData.idx === "carsign") { const si = stops.findIndex((t) => t.carsign); if (si < 0) return; if (si === cur && !anim && !looked) openLB(stops[si]); else setStop(si); return; }   // 1st click: walk up to it, 2nd: the detail view (as with the taxi)
     if (o.userData.idx === "car") { const si = stops.findIndex((t) => t.car); if (si === cur && !anim && !looked) open3D(stops[si]); else setStop(si); return; }
-    if (o.userData.idx === "wing") { const si = stops.findIndex((t) => t.kind === "art" && !t.car); if (si === cur && !anim && !looked) openLB(stops[si]); else setStop(si); return; }
+    if (o.userData.idx === "tv80") { const si = stops.findIndex((t) => t.tv); if (si === cur && !anim && !looked) openTV(); else setStop(si); return; }
+    if (o.userData.idx === "wing") { const si = stops.findIndex((t) => t.kind === "art" && !t.car && !t.tv); if (si === cur && !anim && !looked) openLB(stops[si]); else setStop(si); return; }
     if (o.userData.idx !== undefined) {
       const si = stops.findIndex((s) => s.kind === "photo" && s.idx === o.userData.idx);
       if (si === cur && !anim && !looked) openLB(stops[si]); else setStop(si);
