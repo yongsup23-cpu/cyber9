@@ -377,7 +377,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v792 · 2026.12.11</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v794 · 2026.12.11</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -10008,7 +10008,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
   /* v791: a gallery wall screen on the lobby's left wall (welcome text · screen · the 80). Drawn as a real display: a slim black cabinet
      standing off the wall, a thin bezel, the glass with a soft diagonal sheen, a standby light, and the light it throws on the fabric
      round it. The first tap walks up to it; the second opens the film large (a YouTube player over the page, nothing is hosted here). */
-  const TV = { video: "rvU-7NNb3Jw", data: { file: "assets/img/tv80.jpg", year: "AI VIDEO", co: "금호건설", title: "금호 80주년 · AI 영상",
+  const TV = { video: "rvU-7NNb3Jw", data: { file: "assets/img/tv80.jpg", year: "금호 아카이브 컨셉 영상", co: "금호건설", title: "금호 80주년(AI영상)",
     cap: "AI로 다시 걷는 금호 80년 (1분 28초)",
     detail: "아카이브 로비에서 출발해 1946년 광주의 택시와 첫 버스, 고속버스 개통, 해외 현장과 공항을 지나 오늘의 아테라까지 이어지는 여정을 아카이브의 실제 사진을 바탕으로 AI가 재현한 영상입니다. 화면을 한 번 더 누르면 크게 재생됩니다." } };
   function hangTV() {
@@ -10024,7 +10024,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     const glowT = canvasTex(128, 128, (g, W) => { const c = W / 2, r = g.createRadialGradient(c, c, 0, c, c, c); r.addColorStop(0, "rgba(255,226,180,0.55)"); r.addColorStop(0.55, "rgba(255,214,160,0.16)"); r.addColorStop(1, "rgba(255,210,150,0)"); g.fillStyle = r; g.fillRect(0, 0, W, W); });
     const glow = onWall(plane(w * 1.7, h * 2.1, new THREE.MeshBasicMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 })), side, u, cy, 0.012); glow.renderOrder = 2;   // its light on the wall
     onWall(new THREE.Mesh(new THREE.CircleGeometry(0.008, 12), new THREE.MeshBasicMaterial({ color: 0xff4a3a })), side, u + w / 2 - 0.06, cy - h / 2 - bz / 2, 0.088);   // standby light
-    const lbl = panelMesh({ kicker: "AI VIDEO", title: "금호 80주년", text: "AI로 다시 걷는 80년 · 눌러서 재생" }, 1.7);
+    const lbl = panelMesh({ kicker: "금호 아카이브 컨셉 영상", title: "금호 80주년(AI영상)", text: "" }, 1.7);
     onWall(lbl, side, u + 0.1, cy - h / 2 - bz - 0.14 - lbl.userData.h / 2, 0.02);
     return { kind: "art", tv: true, side, u, cy, w: w + 0.5, h: h + 0.5, data: TV.data };
   }
