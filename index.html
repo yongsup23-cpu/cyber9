@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v801 · 2026.12.11</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v804 · 2026.12.11</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -9777,7 +9777,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
       { pose: Object.assign({}, ov, { pitch: 0.78 }), t: "위쪽의 하늘과 나무는 지금의 계절과 날씨, 시간을 실시간으로 반영해요." },
       { pose: s80 ? focusFor(s80) : ov, t: "화면을 좌우로 돌리면 금호 80년을 사진 331장으로 그린 '80'을 볼 수 있어요." },
       { pose: sTx ? focusFor(sTx) : ov, t: "그 옆에는 창업 당시의 택시, 1935년형 포드 디럭스가 전시되어 있어요." },
-      { pose: sTv ? focusFor(sTv) : ov, t: "벽면 스크린에서는 '금호 80주년' 영상을 볼 수 있어요. 스크린을 누르면 앞으로 다가가고, 한 번 더 누르면 크게 재생돼요." },
+      { pose: sTv ? focusFor(sTv) : ov, t: "벽면 스크린에서는 '한눈에 보는 금호 아카이브' 영상을 볼 수 있어요. 스크린을 누르면 앞으로 다가가고, 한 번 더 누르면 크게 재생돼요." },
       { pose: focusPose(2, -5.7, 1.6, 2.9, 3.0), t: "이 벽의 문으로는 언제든 아테라 타운으로 나갈 수 있어요. 전시관을 둘러본 뒤 바깥 공원도 구경해 보세요!", last: "관람 시작 ▶" }], "아카이브 둘러보기",
       () => { if (mode === "lobby") { moveTo(lobbyOverview(), false, reduce ? 0 : 1200); cur = lobbyHome(); showCard(); } }); }
   /* the first time out in 아테라 타운: a welcome, then the parts of the screen one by one, and the first thing to do */
@@ -10008,8 +10008,8 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
   /* v791: a gallery wall screen on the lobby's left wall (welcome text · screen · the 80). Drawn as a real display: a slim black cabinet
      standing off the wall, a thin bezel, the glass with a soft diagonal sheen, a standby light, and the light it throws on the fabric
      round it. The first tap walks up to it; the second opens the film large (a YouTube player over the page, nothing is hosted here). */
-  const TV = { video: "inYoMM5KFqY", data: { file: "assets/img/tv80.jpg", year: "", co: "", title: "금호 80주년",
-    cap: "",
+  const TV = { video: "N6G7dnx4d7k", data: { file: "assets/img/tv80b.jpg", year: "", co: "", title: "한눈에 보는 금호 아카이브",
+    cap: "택시 2대부터 아테라까지",
     detail: "아카이브 로비에서 출발해 1946년 광주의 택시와 첫 버스, 고속버스 개통, 해외 현장과 공항을 지나 오늘의 아테라까지 이어지는 여정을 아카이브의 실제 사진을 바탕으로 AI가 재현한 영상입니다. 화면을 한 번 더 누르면 크게 재생됩니다." } };
   function hangTV() {
     const side = 3, u = 3.0, w = 3.0, h = w * 9 / 16, cy = 2.3, bz = 0.045;
@@ -10024,14 +10024,14 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     const glowT = canvasTex(128, 128, (g, W) => { const c = W / 2, r = g.createRadialGradient(c, c, 0, c, c, c); r.addColorStop(0, "rgba(255,226,180,0.55)"); r.addColorStop(0.55, "rgba(255,214,160,0.16)"); r.addColorStop(1, "rgba(255,210,150,0)"); g.fillStyle = r; g.fillRect(0, 0, W, W); });
     const glow = onWall(plane(w * 1.7, h * 2.1, new THREE.MeshBasicMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 })), side, u, cy, 0.012); glow.renderOrder = 2;   // its light on the wall
     onWall(new THREE.Mesh(new THREE.CircleGeometry(0.008, 12), new THREE.MeshBasicMaterial({ color: 0xff4a3a })), side, u + w / 2 - 0.06, cy - h / 2 - bz / 2, 0.088);   // standby light
-    const lbl = panelMesh({ kicker: "", title: "금호 80주년", text: "" }, 1.7);
+    const lbl = panelMesh({ kicker: "", title: "한눈에 보는 금호 아카이브", text: "택시 2대부터 아테라까지" }, 1.7);
     onWall(lbl, side, u + 0.1, cy - h / 2 - bz - 0.14 - lbl.userData.h / 2, 0.02);
     return { kind: "art", tv: true, side, u, cy, w: w + 0.5, h: h + 0.5, data: TV.data };
   }
   function openTV() {
     let v = $("tvView");
     if (!v) { v = document.createElement("div"); v.id = "tvView"; v.hidden = true;
-      v.innerHTML = '<div class="bx"><iframe title="금호 80주년 AI 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><button type="button">닫기 ✕</button>';
+      v.innerHTML = '<div class="bx"><iframe title="한눈에 보는 금호 아카이브 AI 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><button type="button">닫기 ✕</button>';
       const st = document.createElement("style"); st.textContent = "#tvView{position:fixed;inset:0;z-index:100500;background:rgba(6,6,7,.93);display:flex;align-items:center;justify-content:center}#tvView[hidden]{display:none}#tvView .bx{width:min(94vw,calc((100vh - 110px)*16/9));aspect-ratio:16/9;background:#000;box-shadow:0 20px 80px rgba(0,0,0,.7);border:1px solid rgba(201,168,106,.35)}#tvView iframe{width:100%;height:100%;border:0;display:block}#tvView button{position:absolute;top:14px;right:14px;background:rgba(40,36,30,.9);color:#f2e7d2;border:1px solid rgba(201,168,106,.6);border-radius:999px;padding:8px 16px;font:600 14px inherit;font-family:inherit;cursor:pointer}";
       document.head.appendChild(st); document.body.appendChild(v);
       const close = () => { v.hidden = true; v.querySelector("iframe").removeAttribute("src"); if (v._snd) setSound(true); };
@@ -10752,7 +10752,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     } else if (s.kind === "overview" && mode === "lobby") {
       set("cYear", "GUIDE  ·  이용 안내"); set("cTitle", "아카이브 이용 안내"); guide = true;   /* how to use the archive, in place of the list of halls */
       set("cCap", "화면을 돌려 로비를 둘러보고, 문을 눌러 각 관에 들어가 보세요.");
-      set("cDetail", "로비에서 화면을 돌려 주변을 둘러보면 사진으로 그린 '80'과 '금호 80주년' 영상, 창업 택시를 관람할 수 있어요. 위쪽의 하늘과 나무는 실시간 계절과 날씨, 시간을 반영해요. 각 관의 문을 누르면 입장해서 전시를 볼 수 있어요. 다섯 개의 관을 모두 관람한 뒤 로비로 돌아오면, 로비 뒤쪽 문을 통해 아테라 타운으로 나갈 수 있어요."); set("cCount", "");
+      set("cDetail", "로비에서 화면을 돌려 주변을 둘러보면 사진으로 그린 '80'과 '한눈에 보는 금호 아카이브' 영상, 창업 택시를 관람할 수 있어요. 위쪽의 하늘과 나무는 실시간 계절과 날씨, 시간을 반영해요. 각 관의 문을 누르면 입장해서 전시를 볼 수 있어요. 다섯 개의 관을 모두 관람한 뒤 로비로 돌아오면, 로비 뒤쪽 문을 통해 아테라 타운으로 나갈 수 있어요."); set("cCount", "");
     } else if (s.kind === "overview") {
       const h = DATA[hallIndex];
       set("cYear", `${HL(hallIndex)}${SPX(h, "  ·  ")}`); set("cTitle", h.title);

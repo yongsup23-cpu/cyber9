@@ -4058,11 +4058,9 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       [[112.2, 124], [153, 185.8]].forEach(([a, b]) => { F(a, 47.6, b, 48, 1.435, 1.445, led, false); F(a, 40.4, a + 0.15, 47.9, 1.43, 1.445, led, false);
         const w = add(new THREE.PlaneGeometry((b - a) * SC, 0.52), wm, (px(a) + px(b)) / 2, 1.18, pz(40.7)); w.renderOrder = 5;
         const t = add(new THREE.PlaneGeometry((b - a) * SC, 7 * SC), new THREE.MeshBasicMaterial({ map: wash(0.45), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), (px(a) + px(b)) / 2, 0.906, pz(44.5)); KGLOW.m.push(t.material); t.rotation.x = -Math.PI / 2; t.renderOrder = 5; });
-      const fm = new THREE.MeshBasicMaterial({ map: wash(0.55), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }); KGLOW.m.push(fm);
       KGLOW.box = [Math.min(px(100), px(188)), Math.max(px(100), px(188)), Math.min(pz(37), pz(128)), Math.max(pz(37), pz(128))];   /* the kitchen: its lights come on as 쿠모 walks in and go out when he leaves */
       KGLOW.on = new THREE.Color(0xfff2d6); KGLOW.off = new THREE.Color(0x8d877d); KGLOW.c.forEach((m) => m.color.copy(KGLOW.off)); KGLOW.m.forEach((m) => { m.opacity = 0; m.visible = false; });
-      F(112.5, 53.35, 185.5, 53.5, 0.015, 0.06, led, false); { const f = add(new THREE.PlaneGeometry(73 * SC, 4.5 * SC), fm, (px(112.5) + px(185.5)) / 2, 0.007, pz(55.7)); f.rotation.x = -Math.PI / 2; f.renderOrder = 5; }
-      F(138.5, 95.95, 181.5, 96.1, 0.015, 0.06, led, false); { const f = add(new THREE.PlaneGeometry(43 * SC, 4 * SC), fm, (px(138) + px(182)) / 2, 0.007, pz(98)); f.rotation.x = -Math.PI / 2; f.rotation.z = Math.PI; f.renderOrder = 5; } }
+      /* no plinth strip and no glow on the floor (v802): the floor stays unlit */ }
     [118, 169.5].forEach((u) => F(u - 0.12, 48, u + 0.12, 48.2, 1.47, 2.28, lam(0xc9c3b8), false));
     F(125, 40.4, 152, 41.6, 1.95, 2.15, lam(0xd8d0c2), false); for (let y = 1.97; y < 2.14; y += 0.025) F(125.3, 41.4, 151.7, 41.7, y, y + 0.008, lam(0xb9b0a1), false); }
   { const TXI = (f, rx, ry) => { const t = new THREE.TextureLoader().load("assets/" + f); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = ANISO; return lam(0xffffff, { map: t }); };   /* the island: a dark grey stone top over a pale stone base */

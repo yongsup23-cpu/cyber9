@@ -4060,7 +4060,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     box(vw + 2 * bz, vh + 2 * bz, 0.08, lam(0x0b0b0c), vx, vy, vz - 0.015);                                   // the cabinet, standing a little off the wall
     const bezel = add(new THREE.PlaneGeometry(vw + 2 * bz, vh + 2 * bz), lam(0x050506), vx, vy, vz - 0.056); bezel.rotation.y = Math.PI;
     const sm = new THREE.MeshBasicMaterial({ color: 0x16181d });
-    { const t = new THREE.TextureLoader().load("assets/img/tv80.jpg"); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; sm.map = t; sm.color.set(0xffffff); sm.needsUpdate = true; }
+    { const t = new THREE.TextureLoader().load("assets/img/tv80b.jpg"); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; sm.map = t; sm.color.set(0xffffff); sm.needsUpdate = true; }
     const scr = add(new THREE.PlaneGeometry(vw, vh), sm, vx, vy, vz - 0.058); scr.rotation.y = Math.PI;
     scr.userData.idx = "aivideo"; PICK.push(scr);
     const sheenT = tex(256, 144, (g, w, h) => { const gr = g.createLinearGradient(w, 0, 0, h); gr.addColorStop(0, "rgba(255,255,255,0.18)"); gr.addColorStop(0.3, "rgba(255,255,255,0.04)"); gr.addColorStop(0.55, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(255,255,255,0.03)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
@@ -4070,7 +4070,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     const capT = tex(900, 170, (g, w, h) => { g.clearRect(0, 0, w, h);
       g.shadowColor = "rgba(0,0,0,0.75)"; g.shadowBlur = 10; g.shadowOffsetY = 2;
       g.fillStyle = "#d8bd8c"; g.fillRect(0, 26, 6, 112);
-      g.textAlign = "left"; g.fillStyle = "#fffaf0"; g.font = '400 96px Georgia, serif'; g.fillText("금호 80주년", 34, 124); });
+      g.textAlign = "left"; g.fillStyle = "#fffaf0"; g.font = `700 62px ${FONT}`; g.fillText("한눈에 보는 금호 아카이브", 34, 84); g.fillStyle = "#e6d3ad"; g.font = `500 36px ${FONT}`; g.fillText("택시 2대부터 아테라까지", 36, 136); });
     const cap = add(new THREE.PlaneGeometry(2.4, 2.4 * 170 / 900), new THREE.MeshBasicMaterial({ map: capT, transparent: true, depthWrite: false }), vx - vw / 2 + 1.2, vy - vh / 2 - 0.45, vz - 0.05); cap.rotation.y = Math.PI; cap.renderOrder = 4; }
   { box(1.0, HT, 2.6, wallM(2.6, HT), X1 - 0.5, HT / 2, -1.8); block(X1 - 1.1, X1, -3.2, -0.4, 0, 9);
     const sg = tex(512, 340, (g, w, h) => { g.fillStyle = "#6e5232"; g.fillRect(0, 0, w, h); const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#c9a46a"); gr.addColorStop(1, "#8a6a3e"); g.fillStyle = gr; g.fillRect(12, 12, w - 24, h - 24);
@@ -4267,7 +4267,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const TVURL = "https://www.youtube.com/embed/videoseries?list=UU38v-jiUXWXXVbWgtCD2S9g&autoplay=1&rel=0";   /* 금호건설TV's uploads list: always opens on the newest video (as in 쿠모의 집) */
   function openTV() { const b = $("tvBox"); const k = $("ktvBtn"); if (k) k.style.display = ""; $("tvFrame").src = TVURL; b.hidden = false; if (window.__bgmAu) window.__bgmAu.pause(); }
   /* v797: the wall screen's own film, in the same viewer (the 금호건설TV channel button steps aside) */
-  function openAIVideo() { const b = $("tvBox"); const k = $("ktvBtn"); if (k) k.style.display = "none"; $("tvFrame").src = "https://www.youtube-nocookie.com/embed/inYoMM5KFqY?rel=0&playsinline=1&autoplay=1"; b.hidden = false; if (window.__bgmAu) window.__bgmAu.pause(); }
+  function openAIVideo() { const b = $("tvBox"); const k = $("ktvBtn"); if (k) k.style.display = "none"; $("tvFrame").src = "https://www.youtube-nocookie.com/embed/N6G7dnx4d7k?rel=0&playsinline=1&autoplay=1"; b.hidden = false; if (window.__bgmAu) window.__bgmAu.pause(); }
   $("tvBox").querySelector(".x").addEventListener("click", () => { $("tvBox").hidden = true; $("tvFrame").src = "about:blank"; });
   ["pointerdown", "pointerup", "wheel", "touchstart", "touchend"].forEach((ev) => $("tvBox").addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
   const toast = (t, ms) => { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), ms || 2200); };
