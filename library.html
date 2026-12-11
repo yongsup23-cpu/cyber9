@@ -4267,7 +4267,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const TVURL = "https://www.youtube.com/embed/videoseries?list=UU38v-jiUXWXXVbWgtCD2S9g&autoplay=1&rel=0";   /* 금호건설TV's uploads list: always opens on the newest video (as in 쿠모의 집) */
   function openTV() { const b = $("tvBox"); const k = $("ktvBtn"); if (k) k.style.display = ""; $("tvFrame").src = TVURL; b.hidden = false; if (window.__bgmAu) window.__bgmAu.pause(); }
   /* v797: the wall screen's own film, in the same viewer (the 금호건설TV channel button steps aside) */
-  function openAIVideo() { const b = $("tvBox"); const k = $("ktvBtn"); if (k) k.style.display = "none"; $("tvFrame").src = "https://www.youtube-nocookie.com/embed/rvU-7NNb3Jw?rel=0&playsinline=1&autoplay=1"; b.hidden = false; if (window.__bgmAu) window.__bgmAu.pause(); }
+  function openAIVideo() { const b = $("tvBox"); const k = $("ktvBtn"); if (k) k.style.display = "none"; $("tvFrame").src = "https://www.youtube-nocookie.com/embed/inYoMM5KFqY?rel=0&playsinline=1&autoplay=1"; b.hidden = false; if (window.__bgmAu) window.__bgmAu.pause(); }
   $("tvBox").querySelector(".x").addEventListener("click", () => { $("tvBox").hidden = true; $("tvFrame").src = "about:blank"; });
   ["pointerdown", "pointerup", "wheel", "touchstart", "touchend"].forEach((ev) => $("tvBox").addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
   const toast = (t, ms) => { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), ms || 2200); };
