@@ -1,3 +1,4 @@
+v813: 3관(뛰다) 26번 '제4대 박삼구 회장 취임' 설명 보강 — '업계 최고 1등' 목표, 5대 핵심경영방침, 2004년 '금호아시아나그룹' 명칭 변경 추가. 음성해설 새로 녹음. 올릴 파일: index.html, park.html, 업로드안내.txt, audio/docent/b4a9d968.mp3 (audio/docent/619a9ff5.mp3는 지워도 됨)
 v812: 2관(펴다) 117번 '운항훈련원 준공'(1992.1.31) 삭제 — 2관 128점 → 127점, 뒤 번호가 하나씩 당겨짐 / 3관(뛰다) 3번 '중국 합작 운수회사 개업식' 위아래 2장 묶음에서 위 사진을 빼고 아래 사진만 남김. 올릴 파일: index.html, park.html, 업로드안내.txt, special/revival_k02c.jpg, special/atlas_7.jpg (special/revival_k02b.jpg는 지워도 됨)
 v811: 로비 음성해설 4곳을 각 관과 같은 목소리로 새로 녹음(이용 안내, '한눈에 보는 금호 아카이브' 영상, 제2관 문, 제3관 문 — 글이 바뀐 뒤 녹음이 없어 기기 음성으로 나오던 곳). 올릴 파일: index.html, park.html, 업로드안내.txt, audio/docent/a57dc181.mp3, audio/docent/81841cd3.mp3, audio/docent/f26bed75.mp3, audio/docent/02a6e052.mp3
 v810: 금호 타워 쌓기 — v809에서 넣은 왼쪽 문구 목록을 없애고 v808 상태로 되돌림(문구는 예전처럼 잠깐 떴다 사라짐). 올릴 파일: tower.html, index.html, park.html, 업로드안내.txt
