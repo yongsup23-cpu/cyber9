@@ -1,3 +1,4 @@
+v808: 앱스스크립트 v26(금지어 추가: 죽음·싫다·광고·홍보·장난치냐·장난하냐·섹시·똥꼬·짜증, 성기 관련 낱말) 새 배포 주소로 교체(…AKfycby2J7oc1qw_…), kr.js?v=27 / 올릴 파일: index.html, park.html, kr.js, gb.html, coin.html, bounce.html, tower.html, taxi.html, usquare.html, library.html, kumohome.html, valuehall.html, 업로드안내.txt
 v807: '한눈에 보는 금호 아카이브' 영상을 유·스퀘어 장면을 고친 새 영상(youtu.be/UX3ZwCI05wY)으로 교체 — 로비 스크린, 도서관 스크린. 올릴 파일: index.html, park.html, library.html, 업로드안내.txt
 v806: 아카이브 로비에서도 화면을 누르고 있으면 그 방향으로 걸어가도록 제한을 풂(전시관·아테라 타운과 같음). 창업 택시를 누르고 있을 때는 지금처럼 택시가 돌아감. 올릴 파일: index.html, park.html, 업로드안내.txt
 v805: '한눈에 보는 금호 아카이브' 영상을 자막을 다듬은 새 영상(youtu.be/CmuBl6t3Xp0)으로 교체 — 로비 스크린, 도서관 스크린. 올릴 파일: index.html, park.html, library.html, 업로드안내.txt
