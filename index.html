@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v858 · 2026.12.17</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v860 · 2026.12.17</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -8034,10 +8034,12 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
             g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = joint; for (let y = 0; y < H; y += 34) g.fillRect(0, y, W, 2); for (let x = 0; x < W; x += 64) g.fillRect(x, 0, 2, H);
             if (edge) { g.fillStyle = edge; g.fillRect(0, 0, 26, H); g.fillRect(W - 26, 0, 26, H); }
             g.fillStyle = "#3b3f46"; g.fillRect(0, H * 0.9, W, H * 0.1);   // dark stone at the foot
-            const pxX = W / fw, pxY = H / fh, LH = 2.0;   /* v855: letters 2.0 m tall - the run is 5.5 storeys in the photographs of 102 and 103동 */
+            const lum = (h) => { const v = h.replace("#", ""); return parseInt(v.slice(0, 2), 16) * 0.299 + parseInt(v.slice(2, 4), 16) * 0.587 + parseInt(v.slice(4, 6), 16) * 0.114; };
+            /* v860: dark letters on a pale wall read smaller than pale letters on a dark one, so they are set 4 % larger - the sign painter's correction - and the two end walls look alike */
+            const pxX = W / fw, pxY = H / fh, LH = fw / 7 * (lum(ink) < lum(bg) ? 1.04 : 1);   /* v859: the sign scales with the wall (2.0 m of letter on a 14 m wall, as measured from the photographs) */
             if (word) awBox(g, W * 0.74, H * 0.24, LH * pxX, LH * AW_AR * pxY, ink, true);   /* the name stands to the right of the wall, reading down */
-            g.fillStyle = ink; g.font = `600 ${Math.round(1.4 * pxY)}px ${FONT}`; g.textAlign = "center";
-            g.fillText(num, W * 0.74, word ? H * 0.24 + LH * AW_AR * pxY / 2 + 4 * pxY : H * 0.86); }) }); m.__white = bg !== NV; OUT.arteraMats.push(m); return m; };
+            g.fillStyle = ink; g.font = `600 ${Math.round(LH * 0.7 * pxY)}px ${FONT}`; g.textAlign = "center";
+            g.fillText(num, W * 0.74, word ? H * 0.24 + LH * AW_AR * pxY / 2 + LH * 2 * pxY : H * 0.86); }) }); m.__white = bg !== NV; OUT.arteraMats.push(m); return m; };
         const T = [   // x, z (front at +z), width, floors, front, depth
           [-252, 12, 20, 25, win(6, 51, "707", 0.6, 0.3), 14], [-229, -14, 15, 33, win(5, 52, "701", 0.62, 0.3), 13],
           [-207, 14, 14, 23, wall(NV, "#ffffff", "rgba(255,255,255,0.10)", "ARTERA", "706", 0, 14, 23 * FHc), 15], [-182, -12, 16, 36, win(5, 53, "702", 0.6, 0.3), 13],
