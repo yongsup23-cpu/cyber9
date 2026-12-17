@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v855 · 2026.12.17</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v856 · 2026.12.17</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -7791,12 +7791,12 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
       /* 쿠모의 집 has no door of its own: tap the towers, or the shops and car park along the podium, and 쿠모 is asked whether to go home */
       // left: tall greige tower with the lit ARTERA sign
       tower(-36, 6, 17, 14, H1 + 6, "#eceae5", "#5d626a", "#f6f5f2",
-        facade(17, H1, 6, "#eceae5", "#5d626a", "#f7f6f3", { seed: 1, band: "#5d534c", bandX: 0, bandW: 0.32, sign: { text: "ARTERA", size: 150, box: [60, 288], vertical: true, x: 0.16, y: 0.15 } }),
+        facade(17, H1, 6, "#eceae5", "#5d626a", "#f7f6f3", { seed: 1, band: "#5d534c", bandX: 0, bandW: 0.32, sign: { text: "ARTERA", size: 150, box: [60, 288], vertical: true, x: 0.16, y: 0.24 }, signCol: "#ffffff" }),
         facade(14, H1, 4, "#e2e0db", "#5d626a", "#f1f0ec", { seed: 2 }));
       { // the ARTERA sign again, unaffected by fog: in every weather (snow, rain, mist) the name still reads
-        const W = 17, Hh = H1 + 6, fx = 0.32, fy = 0.3, cw = Math.round(512 * fx), ch = Math.round(2048 * fy);
+        const W = 17, Hh = H1 + 6, fx = 0.32, fy = 0.4, cw = Math.round(512 * fx), ch = Math.round(2048 * fy);   /* v856: taller, so the sign at 0.24 down the wall still falls inside it */
         const tx = canvasTex(cw, ch, (g) => { g.clearRect(0, 0, cw, ch); 
-          awBox(g, 0.16 * 512, 0.15 * 2048, 60, 288, "#f4f1ea", true); });
+          awBox(g, 0.16 * 512, 0.24 * 2048, 60, 288, "#ffffff", true); });
         const m = new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: 1, fog: false, depthWrite: false });
         const sg = new THREE.Mesh(new THREE.PlaneGeometry(W * fx, Hh * fy), m); sg.position.set(-36 - W / 2 + W * fx / 2, Hh - Hh * fy / 2, 6 + 7 + 0.08); A.add(sg); OUT.arteraSign = m; }
       // centre front: pale beige tower
