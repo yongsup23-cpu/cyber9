@@ -377,7 +377,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v853 · 2026.12.17</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v854 · 2026.12.17</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -7771,7 +7771,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
           if (opt.band2 && !lit) { g.fillStyle = opt.band2; g.fillRect(opt.band2X * tw, 0, opt.band2W * tw, th); }
           if (opt.cap) { g.fillStyle = lit ? "#000" : opt.cap; g.fillRect(0, 0, tw, th * (opt.capH || 0.06)); }   // the crown
           if (opt.sign) { g.save(); g.fillStyle = lit ? "#fff" : (opt.signCol || "#f4f1ea"); g.font = `800 ${opt.sign.size}px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
-            if (opt.sign.h) awMark(g, opt.sign.x * tw, opt.sign.y * th, opt.sign.h, lit ? "#fff" : (opt.signCol || "#f4f1ea"), opt.sign.vertical ? Math.PI / 2 : 0);   /* v853: the official wordmark, not letters set in a substitute font */
+            if (opt.sign.box) awBox(g, opt.sign.x * tw, opt.sign.y * th, opt.sign.box[0], opt.sign.box[1], lit ? "#fff" : (opt.signCol || "#f4f1ea"), !!opt.sign.vertical);   /* v854: the official wordmark, sized in metres on the wall */
             else if (opt.sign.vertical) { g.translate(opt.sign.x * tw, opt.sign.y * th); g.rotate(Math.PI / 2); g.fillText(opt.sign.text, 0, 0); }
             else g.fillText(opt.sign.text, opt.sign.x * tw, opt.sign.y * th);
             if (opt.sign2) { g.font = `700 ${opt.sign2.size}px ${FONT}`; g.fillText(opt.sign2.text, opt.sign2.x * tw, opt.sign2.y * th); }
@@ -7792,12 +7792,12 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
       /* 쿠모의 집 has no door of its own: tap the towers, or the shops and car park along the podium, and 쿠모 is asked whether to go home */
       // left: tall greige tower with the lit ARTERA sign
       tower(-36, 6, 17, 14, H1 + 6, "#eceae5", "#5d626a", "#f6f5f2",
-        facade(17, H1, 6, "#eceae5", "#5d626a", "#f7f6f3", { seed: 1, band: "#5d534c", bandX: 0, bandW: 0.32, sign: { text: "ARTERA", size: 150, h: 58, vertical: true, x: 0.16, y: 0.14 } }),
+        facade(17, H1, 6, "#eceae5", "#5d626a", "#f7f6f3", { seed: 1, band: "#5d534c", bandX: 0, bandW: 0.32, sign: { text: "ARTERA", size: 150, box: [108, 521], vertical: true, x: 0.16, y: 0.16 } }),
         facade(14, H1, 4, "#e2e0db", "#5d626a", "#f1f0ec", { seed: 2 }));
       { // the ARTERA sign again, unaffected by fog: in every weather (snow, rain, mist) the name still reads
         const W = 17, Hh = H1 + 6, fx = 0.32, fy = 0.3, cw = Math.round(512 * fx), ch = Math.round(2048 * fy);
         const tx = canvasTex(cw, ch, (g) => { g.clearRect(0, 0, cw, ch); 
-          awMark(g, 0.16 * 512, 0.14 * 2048, 58, "#f4f1ea", Math.PI / 2); });
+          awBox(g, 0.16 * 512, 0.16 * 2048, 108, 521, "#f4f1ea", true); });
         const m = new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: 1, fog: false, depthWrite: false });
         const sg = new THREE.Mesh(new THREE.PlaneGeometry(W * fx, Hh * fy), m); sg.position.set(-36 - W / 2 + W * fx / 2, Hh - Hh * fy / 2, 6 + 7 + 0.08); A.add(sg); OUT.arteraSign = m; }
       // centre front: pale beige tower
@@ -8031,17 +8031,19 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
           sign: { text: num, size: 40, x: bandX + bandW / 2, y: 0.07 }, sign2: { text: num, size: 34, x: bandX + bandW / 2, y: 0.83 }, signCol: "#5a6274" });
         const sideF = facade(13, 95, 4, "#e4e6ea", gl, "#f4f5f7", { rows: 30, seed: 41, low: true, cap: NV, capH: 0.045, band: NV, bandX: 0.82, bandW: 0.18 });
         const sideW = facade(13, 95, 4, "#eef0f2", gl, "#f8f9fa", { rows: 30, seed: 42, low: true });   // the white end-wall towers: plain white sides, no navy edge
-        const wall = (bg, ink, joint, word, num, edge) => { const m = new THREE.MeshLambertMaterial({ map: canvasTex(256, 1024, (g, W, H) => {   // a windowless end wall in panels, with ARTERA reading down it
+        const wall = (bg, ink, joint, word, num, edge, fw, fh) => { const m = new THREE.MeshLambertMaterial({ map: canvasTex(256, 1024, (g, W, H) => {   // a windowless end wall in panels, with ARTERA reading down it
             g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = joint; for (let y = 0; y < H; y += 34) g.fillRect(0, y, W, 2); for (let x = 0; x < W; x += 64) g.fillRect(x, 0, 2, H);
             if (edge) { g.fillStyle = edge; g.fillRect(0, 0, 26, H); g.fillRect(W - 26, 0, 26, H); }
             g.fillStyle = "#3b3f46"; g.fillRect(0, H * 0.9, W, H * 0.1);   // dark stone at the foot
-            if (word) awMark(g, W * 0.74, H * 0.24, 34, ink, Math.PI / 2);   /* the name stands to the right of the wall, as built */
-            g.fillStyle = ink; g.font = `600 26px ${FONT}`; g.textAlign = "center"; g.fillText(num, W * 0.74, H * 0.86); }) }); m.__white = bg !== NV; OUT.arteraMats.push(m); return m; };
+            const pxX = W / fw, pxY = H / fh, LH = 3.4;   /* v854: letters 3.4 m tall, after the photographs of the real blocks */
+            if (word) awBox(g, W * 0.74, H * 0.24, LH * pxX, LH * AW_AR * pxY, ink, true);   /* the name stands to the right of the wall, reading down */
+            g.fillStyle = ink; g.font = `600 ${Math.round(1.7 * pxY)}px ${FONT}`; g.textAlign = "center";
+            g.fillText(num, W * 0.74, word ? H * 0.24 + LH * AW_AR * pxY / 2 + 2.6 * pxY : H * 0.86); }) }); m.__white = bg !== NV; OUT.arteraMats.push(m); return m; };
         const T = [   // x, z (front at +z), width, floors, front, depth
           [-252, 12, 20, 25, win(6, 51, "707", 0.6, 0.3), 14], [-229, -14, 15, 33, win(5, 52, "701", 0.62, 0.3), 13],
-          [-207, 14, 14, 23, wall(NV, "#ffffff", "rgba(255,255,255,0.10)", "ARTERA", "706"), 15], [-182, -12, 16, 36, win(5, 53, "702", 0.6, 0.3), 13],
-          [-156, -18, 15, 33, win(5, 54, "703", 0.6, 0.3), 13], [-152, 12, 15, 26, wall("#f4f5f6", "#5a6274", "rgba(0,0,0,0.07)", "", "705"), 15],
-          [-125, 8, 15, 24, wall("#f4f5f6", NV, "rgba(0,0,0,0.07)", "ARTERA", "704"), 15]];   // white end walls: no navy edging
+          [-207, 14, 14, 23, wall(NV, "#ffffff", "rgba(255,255,255,0.10)", "ARTERA", "706", 0, 14, 23 * FHc), 15], [-182, -12, 16, 36, win(5, 53, "702", 0.6, 0.3), 13],
+          [-156, -18, 15, 33, win(5, 54, "703", 0.6, 0.3), 13], [-152, 12, 15, 26, wall("#f4f5f6", "#5a6274", "rgba(0,0,0,0.07)", "", "705", 0, 15, 26 * FHc), 15],
+          [-125, 8, 15, 24, wall("#f4f5f6", NV, "rgba(0,0,0,0.07)", "ARTERA", "704", 0, 15, 24 * FHc), 15]];   // white end walls: no navy edging
         T.forEach(([x, z, W, FLn, front, D]) => { const H = FLn * FHc, endWall = !!(front.map && front.map.image && front.map.image.width === 256), white = endWall && front.__white;
           cplx(x, z, W, D, H, front, white ? sideW : sideF, white ? 0xdfe2e6 : 0x2b3a6e);   // an end wall (706, 705, 704): its way in is round the right-hand side
           const lb = new THREE.Mesh(new THREE.BoxGeometry(endWall ? 2.2 : 5, 0.3, endWall ? 5 : 2.2), lam(0xe9e7e2)), dr = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.8), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
@@ -8130,7 +8132,7 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
       { // further left: 에코델타시티 아테라 (Busan) — sixteen blocks of 16 storeys, white with charcoal and bronze bays, glass sky lounges on top,
         // a sunken plaza with a media-facade wall at the front and a park-like garden (pine, maple, cherry) between the blocks
         const FH3 = 2.9, gl = "#46505a", wh = "#f3f2ef", ch = "#3a3f47", bz = "#9c7d5c";
-        const fA = facade(14, 49, 5, wh, gl, "#ffffff", { rows: 16, seed: 41, band: ch, bandX: 0, bandW: 0.2, band2: bz, band2X: 0.84, band2W: 0.16, cap: ch, capH: 0.07, sign: { text: "ARTERA", size: 58, h: 27, x: 0.55, y: 0.035 }, signCol: "#f4f1ea" });
+        const fA = facade(14, 49, 5, wh, gl, "#ffffff", { rows: 16, seed: 41, band: ch, bandX: 0, bandW: 0.2, band2: bz, band2X: 0.84, band2W: 0.16, cap: ch, capH: 0.07, sign: { text: "ARTERA", size: 58, box: [179, 26], x: 0.55, y: 0.04 }, signCol: "#f4f1ea" });
         const fB = facade(14, 49, 5, wh, gl, "#ffffff", { rows: 16, seed: 42, band: bz, bandX: 0.4, bandW: 0.2, cap: ch, capH: 0.07 });
         const fC = facade(14, 49, 5, "#dedfe1", gl, "#f4f4f2", { rows: 16, seed: 43, band: ch, bandX: 0.8, bandW: 0.2, cap: ch, capH: 0.07 });
         const fS = facade(12, 49, 4, "#e9e9e6", gl, "#ffffff", { rows: 16, seed: 44, band: ch, bandX: 0, bandW: 0.25, cap: ch, capH: 0.07 });
@@ -13157,6 +13159,15 @@ ${IT("어디서 보나요?", "아카이브관 정면에서 봤을 때 왼편, �
   const awReady = () => AW_IMG.complete && AW_IMG.naturalWidth > 0;
   const awTint = (col) => { if (AW_TINT[col]) return AW_TINT[col]; const c = document.createElement("canvas"); c.width = AW_IMG.naturalWidth; c.height = AW_IMG.naturalHeight;
     const x = c.getContext("2d"); x.drawImage(AW_IMG, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return (AW_TINT[col] = c); };
+  /* v854: the wordmark drawn to fill an exact box in texture space - ex across, ey down - so that a face
+     whose texture is stretched (512 x 2048 over a tall narrow wall) still shows the true letter proportions.
+     vertical: the mark reads downward, as on the end walls of the real blocks. */
+  const awBox = (g, cx, cy, ex, ey, col, vertical) => { if (!awReady()) { CI_MISS = true; return; }
+    g.save(); g.translate(cx, cy);
+    if (vertical) { g.rotate(Math.PI / 2); g.drawImage(awTint(col), -ey / 2, -ex / 2, ey, ex); }
+    else g.drawImage(awTint(col), -ex / 2, -ey / 2, ex, ey);
+    g.restore(); };
+  const AW_AR = 785 / 98;   /* the artwork: 8.01 long to 1 tall */
   /* the wordmark h px tall, centred on (x, y) and turned by rot radians; draws nothing while it is still loading */
   const awMark = (g, x, y, h, col, rot) => { if (!awReady()) { CI_MISS = true; return 0; }
     const w = h * AW_IMG.naturalWidth / AW_IMG.naturalHeight; g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.drawImage(awTint(col), -w / 2, -h / 2, w, h); g.restore(); return w; };
