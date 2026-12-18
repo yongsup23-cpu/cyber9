@@ -8,7 +8,7 @@
   if (carry && Date.now() - carry.t < 120000) (carry.k || []).forEach(function (k) { sessionStorage.setItem(k, "1"); }); } catch (e) {}   /* items handed over by the page just left are always kept, whatever the browser says about where we came from */
   window.kumhoHop = function () { try { sessionStorage.setItem("kumhoHop", String(Date.now())); var got = ["kumhoHeritageGot", "kumhoEasyGot", "kumhoMapGot", "kumhoGuideGot", "kumhoTicket", "kumhoBusGot", "kumhoTaxiGot", "kumhoHoopDone", "kumhoCoinDone", "kumhoAirGot", "kumhoCgGot"].filter(function (k) { return sessionStorage.getItem(k) === "1"; }); sessionStorage.setItem("kumhoItemsCarry", JSON.stringify({ t: Date.now(), k: got })); } catch (e) {} }; })();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>금호 타워 쌓기 · 아테라 타운</title>
+<title>금호건설 60년 타워 · 아테라 타운</title>
 <style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#9fd8ff;font-family:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #top{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:12px 14px;z-index:5;pointer-events:none}
@@ -30,12 +30,12 @@
 .hof{margin-top:12px;font-weight:800;color:#1d2a5a;font-size:14px}.tb{margin-top:6px;max-height:210px;overflow:auto}.tb table{width:100%;border-collapse:collapse;font-size:14px}.tb th{color:#8a7a5a;font-weight:700;padding:3px;border-bottom:1px solid #e3d6b8}.tb td{padding:4px 3px;border-bottom:1px dashed #eadfc6}.tb tr.me td{background:#fff1b8;font-weight:800;color:#e3343a}.tb .no{color:#8a7a5a;font-size:13px;padding:6px}
 .card .big{font-weight:900;font-size:44px;line-height:1.1;font-family:inherit;color:#e3343a;margin:4px 0}.save{display:flex;gap:6px;justify-content:center;margin:8px 0}.save[hidden]{display:none}.save input{width:120px;padding:10px;border-radius:12px;border:2px solid #e3d6b8;font-weight:800;font-size:18px;font-family:inherit;text-align:center;text-transform:uppercase}.saved{font-weight:800;color:#1d7a4a;min-height:1.2em;font-size:14px}
 .card{max-height:calc(100vh - 24px);overflow:auto}
-#story{position:fixed;left:50%;top:128px;transform:translate(-50%,-10px);z-index:5;background:rgba(255,250,240,.95);border-radius:16px;padding:8px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0;pointer-events:none;white-space:nowrap;max-width:92vw}#story b{color:#e3343a;font-size:26px;font-weight:900}#story span{color:#2a2f45;font-weight:800;font-size:16px}#story i{display:flex;align-items:center;gap:12px;font-style:normal}#story.multi{flex-direction:column;align-items:flex-start;gap:3px}#log{position:fixed;left:14px;bottom:16px;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;max-height:38vh;max-width:min(300px,56vw);overflow:hidden;pointer-events:none;opacity:0;transition:opacity .3s}#log.on{opacity:1}#log .li{background:rgba(255,250,240,.92);border-radius:9px;padding:4px 9px;font-size:12px;font-weight:700;color:#2a2f45;box-shadow:0 2px 7px rgba(0,0,0,.14);line-height:1.35;animation:logIn .35s ease both}#log .li b{color:#e3343a;font-weight:900;margin-right:5px}@keyframes logIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}#cele{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);z-index:6;background:linear-gradient(135deg,#ffd76a,#f28a3b);color:#fff;border-radius:22px;padding:16px 26px;text-align:center;box-shadow:0 10px 30px rgba(194,65,12,.4);opacity:0;pointer-events:none;border:4px solid #fff}
+#story{position:fixed;left:50%;top:128px;transform:translate(-50%,-10px);z-index:5;background:rgba(255,250,240,.95);border-radius:16px;padding:8px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0;pointer-events:none;white-space:nowrap;max-width:92vw}#story b{color:#e3343a;font-size:26px;font-weight:900}#story span{color:#2a2f45;font-weight:800;font-size:16px}#story i{display:flex;align-items:center;gap:12px;font-style:normal}#story.multi{flex-direction:column;align-items:flex-start;gap:3px}#log{position:fixed;left:14px;bottom:16px;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:4px;max-height:38vh;max-width:calc(100vw - 28px);overflow:hidden;pointer-events:none;opacity:0;transition:opacity .3s}#log.on{opacity:1}#log .li{flex-shrink:0;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;background:rgba(255,250,240,.92);border-radius:9px;padding:4px 9px;font-size:12px;font-weight:700;color:#2a2f45;box-shadow:0 2px 7px rgba(0,0,0,.14);line-height:1.35;animation:logIn .35s ease both}#log .li b{color:#e3343a;font-weight:900;margin-right:5px}@keyframes logIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}#cele{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);z-index:6;background:linear-gradient(135deg,#ffd76a,#f28a3b);color:#fff;border-radius:22px;padding:16px 26px;text-align:center;box-shadow:0 10px 30px rgba(194,65,12,.4);opacity:0;pointer-events:none;border:4px solid #fff}
 #cele b{display:block;white-space:nowrap;font-size:30px;font-weight:900;text-shadow:0 2px 0 rgba(150,60,0,.45)}#cele span{display:block;font-size:16px;font-weight:800;margin-top:4px;letter-spacing:.1em}
 #cele.on{animation:cel 2.6s ease forwards}@keyframes cel{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
 @media (max-width:600px){#cele b{font-size:20px}#cele{padding:12px 16px}}
 #story.on{animation:sty 2.8s ease forwards}@keyframes sty{0%{opacity:0;transform:translate(-50%,-10px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
-@media (max-width:600px){#story{top:112px}#story b{font-size:20px}#story span{font-size:13px}#story.multi b{font-size:16px}#log{left:10px;bottom:12px;max-width:54vw;max-height:30vh}#log .li{font-size:11px;padding:3px 7px;border-radius:8px}}
+@media (max-width:600px){#story{top:112px}#story b{font-size:20px}#story span{font-size:13px}#story.multi b{font-size:16px}#log{left:8px;bottom:12px;max-width:calc(100vw - 16px);max-height:30vh}#log .li{font-size:10.5px;padding:3px 7px;border-radius:8px;letter-spacing:-.02em}}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}#fade.on{opacity:1}</style>
 <script src="kr.js?v=27"></script>
 </head>
@@ -44,11 +44,11 @@
 <div id="top"><button type="button" id="exitBtn">← 아테라 타운으로 나가기</button><div id="stat"><span id="floors" hidden>🏢 0층</span><span id="best">최고 0층</span></div></div>
 <div id="clock"><small>높이</small><b id="time">0</b><small>층</small><div id="popz"></div></div>
 <div id="story"></div><div id="log"></div><div id="cele"><b>🎉 금호건설 60주년 축하~!</b><span>1967 → 2027</span></div>
-<div class="pnl" id="start" hidden><div class="card"><div class="k">KUMHO TOWER</div><h1>금호 타워 쌓기</h1><p class="lead">아테라 아파트를 한 층씩,<br>100층까지 쌓아 보세요!</p>
+<div class="pnl" id="start" hidden><div class="card"><div class="k">KUMHO TOWER</div><h1>금호건설 60년 타워</h1><p class="lead">아테라 아파트를 한 층씩,<br>100층까지 쌓아 보세요!</p>
 <ul class="rules"><li><b>화면을 누르면</b>(스페이스) 층을 내려놔요</li><li>삐져나온 부분은 잘려 나가요. 딱 맞추면 <b>PERFECT</b></li><li>10층마다 오는 <b style="color:#f28a3b">주황 ARTERA 층</b>을 딱 맞추면 폭이 2배</li><li>60층부터는 크레인 속도가 갑자기 바뀌어요</li></ul><p style="margin:0"><span id="bestStart" style="font-size:14px;color:#8a7a5a"></span></p>
 <button type="button" id="goBtn">▶ 시작하기</button><button type="button" class="g" id="exit2">나가기</button></div></div>
 <div class="pnl" id="over" hidden style="align-items:flex-end;padding-bottom:22px;background:rgba(20,40,70,.18)"><div class="card"><h1 class="t"></h1><div class="big"></div><p class="s"></p><div class="save" id="save" hidden><input id="ini" maxlength="3" placeholder="ABC" autocomplete="off"><button type="button" id="sv">등록</button></div><div class="hof">🏆 명예의 전당 · 높이 TOP 10</div><div class="tb" id="tb"></div><button type="button" id="againBtn">↻ 다시 하기</button><button type="button" class="g" id="exit3">아테라 타운으로</button></div></div>
-<div id="ld">금호 타워 쌓기 준비 중…</div><div id="fade"></div>
+<div id="ld">금호건설 60년 타워 준비 중…</div><div id="fade"></div>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -3890,7 +3890,7 @@ else (typeof self !== 'undefined' ? self : this).MeshoptDecoder = MeshoptDecoder
 
 window.MeshoptDecoder=MeshoptDecoder;</script>
 <script>
-/* 금호 타워 쌓기 — a stacking game in 아테라 타운 (three.js r128), in the same cartoon look as 금호 바운스.
+/* 금호건설 60년 타워 — a stacking game in 아테라 타운 (three.js r128), in the same cartoon look as 금호 바운스.
    A tower crane swings each new floor of an ARTERA apartment left and right over the building; a tap (or space) lets it go.
    Whatever hangs over the floor below is sliced off and tumbles down; land it dead on and it is PERFECT (three in a row and the floor grows back a little).
    Every five floors a board tells a year of 금호건설's story; miss the building entirely and the run ends. */
@@ -3979,8 +3979,8 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       const bl = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false })); bl.rotation.x = -Math.PI / 2; bl.position.set(4.4, 0.02, 4.2); bl.renderOrder = 3; scene.add(bl); }, undefined, () => {}); }
 
   // ---- 금호건설's story, a board every five floors ----
-  const YEARS = [[1967, "제일토목건축 설립, 금호건설의 시작"], [1977, "금호, 건설업에 본격 진출"], [1978, "‘금호건설’로 상호 변경 · 사우디 첫 해외 공사"], [1983, "사우디아라비아 킹파이잘 병원 의사 숙소 건립공사"], [1988, "첫 주거 브랜드 ‘금호타운’"], [1993, "(주) 금호건설로 상호변경"], [1999, "주거 브랜드 ‘금호베스트빌’"],
-    [2001, "인천국제공항 개항 · ‘리첸시아’ 출시"], [2003, "친환경 아파트 브랜드 ‘어울림’"], [2010, "UAE 아부다비 공항 관제탑 준공"], [2011, "서울 한남더힐 완공"], [2012, "두바이 신공항 마감공사 준공"], [2021, "금호산업의 이름을 금호건설로 변경"], [2024, "새 주거 브랜드 ‘아테라’ 탄생"], [2026, "금호 80주년!"], [2027, "금호건설 60주년! 60층 완성"],
+  const YEARS = [[1967, "제일토목건축 설립, 금호건설의 시작"], [1977, "금호, 건설업에 본격 진출"], [1978, "‘금호건설’로 상호 변경 · 사우디 첫 해외 공사"], [1983, "사우디아라비아 킹파이잘 병원 의사 숙소 건립공사"], [1988, "첫 주거 브랜드 ‘금호타운’"], [1993, "(주) 금호건설로 상호변경"], [1999, "주거 브랜드 ‘금호베스트빌’ 출시"],
+    [2001, "인천국제공항 개항 · ‘리첸시아’ 출시"], [2003, "친환경 아파트 브랜드 ‘어울림’ 출시"], [2010, "UAE 아부다비 공항 관제탑 준공"], [2011, "서울 한남더힐 완공"], [2012, "두바이 신공항 마감공사 준공"], [2021, "금호산업의 이름을 금호건설로 변경"], [2024, "새 주거 브랜드 ‘아테라’ 탄생"], [2026, "금호 80주년!"], [2027, "금호건설 60주년! 60층 완성"],
     [2037, "금호건설 70주년을 향해!"], [2046, "금호 100주년을 향해!"], [2047, "금호건설 80주년을 향해!"], [2057, "금호건설 90주년을 향해!"], [2067, "금호건설 100주년! 100층 완성"]];   /* v712: one floor is one year from 1967 — the story shows on the floor of its year (60층 = 2027, 금호건설 60주년); 1967 itself shows on the 1st floor */
   const EVF = {}; YEARS.forEach(([y, t]) => { const f = Math.max(1, y - 1967); (EVF[f] = EVF[f] || []).push([String(y), t]); });   /* v850: a floor can carry more than one event */
 
@@ -4011,7 +4011,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const best = () => { try { return +(localStorage.getItem("kumhoTowerBest") || 0); } catch (e) { return 0; } };
   const yTop = () => 1.2 + G.n * FH;   /* the roof of the building so far */
   function spawn() { const band = (G.n + 1) % 10 === 0 ? "art" : (G.n + 1) % 5 === 0;   /* every 10th floor is the orange ARTERA floor */ const o = slab(G.w, band); scene.add(o); G.cur = o; G.t = Math.random() * Math.PI * 2; G.st = "swing"; G.band = band; place(0); }
-  const swingSpeed = () => G.n < 60 ? 1.0308375 * Math.pow(1.1, Math.floor(G.n / 10))   /* v767: up to the 60th floor 5 % quicker */ : 0.981750 * Math.pow(1.1, 6) * (G.rnd || 1);   /* v666: every stage 10 % quicker (0.8925 × 1.1) */   /* 0.8925 = 0.85 + 5 % */   /* 10 % quicker every 10 floors up to 60; past 60 the pace holds, but now and then it suddenly goes slow or fast */
+  const swingSpeed = () => 0.95 * (G.n < 60 ? 1.0308375 * Math.pow(1.1, Math.floor(G.n / 10))   /* v767: up to the 60th floor 5 % quicker */ : 0.981750 * Math.pow(1.1, 6) * (G.rnd || 1));   /* v869b: everything 5 % slower */   /* v666: every stage 10 % quicker (0.8925 × 1.1) */   /* 0.8925 = 0.85 + 5 % */   /* 10 % quicker every 10 floors up to 60; past 60 the pace holds, but now and then it suddenly goes slow or fast */
   let AMP = 5.0;
   function place(dt) { if (G.n >= 60) { G.rt = (G.rt || 0) - dt; if (G.rt <= 0) { const r = Math.random(); G.rnd = r < 0.3 ? 0.55 : r < 0.6 ? 1.6 : 1; G.rt = G.rnd === 1 ? 1 + Math.random() * 1.5 : 0.5 + Math.random() * 0.9; } } else G.rnd = 1;
     G.t += dt * swingSpeed(); G.x = Math.sin(G.t) * AMP; const hy = yTop() + 2.6; G.cur.position.set(G.x, hy, 0); G.cur.rotation.z = Math.cos(G.t) * 0.03; }
@@ -4035,7 +4035,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   function lose() { G.st = "fall"; G.vy = 0; FALL.push({ o: G.cur, vy: 0, vx: Math.sign(G.x || 1) * 1.5, r: -Math.sign(G.x || 1) * 1.2, t: 3 }); G.cur = null; blip(300, 80, 0.5, "sawtooth", 0.08); buzz([60, 40, 120]);
     setTimeout(() => { G.st = "end"; G.over = 0; }, 700); setTimeout(showOver, 2600); }
   function showOver() { const el = $("over"), b = best(), nb = G.n > b; if (nb) { try { localStorage.setItem("kumhoTowerBest", String(G.n)); } catch (e) {} }
-    el.querySelector(".t").textContent = G.n >= TOP ? "🚀 100층 완성! 우주까지 닿은 금호 타워" : G.n >= 90 ? "우주가 코앞이에요!" : G.n >= 60 ? "🎉 60층 돌파! 금호건설 60주년" : G.n >= 20 ? "멋진 아테라 타워!" : "공사 끝!";
+    el.querySelector(".t").textContent = G.n >= TOP ? "🚀 100층 완성! 우주까지 닿은 금호건설 60년 타워" : G.n >= 90 ? "우주가 코앞이에요!" : G.n >= 60 ? "🎉 60층 돌파! 금호건설 60주년" : G.n >= 20 ? "멋진 아테라 타워!" : "공사 끝!";
     el.querySelector(".big").textContent = `${G.n}층`;
     el.querySelector(".s").innerHTML = (nb ? '<span class="nb">🎉 내 최고 기록!</span><br>' : `내 최고 ${Math.max(b, G.n)}층<br>`) + `PERFECT ${G.perf}번` + (G.n >= 1 ? ` · ${1967 + G.n}년까지 쌓았어요` : "");
     $("save").hidden = G.n < 1; $("sv").disabled = false; $("sv").textContent = "🏆 기록 남기기"; G.saved = G.n; el.hidden = false; $("best").textContent = `최고 ${Math.max(b, G.n)}층`; hofPull(); }
