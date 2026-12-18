@@ -376,7 +376,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v877 · 2026.12.18</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v879 · 2026.12.18</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -12152,10 +12152,10 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
     leg(); }
   function pick(cx, cy) { const c0 = cur; setTimeout(() => { if (cur !== c0) PHK = mode !== "outside"; }, 0); return pick0(cx, cy); }
   let PHK = false;   /* v760: in the halls the arrows walk 쿠모 (as outside); once a picture has been tapped, left/right step picture to picture until ↑/↓ walks again */
-  function pick0(cx, cy) {
+  function pick0(cx, cy, oo) {   /* oo: an object picked for us (walking up to a game's entrance), not by the pointer */
     if (mode === "outside" && OUT.st === "ride") { laneTap(cx, cy); return; }
-    const o = hit(cx, cy);
-    if (rayThroughDoor()) { goInner(); return; }
+    const o = oo || hit(cx, cy);
+    if (!oo && rayThroughDoor()) { goInner(); return; }
     if (treeTap(o)) return;
     if (!o) { walkToward(cx, cy); return; }
     if ((o.userData.thumbOf !== undefined || o.userData.screen) && !thumbFront()) { if (THUMB.pose) { looked = true; moveTo(THUMB.pose); } return; }   // first click: step up to the screen, square on
@@ -13087,7 +13087,7 @@ ${IT("어디서 보나요?", "아카이브관 정면에서 봤을 때 왼편, �
     mk("hbBtn", "📖 헤리티지북").addEventListener("click", (e) => { e.stopPropagation(); hbOpen(); });
     mk("ezBtn", "📗 쉽게 보는 금호 80년").addEventListener("click", (e) => { e.stopPropagation(); let v = $("ezView"); if (!v) { v = document.createElement("div"); v.id = "ezView"; v.innerHTML = '<button type="button">닫기 ✕</button><iframe title="쉽게 보는 금호 80년"></iframe>'; document.body.appendChild(v);
       ["pointerdown", "pointerup", "wheel"].forEach((ev) => v.addEventListener(ev, (x) => x.stopPropagation())); v.querySelector("button").addEventListener("click", (x) => { x.stopPropagation(); v.hidden = true; v.querySelector("iframe").removeAttribute("src"); }); }
-      v.querySelector("iframe").src = R("assets/easybook.html") + "?v=2"; v.hidden = false; }); }
+      v.querySelector("iframe").src = R("assets/easybook.html") + "?v=3"; v.hidden = false; }); }
   const HBV = { i: 0, n: 54 };
   function hbOpen() { let v = $("hbView"); if (!v) { v = document.createElement("div"); v.id = "hbView"; v.hidden = true;
       v.innerHTML = '<div class="bar"><div><b>금호 헤리티지북</b><span class="pg"></span></div><button type="button" data-a="x">닫기 ✕</button></div><div class="st"><img alt="금호 헤리티지북 페이지"></div><div class="nav"><button type="button" data-a="p">◀ 이전</button><button type="button" data-a="n">다음 ▶</button></div>'; document.body.appendChild(v);
@@ -13699,7 +13699,12 @@ ${IT("어디서 보나요?", "아카이브관 정면에서 봤을 때 왼편, �
       const [cx, cz, nx, nz] = o.userData.dn, dx = cam.x - cx, dz = cam.z - cz, a = dx * nx + dz * nz, lat = Math.abs(dx * nz - dz * nx), d = Math.hypot(dx, dz);
       if (a > -0.8 && a < 2.4 && lat < 2.6) { if (DB.near[k]) continue; DB.near[k] = 1; VK.v = 0;
         if (k === "usqDoor") usqAsk(); else if (k === "kumoHome") goHomeAsk(); else { goHomeAsk(); const el = $("homeAsk"); el.querySelector(".q").textContent = DBQ[k][0]; el.dataset.to = DBQ[k][1]; } return; }
-      if (d > 5) DB.near[k] = 0; } }
+      if (d > 5) DB.near[k] = 0; }
+    /* v878: the games too: walking up to the front of 금호 바운스, 금호건설 60년 타워 or the 금호고속 레이스 track asks, as a tap on it does; not again until 쿠모 has stepped away; standing there already when the town opens (back from the game) does not ask */
+    for (const [k, A, dz] of [["bounce", BOUNCE_AT, 8.0], ["tower", TOWER_AT, 4.8], ["coinTrack", TRACK_AT, 4.6]]) { const d = Math.hypot(cam.x - A[0], cam.z - (A[1] + dz));
+      if (!DB.seen) DB.seen = {}; if (!DB.seen[k]) { DB.seen[k] = 1; if (d < 2.2) { DB.near[k] = 1; continue; } }
+      if (d < 2.2) { if (DB.near[k]) continue; DB.near[k] = 1; const o = pickables.find((q) => q.userData.idx === k); if (o) { VK.v = 0; pick0(0, 0, o); return; } }
+      else if (d > 6) DB.near[k] = 0; } }
   function stepVK(dt) {
     if (!VK.j) VK.jH = null;   /* let go of the stick: the next push picks its way afresh */
     if (AIR.on || AIR.out) { VK.v = 0; return; }
@@ -14423,7 +14428,7 @@ body #mapBtn[hidden],body #hbBtn[hidden],body #ezBtn[hidden],body #bookBtn[hidde
   const OPEN = { invBus: () => note("🚌 아테라 타운(바깥)에서 누르면 미니버스가 와요"), invTk: () => { if (window.__miniTaxi) window.__miniTaxi(); else note("🚕 아테라 타운(바깥)에서 누르면 미니택시가 와요"); }, invMap: () => { const v = view("invMapV", '<div class="bar"><b>🗺 아테라 타운 안내도</b><button type="button">닫기 ✕</button></div><div class="st"><img alt="아테라 타운 안내도" src="assets/park-map.jpg?v=14"></div>'); v.querySelector("button").onclick = (e) => { e.stopPropagation(); v.hidden = true; }; v.hidden = false; },
     invHb: () => { const v = view("invHbV", '<div class="bar"><b>금호 헤리티지북 <span class="pg"></span></b><button type="button" data-a="x">닫기 ✕</button></div><div class="st"><img alt="금호 헤리티지북 페이지"></div><div class="nav"><button type="button" data-a="p">◀ 이전</button><button type="button" data-a="n">다음 ▶</button></div>');
       v.onclick = (e) => { e.stopPropagation(); const b = e.target.closest("button"); if (!b) return; if (b.dataset.a === "x") { v.hidden = true; return; } HB.i = Math.max(0, Math.min(HB.n - 1, HB.i + (b.dataset.a === "n" ? 1 : -1))); hbShow(); }; v.hidden = false; hbShow(); },
-    invEz: () => { const v = view("invEzV", '<button type="button" class="x">닫기 ✕</button><iframe title="쉽게 보는 금호 80년" style="width:100%;height:100%;border:0;background:#fff"></iframe>'); v.querySelector(".x").onclick = (e) => { e.stopPropagation(); v.hidden = true; v.querySelector("iframe").removeAttribute("src"); }; v.querySelector("iframe").src = "assets/easybook.html?v=2"; v.hidden = false; } };
+    invEz: () => { const v = view("invEzV", '<button type="button" class="x">닫기 ✕</button><iframe title="쉽게 보는 금호 80년" style="width:100%;height:100%;border:0;background:#fff"></iframe>'); v.querySelector(".x").onclick = (e) => { e.stopPropagation(); v.hidden = true; v.querySelector("iframe").removeAttribute("src"); }; v.querySelector("iframe").src = "assets/easybook.html?v=3"; v.hidden = false; } };
   const GEN = [["invTk", "kumhoTicket", []], ["invBus", "kumhoBusGot", []], ["invMap", "kumhoMapGot", ["mapBtn"]], ["invHb", "kumhoHeritageGot", ["hbBtn", "bookBtn"]], ["invEz", "kumhoEasyGot", ["ezBtn", "easyBtn"]]];
   const isPark = !!$("enterBtn");
   const gen = () => { GEN.forEach(([id, key, nat]) => { if (isPark && id !== "invMap" ? false : isPark) return; if (isPark && id === "invBus") return;   /* out in the park the pass is the page's own button (it calls the bus) */ if (nat.some((n) => $(n))) { const g = $(id); if (g) g.remove(); return; } let b = $(id); if (!got(key)) { if (b) b.hidden = true; return; }
