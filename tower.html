@@ -4053,7 +4053,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   const dropMats = (o) => { (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m === TOPM || m === OUTM) return; if (m.map && m.map !== finT) m.map.dispose(); m.dispose(); }); };   /* v887: give a floor's old materials and texture copies back to the GPU when they are replaced or removed (iPad memory) */
   let CROWN = null; const SLIDE = []; const CELE0 = $("cele").innerHTML;
   function crown() { const tp = G.stack[G.stack.length - 1], w = Math.max(0.8, tp.w * 0.92), d = D * 0.92, c = new THREE.Group(); c.position.set(0, yTop(), 0); scene.add(c);
-    const ft = tex(512, 128, (g, cw, ch) => { g.fillStyle = "#1d2a5a"; g.fillRect(0, 0, cw, ch); g.fillStyle = "#f28a3b"; g.fillRect(0, ch - 12, cw, 12); g.fillRect(0, 0, cw, 5); awDraw(g, cw / 2, ch / 2 - 3, 46, (512 / w) / (128 / 1.2)); });
+    const ft = tex(512, 128, (g, cw, ch) => { g.fillStyle = "#1d2a5a"; g.fillRect(0, 0, cw, ch); g.fillStyle = "#f28a3b"; g.fillRect(0, ch - 12, cw, 12); g.fillRect(0, 0, cw, 5); });   /* v888: no ARTERA on the crown (the roof is too narrow to show it whole) */
     const sd = toon(null, 0x1d2a5a), fm = toon(ft); fm.emissive = new THREE.Color(0xffffff); fm.emissiveMap = ft; fm.emissiveIntensity = 0.3;
     const box = add(new THREE.BoxGeometry(w, 1.2, d), [sd, sd, toon(null, 0xe9e6de), sd, fm, fm], 0, 0.6, 0, c); const ol = new THREE.Mesh(box.geometry, OUTM); ol.scale.set(1 + 0.04 / w, 1.02, 1.01); box.add(ol);
     add(new THREE.BoxGeometry(w * 1.04, 0.12, d * 1.04), toon(null, 0xf28a3b), 0, 1.26, 0, c);
