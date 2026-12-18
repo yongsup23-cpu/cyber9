@@ -4102,7 +4102,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     else if (G.st === "fall" && G.cur) { }
     for (let i = FALL.length - 1; i >= 0; i--) { const f = FALL[i]; f.t -= dt; f.vy -= 22 * dt; f.o.position.y += f.vy * dt; f.o.position.x += f.vx * dt; f.o.rotation.z += f.r * dt; if (f.o.position.y < FH / 2) { f.o.position.y = FH / 2; f.vy *= -0.25; f.vx *= 0.6; f.r *= 0.5; } if (f.t <= 0) { scene.remove(f.o); FALL.splice(i, 1); } }
     for (let i = TRIM.length - 1; i >= 0; i--) { const f = TRIM[i], T = f.T || 0.6; f.t -= dt; const k = Math.max(0, f.t / T); f.o.material.forEach((m) => { m.opacity = k; }); f.o.scale.set(1, 0.9 + 0.1 * k, 0.9 + 0.1 * k); if (f.t <= 0) { scene.remove(f.o); f.o.geometry.dispose(); dropMats(f.o); TRIM.splice(i, 1); } }
-    for (let i = SPK.length - 1; i >= 0; i--) { const p = SPK[i]; p.t -= dt; p.vy -= 4 * dt; p.s.position.x += p.vx * dt; p.s.position.y += p.vy * dt; p.s.position.z += p.vz * dt; p.s.material.opacity = Math.max(0, p.t / 0.9); if (p.t <= 0) { scene.remove(p.s); SPK.splice(i, 1); } }
+    for (let i = SPK.length - 1; i >= 0; i--) { const p = SPK[i]; p.t -= dt; p.vy -= 4 * dt; p.s.position.x += p.vx * dt; p.s.position.y += p.vy * dt; p.s.position.z += p.vz * dt; p.s.material.opacity = Math.max(0, p.t / 0.9); if (p.t <= 0) { scene.remove(p.s); p.s.material.dispose(); SPK.splice(i, 1); } }
     for (let i = CONF.length - 1; i >= 0; i--) { const c = CONF[i]; c.t -= dt; c.m.position.y += c.vy * dt; c.m.position.x += (c.vx + Math.sin(c.t * 3 + i) * 0.6) * dt; c.m.rotation.x += c.sp * dt; c.m.rotation.y += c.sp * 0.6 * dt; if (c.t < 1) c.m.material.opacity = Math.max(0, c.t); if (c.t <= 0) { scene.remove(c.m); c.m.material.dispose(); CONF.splice(i, 1); } }
     // the crane rides up with the building: jib above the swinging floor, the trolley over it, the cable down to the hook
     const hy = yTop() + 2.6, jy = hy + 3.2; CR.position.y += (jy - 6 - CR.position.y) * Math.min(1, dt * 3); CR.position.x += ((G.done ? 70 : 0) - CR.position.x) * Math.min(1, dt * (G.done ? 1.5 : 4));   /* v885: the crane drives off once the tower is finished */
@@ -4121,6 +4121,9 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
       HEMI.intensity = 0.6 - e * 0.15; sun.intensity = 0.72 - e * 0.1; scene.userData.clouds.children.forEach((c) => { c.material.opacity = 0.6 * (1 - e); }); }
     if (K.mix) { K.mix.update(dt); if (K.hop > 0) { K.hop = Math.max(0, K.hop - dt); K.obj.position.y = Math.sin((0.5 - K.hop) / 0.5 * Math.PI) * 0.5; } }
     renderer.render(scene, camera); }
+  /* v889: get the effect shaders ready while the page loads, so the first cut (sparks, the fading strip) and the finished glass facade at the end do not stall a frame the first time they appear */
+  try { const wm = [], tmp = [new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkC, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })), new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), floorMats(1, "fin")), new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), floorMats(1, false).map((m) => { const c = m.clone(); c.transparent = true; wm.push(c); return c; }))];
+    tmp.forEach((o) => { o.position.set(0, -50, 0); scene.add(o); }); renderer.compile(scene, camera); tmp.forEach((o) => { scene.remove(o); if (o.geometry) o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.map && m.map !== sparkC && m.map !== finT) m.map.dispose(); m.dispose(); }); }); } catch (e) {}
   frame();
   $("best").textContent = `최고 ${best()}층`; if (best()) $("bestStart").textContent = `내 최고 ${best()}층`;
   setTimeout(() => { $("ld").hidden = true; $("start").hidden = false; }, 400);
