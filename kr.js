@@ -15,7 +15,7 @@
     coin:   { name: "소원 동전", ico: "🪙", f: function () { return "완료"; } },
     taxi:   { name: "창업택시 그랑프리", ico: "🚕", f: mmss }   /* v729: 3바퀴 기록 · 점수 2배(1등 40점) */
   };
-  var ITEMS = ["kumhoMapGot", "kumhoEasyGot", "kumhoBroGot", "kumhoBusGot", "kumhoTicket", "kumhoGuideGot", "kumhoAirGot", "kumhoCgGot"];
+  var ITEMS = ["kumhoMapGot", "kumhoEasyGot", "kumhoSchGot", "kumhoBusGot", "kumhoTicket", "kumhoGuideGot", "kumhoAirGot", "kumhoCgGot"];
   var items = function () { var n = 0; ITEMS.forEach(function (k) { try { if (sessionStorage.getItem(k) === "1") n++; } catch (e) {} }); return n; };
   var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var idGet = function () { try { var o = JSON.parse(localStorage.getItem("kumhoID") || "null"); return o && o.n && /^\d{4}$/.test(o.p) ? o : null; } catch (e) { return null; } };

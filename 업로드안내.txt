@@ -1,3 +1,4 @@
+v901: 아이템 칸에서 브로슈어를 빼고 그 자리에 공정표(8칸). 브로슈어는 도서관 2층에서 펼쳐 보기만 하고 아이템으로 남지 않음. 점수의 브로슈어 5점은 공정표 5점으로 대체. 올릴 파일: index.html, park.html, kumohome.html, library.html, usquare.html, valuehall.html, bounce.html, coin.html, taxi.html, tower.html, kr.js, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
 v900: 금호건설 직원에게 말을 걸어 ‘아테라 공정표’를 고르면 공정표 아이템을 받고, 아이템 칸의 공정표를 누르면 시공 시뮬레이션이 열림(아이템 칸 9칸). 올릴 파일: index.html, park.html, kumohome.html, library.html, usquare.html, valuehall.html, assets/items/schedule.png, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
 v899: 시공 시뮬레이션 — 창 안쪽에 깊이감 있는 실내(뒷벽·천장·바닥·흰 커튼)가 보이고 유리에 하늘이 비치도록 변경. 올릴 파일: build.html, index.html, park.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
 v898: 시공 시뮬레이션 — 유리창을 색 없는 회색 유리로, 하늘이 실제로 비치도록 변경(커튼·푸른 색 제거). 올릴 파일: build.html, index.html, park.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
