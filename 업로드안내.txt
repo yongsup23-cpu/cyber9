@@ -1,3 +1,8 @@
+v906: 시공 시뮬레이션 — 세대 내부 창의 ‘쿠모의 집’ 문구 삭제, 지하주차장 주차구획 표시 삭제(이전 상태로). 올릴 파일: build.html, index.html, park.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
+v905: 시공 시뮬레이션 — 현장 세부 추가(낙하물 방지망, 타설 후 양생 덮개, 겨울 보온 천막, 옥상 방수, 레미콘·자재 야적·세륜기, 지하주차장 주차구획), 세대 내부 마감을 쿠모의 집 기준으로 완성(석재 바닥, 아트월, 걸레받이, 커튼·액자·조명, 천장 틀 단계). 올릴 파일: build.html, index.html, park.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
+v904: 아테라 타운 — 단지 모형을 산책로 앞 광장으로 옮기고(연혁 안내판 사이) 조금 줄임, 바닥 그림자 추가. 올릴 파일: index.html, park.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
+v903: 시공 시뮬레이션 — 단지 전체 화면 오른쪽 아래에 세대 내부 작은 화면(누르면 서로 바뀜), 공정표 높이 낮추고 세로 스크롤, 골조 현장 뷰 삭제, 가설 울타리 글자 바깥에서 바르게, 준공 후 바닥 번쩍임 수정. 아테라 타운 — 금호건설 직원 앞에 아테라 단지 모형(누르면 시뮬레이션, 나오면 모형 앞에서 시작). 올릴 파일: build.html, index.html, park.html, kumohome.html, library.html, usquare.html, valuehall.html, go.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
+v902: 시공 시뮬레이션을 열면 처음 시점이 ‘단지 전체’. 올릴 파일: build.html, index.html, park.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
 v901: 아이템 칸에서 브로슈어를 빼고 그 자리에 공정표(8칸). 브로슈어는 도서관 2층에서 펼쳐 보기만 하고 아이템으로 남지 않음. 점수의 브로슈어 5점은 공정표 5점으로 대체. 올릴 파일: index.html, park.html, kumohome.html, library.html, usquare.html, valuehall.html, bounce.html, coin.html, taxi.html, tower.html, kr.js, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
 v900: 금호건설 직원에게 말을 걸어 ‘아테라 공정표’를 고르면 공정표 아이템을 받고, 아이템 칸의 공정표를 누르면 시공 시뮬레이션이 열림(아이템 칸 9칸). 올릴 파일: index.html, park.html, kumohome.html, library.html, usquare.html, valuehall.html, assets/items/schedule.png, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
 v899: 시공 시뮬레이션 — 창 안쪽에 깊이감 있는 실내(뒷벽·천장·바닥·흰 커튼)가 보이고 유리에 하늘이 비치도록 변경. 올릴 파일: build.html, index.html, park.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
