@@ -377,7 +377,7 @@ body.t3on .viewport{position:fixed;inset:0;z-index:12}body.t3on #t3d{background:
   <h1 class="ci">금호아카이브</h1>
   <p>택시 두 대로 시작한 금호의 80년을 세 개의 전시관과 두 개의 특별관에 담았습니다.<br>시간의 순서를 따라 걸으며, 금호가 짓고 이어 온 길을 만나 보시기 바랍니다.</p>
   <button type="button" id="enterBtn" disabled>로딩 중…</button>
-  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v890 · 2026.12.18</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
+  <div id="credLinks" style="position:fixed;left:12px;bottom:8px;font-size:11px;letter-spacing:.03em;z-index:30"><a href="credits.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">만든 사람 · 출처</a><span style="color:#5a5346"> · </span><a href="privacy.html" target="_blank" rel="noopener" style="color:#8a7f6c;text-decoration:none">개인정보처리방침</a></div><div id="verStamp" style="position:fixed;right:12px;bottom:8px;font-size:11px;color:#6f675a;letter-spacing:.05em;z-index:30">버전 v895 · 2026.12.21</div><div class="loadwrap" id="introLoad" aria-live="polite"><div class="lbar"><i id="introBar"></i></div><div id="introPct">전시를 불러오는 중입니다… 0%</div></div>
  </div>
 </div>
 <div id="taxiControls" hidden style="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(22,21,19,.9);border:1px solid #aa9263;border-radius:10px;color:#fff;font:14px sans-serif;white-space:nowrap"><button id="taxiLeft" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 왼쪽으로 회전">◀</button><span>택시를 좌우로 끌어 회전</span><button id="taxiRight" type="button" style="padding:7px 12px;cursor:pointer" aria-label="택시 오른쪽으로 회전">▶</button><button id="taxiReset" type="button" style="padding:7px 9px;cursor:pointer">초기화</button></div>
@@ -7760,7 +7760,9 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
         const draw = (lit) => { const k = lit ? rs * 0.5 : rs; return canvasTex(Math.round(tw * k), Math.round(th * k), (g) => { g.scale(k, k);   /* the night-light map at half the size: lit windows need no fine detail */
           g.fillStyle = lit ? "#000" : base; g.fillRect(0, 0, tw, th);
           const rows = opt.rows || FL, rh = th / rows, cw = tw / cols;
-          if (low && !lit) { g.fillStyle = "#8b857e"; g.fillRect(0, th - 4 * rh, tw, 4 * rh); g.fillStyle = "#6f6a64"; g.fillRect(0, th - 4 * rh - 3, tw, 6); }   // the lowest four floors: warm grey stone, a dark line above
+          if (opt.upper && !lit) { g.fillStyle = opt.upper; g.fillRect(0, 0, tw, th * 0.28); }   /* v895: the upper floors in a light grey, as on the elevations */
+          if (opt.stone && !lit) { g.fillStyle = "#67666b"; g.fillRect(0, th - 3 * rh, tw, 3 * rh); g.fillStyle = "rgba(30,30,34,.45)"; for (let y = th - 3 * rh; y < th; y += rh / 2) g.fillRect(0, y, tw, 1.5); for (let x = 0; x < tw; x += 32) g.fillRect(x, th - 3 * rh, 1.5, 3 * rh); }   /* v895: a dark stone base to the 3rd floor */
+          else if (low && !lit) { g.fillStyle = "#8b857e"; g.fillRect(0, th - 4 * rh, tw, 4 * rh); g.fillStyle = "#6f6a64"; g.fillRect(0, th - 4 * rh - 3, tw, 6); }   // the lowest four floors: warm grey stone, a dark line above
           for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
             const x = c * cw + cw * 0.18, y = r * rh + rh * 0.22, w = cw * 0.64, h = rh * 0.56;
             if (lit && opt.band && x + w > opt.bandX * tw && x < (opt.bandX + opt.bandW) * tw) continue;   // the band (and the ARTERA sign on it) stays dark
@@ -7807,10 +7809,20 @@ function buildOutside() { ipadLoaderHook(); if (APPLE_TOUCH) { OUT.lazyAt = perf
       // right: navy tower, number 102
       tower(36, 8, 15, 13, H1 - 4, "#eceae5", "#5d626a", "#f6f5f2", facade(15, H1, 5, "#eceae5", "#5d626a", "#f6f5f2", { seed: 7, band: "#27408a", bandX: 0, bandW: 0.26, sign: { text: "102", size: 68, x: 0.13, y: 0.05 }, sign2: { text: "102", size: 48, x: 0.13, y: 0.86 } }), facade(13, H1, 4, "#e2e0db", "#5d626a", "#f1f0ec", { seed: 8 }));
       // 101 to the left, 103 to the right
-      tower(-62, 2, 15, 13, H1 - 6, "#e6e3dd", "#5d626a", "#f2f0ec", facade(15, H1, 5, "#e6e3dd", "#5d626a", "#f2f0ec", { seed: 9, band: "#6e625a", bandX: 0.74, bandW: 0.26 }), facade(13, H1, 4, "#dcd9d3", "#5d626a", "#ebe9e4", { seed: 10 }));
-      tower(68, 2, 15, 13, H1 - 2, "#e9e7e2", "#5d626a", "#f4f3ef", facade(15, H1, 5, "#e9e7e2", "#5d626a", "#f4f3ef", { seed: 11, band: "#27408a", bandX: 0, bandW: 0.26, sign: { text: "103", size: 68, x: 0.13, y: 0.05 }, sign2: { text: "103", size: 48, x: 0.13, y: 0.86 } }), facade(13, H1, 4, "#dfddd8", "#5d626a", "#eceae6", { seed: 12 }));
-      // 101 far left: the same scale as 102, standing apart with open sky between
-      tower(-86, -2, 15, 13, H1 - 4, "#eceae5", "#5d626a", "#f6f5f2", facade(15, H1, 5, "#eceae5", "#5d626a", "#f6f5f2", { seed: 13, band: "#27408a", bandX: 0.74, bandW: 0.26, sign: { text: "101", size: 68, x: 0.87, y: 0.05 }, sign2: { text: "101", size: 48, x: 0.87, y: 0.86 } }), facade(13, H1, 4, "#e2e0db", "#5d626a", "#f1f0ec", { seed: 14 }));
+      /* v895: the two towers left of 쿠모의 집 are dressed as the complex in the sign design: light panels over a dark stone base, the upper floors grey, a blue-grey band beside a plain white gable panel that carries the 동 number (navy, at the 8th floor) and — on 801 — the navy wordmark run down from three floors below the top */
+      { const G = (seed, n, bi) => facade(15, H1, 5, "#eeede9", "#5d626a", "#f6f5f2", Object.assign({ seed, stone: true, upper: "#d2d3d7", band: "#eeede9", bandX: 0.72, bandW: 0.28, band2: "#7f8db6", band2X: 0.65, band2W: 0.07, signCol: "#1d2a5a" }, bi ? { sign: { text: "ARTERA", size: 60, box: [58, 330], vertical: true, x: 0.86, y: 0.165 }, sign2: { text: n, size: 44, x: 0.86, y: 0.8 } } : { sign: { text: n, size: 44, x: 0.86, y: 0.8 } })),
+          S = (seed) => facade(13, H1, 4, "#e9e8e4", "#5d626a", "#f1f0ec", { seed, stone: true, upper: "#d2d3d7" });
+        tower(-62, 2, 15, 13, H1 - 6, "#eeede9", "#5d626a", "#f2f0ec", G(9, "802", false), S(10));
+        tower(-86, -2, 15, 13, H1 - 4, "#eeede9", "#5d626a", "#f6f5f2", G(13, "801", true), S(14)); }
+      /* v895: 문주, after the sign design — a grey stone portal in front of these two towers: the white wordmark on the beam, the symbol and wordmark on the wide pier, a glazed guard room, a light line under the beam */
+      { const stT = canvasTex(256, 128, (g, W, H) => { g.fillStyle = "#8d8d90"; g.fillRect(0, 0, W, H); let q = 7; const rr = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let k = 0; k < 1800; k++) { const c = 110 + rr() * 70; g.fillStyle = `rgba(${c},${c},${c + 3},0.5)`; g.fillRect(rr() * W, rr() * H, 3, 2); } g.fillStyle = "rgba(40,40,44,.45)"; for (let x = 0; x < W; x += 64) g.fillRect(x, 0, 1.5, H); g.fillRect(0, 64, W, 1.5); });
+        const st = new THREE.MeshLambertMaterial({ map: stT }), dk = new THREE.MeshLambertMaterial({ color: 0x3d4852 }), led = new THREE.MeshBasicMaterial({ color: 0xfff0b0 }); OUT.arteraMats.push(st, dk);
+        const M = new THREE.Group(); M.position.set(-74, 0, 33); A.add(M); const bx = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); M.add(o); return o; };
+        bx(6, 8.6, 3, st, 9, 4.3, 0); bx(2, 8.6, 3, st, -11, 4.3, 0); bx(24, 2.2, 3, st, 0, 8.3, 0); bx(15.8, 0.12, 0.12, led, -2.1, 7.15, 1.4); bx(7, 3.4, 3.6, dk, 2.4, 1.7, -0.9);
+        const sgT = canvasTex(1024, 512, (g, W, H) => { g.clearRect(0, 0, W, H); awBox(g, 230, 60, 300, 38, "#ffffff", false);   /* beam, left */
+            g.fillStyle = "#fff"; g.beginPath(); g.moveTo(860, 180); g.lineTo(900, 216); g.lineTo(900, 256); g.lineTo(860, 222); g.lineTo(820, 256); g.lineTo(820, 216); g.closePath(); g.fill(); awBox(g, 860, 300, 230, 32, "#ffffff", false);   /* wide pier: symbol and wordmark */
+            g.font = `600 20px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("INFORMATION", 610, 262); });
+        const sg = new THREE.Mesh(new THREE.PlaneGeometry(24, 12), new THREE.MeshBasicMaterial({ map: sgT, transparent: true, depthWrite: false })); sg.position.set(0, 3.6, 1.56); M.add(sg); }
       // podium and garden at the foot
       lowOn = false;
       // the podium's street face (as at 문수로 아테라): shop fronts all along, and in the middle the car-park entrance under a dark granite band carrying the ARTERA mark
