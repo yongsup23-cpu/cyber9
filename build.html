@@ -3724,7 +3724,7 @@ button{font:inherit;border:0;cursor:pointer}
   /* ---------- three ---------- */
   const cv = $("gl"), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.setClearColor(0xcfe2f1);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 1, 5000);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8f897f, 0.5)); const sun = new THREE.DirectionalLight(0xfff1dc, 0.78), SUN = new THREE.Vector3(-0.55, 1, 0.5).normalize(); scene.add(sun); scene.add(sun.target);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xc2bcb2, 0.62)); const sun = new THREE.DirectionalLight(0xfff4e4, 0.72), SUN = new THREE.Vector3(-0.55, 1, 0.5).normalize(); scene.add(sun); scene.add(sun.target);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004;
   /* the shadow follows the view: the whole site, or just the flat (finer) */
   let shR = 0; const shadowFor = (x, y, z, R) => { sun.target.position.set(x, y, z); sun.position.set(x + SUN.x * 700, y + SUN.y * 700, z + SUN.z * 700); if (R !== shR) { shR = R; const c = sun.shadow.camera; c.left = -R; c.right = R; c.top = R; c.bottom = -R; c.near = 100; c.far = 1400; c.updateProjectionMatrix(); sun.shadow.normalBias = R > 50 ? 0.6 : 0.03; } };
