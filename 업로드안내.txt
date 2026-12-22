@@ -1,3 +1,4 @@
+v920: 헤리티지북 AR 시험 페이지 추가(ar.html — 카메라로 표지를 비추면 버스·아테라·쿠모가 표지 위에 섬, 책이 없을 때 미리 보기 포함). 타운에는 아직 연결하지 않음: 주소 끝에 /ar.html 로 직접 열기. 올릴 파일: ar.html, go.html, index.html, park.html, 업로드안내.txt, assets/ar 폴더 전체(새 폴더) / 서버에서 지워도 되는 파일: 없음
 v919: 금호 그랑프리 — 처음의 로딩 화면을 없애고 시작 화면에서 "로딩 중"을 표시, 서킷·택시·캐릭터가 모두 불러와져 그려진 뒤에 버튼이 눌리게 함. 올릴 파일: taxi.html, index.html, park.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
 v918: 앱스스크립트 v27(금지어 추가: 석유화학·금호석화·아시아나·타이어) 새 배포 주소로 교체(…AKfycbwhY3aLzGTL…), kr.js?v=30 / 올릴 파일: index.html, park.html, kr.js, gb.html, coin.html, bounce.html, tower.html, taxi.html, usquare.html, library.html, kumohome.html, valuehall.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
 v917: 시공 시뮬레이션 화면을 밝게(그늘진 면의 밝기를 올림). 올릴 파일: build.html, index.html, park.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
