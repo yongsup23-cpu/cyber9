@@ -1,3 +1,4 @@
+v918: 앱스스크립트 v27(금지어 추가: 석유화학·금호석화·아시아나·타이어) 새 배포 주소로 교체(…AKfycbwhY3aLzGTL…), kr.js?v=30 / 올릴 파일: index.html, park.html, kr.js, gb.html, coin.html, bounce.html, tower.html, taxi.html, usquare.html, library.html, kumohome.html, valuehall.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
 v917: 시공 시뮬레이션 화면을 밝게(그늘진 면의 밝기를 올림). 올릴 파일: build.html, index.html, park.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
 v916: 시공 시뮬레이션 — 안전출입문을 가이드 도면대로(낮은 남색 틀·하늘색 벽·회색 양문) 고치고 그 위로 가설휀스가 이어지게 함, 휀스 끝에서 잘리던 ARTERA·금호건설 표기는 온전한 것만 남김, 문주 가운데 상자(경비실) 삭제. 올릴 파일: build.html, index.html, park.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
 v915: 시공 시뮬레이션 문주의 아테라 마크를 타운 주차장 입구와 같은 마크로 교체, 아테라 타운 쿠모의 집 왼쪽 문주 삭제. 올릴 파일: build.html, index.html, park.html, 업로드안내.txt / 서버에서 지워도 되는 파일: 없음
