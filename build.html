@@ -4041,6 +4041,7 @@ button{font:inherit;border:0;cursor:pointer}
   item(FURN, (b) => { b(186.5, 216.5, 188.5, 218.5, 1.45, DK); b(184.5, 214.5, 190.5, 220.5, 0.32, 0xfff1cf, 1.45); b(236, 104, 243, 112, 0.04, 0x8f9aa3); });   /* a floor lamp by the sofa, a mat at the door */
   /* the real 쿠모 stands in the finished flat; the block figure stays only if the model cannot be had (the file opened on its own) */
   if (THREE.GLTFLoader && kumoG) new THREE.GLTFLoader().load("assets/character.glb?v=8", (gl) => { const m = gl.scene; m.scale.setScalar(0.95); m.rotation.y = 0.5; m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; const mp = o.material && o.material.map; o.material = new THREE.MeshLambertMaterial({ map: mp, emissive: 0xffffff, emissiveMap: mp, emissiveIntensity: 0.3, skinning: true }); } });   /* sized and lit as on the other pages */ const idle = (gl.animations || []).find((a) => a.name === "Idle"); if (idle) { const mx = new THREE.AnimationMixer(m); mx.clipAction(idle).play(); mx.update(0.02); } while (kumoG.children.length) kumoG.remove(kumoG.children[0]); kumoG.add(m); dirty = true; }, undefined, () => {});
+  FIT[4].userData.k = FIT[5].userData.k = "san"; FIT[FIT.length - 1].userData.k = "art";   /* the two bathrooms (변기·세면대·욕조) go in with 위생기구, the living room stone wall with 세대아트월; the rest is 가구 */
   const UCREW = [person(0xf28a3b), person(0x2f6fb3)]; UCREW.forEach((p) => U.add(p));
 
   /* ---------- state from time ---------- */
@@ -4058,13 +4059,13 @@ button{font:inherit;border:0;cursor:pointer}
     ev("brd", 40, 0.9, "단열재 · 벽체 석고보드");
     UEV.flo = [M1(45) - 1, M1(45), "방통"]; UORD.push("flo");   /* 방통 1차 is poured in 45순: 방수·완충재·기포·난방 배관 lead up to it */
     ev("tileW", 46, 0.8, "화장실 벽체 타일");
-    ev("art", 61, 0.8, "세대 아트월");
+    ev("art", 61, 0.8, "세대 아트월 (거실 TV 벽)");
     ev("fit", 61, 1.2, "가구 · 주방가구 설치");
     ev("paint", 62, 0.7, "세대 내부 도장");
     ev("skirt", 70, 0.8, "목창호 본틀 · 디자인월 · 걸레받이 · 몰딩");
     ev("tileF", 71, 0.7, "세대 바닥 타일 (욕실 · 현관 · 발코니)");
     ev("paper1", 73, 0.7, "도배 (천장지 · 초배)");
-    ev("san", 76, 0.6, "위생기구 설치");
+    ev("san", 76, 0.6, "위생기구 설치 (변기 · 세면대)");
     ev("paper2", 79, 1.0, "도배 (벽 정배)");
     ev("lamp", 79, 0.7, "전기기구 · 전등 설치");
     ev("door", 85, 0.7, "문짝 · 하드웨어 달기");
@@ -4134,7 +4135,7 @@ button{font:inherit;border:0;cursor:pointer}
     const nR = UFL.length; UFL.forEach((r, i) => { const s = (p, a, b) => stag(cl((p - a) / (b - a)), i, nR, 0.4), ka = s(pF, 0, 0.25), kb = s(pF, 0.2, 0.45), kc = s(pF, 0.65, 1), kd = ROOMS[i][5] === "oak" ? s(pOak, 0, 1) : s(pTi, 0.45, 1);
       r.a.visible = ka > 0; r.a.scale.x = Math.max(0.001, ka); r.b.visible = kb > 0; r.b.scale.x = Math.max(0.001, kb); r.c.visible = kc > 0; r.c.scale.x = Math.max(0.001, kc); r.c.material.color.copy(wetC).lerp(dryC, cl(pF * 4 - 3.4 + pTi)); r.f.visible = kd > 0; r.f.scale.x = Math.max(0.001, kd);
       if (r.p) { const kp2 = s(pF, 0.42, 0.68); r.p.visible = kp2 > 0 && kc < 1; r.p.geometry.setDrawRange(0, Math.floor(r.pn * kp2 / 2) * 2); } });
-    FIT.forEach((g, i) => { const k = stag(pG, i, FIT.length, 0.3); g.visible = k > 0; g.scale.y = Math.max(0.01, sm(k)); }); UDOOR.forEach((d, i) => { d.g.visible = pDr > 0 && pDr >= i / UDOOR.length; });
+    FIT.forEach((g, i) => { const k = g.userData.k ? uv(g.userData.k) : stag(pG, i, FIT.length, 0.3); g.visible = k > 0; g.scale.y = Math.max(0.01, sm(k)); }); UDOOR.forEach((d, i) => { d.g.visible = d.fd ? uv("edoor") > 0.5 : pDr > 0 && pDr >= i / UDOOR.length;   /* the front door has its own bar (현관문, 88순) */ });
     FURN.forEach((g, i) => { const k = stag(pV, i, FURN.length, 0.22); g.visible = k > 0; g.position.y = (1 - sm(k)) * 2.2; });
     const floTxt = pF < 0.2 ? "욕실·발코니 방수(담수 시험) · 바닥 완충재" : pF < 0.42 ? "기포콘크리트" : pF < 0.66 ? "난방 배관 깔기" : "방통(방바닥 미장) 타설", on = UORD.filter((k) => t >= UEV[k][0] && t < UEV[k][1]), cur = UORD.filter((k) => t >= UEV[k][0]).pop(), lab = (k) => k === "flo" ? floTxt : UEV[k][2];   /* the trades in the home now (the two latest to start), or the one last finished */
     const stages = [[pV > 0, pV < 1 ? "준공 · 가구 반입" : "준공 · 입주 준비 완료"], [!!cur, on.length ? on.slice(-3).map(lab).join(" / ") : cur ? UEV[cur][3] || UEV[cur][2].replace(/ \(.*/, "") + " 완료 · 다음 공정 대기" : ""], [pS >= 1, "골조 완료 · 거푸집 해체"], [pS > 0, CYC.find((c) => pS < c[0])[1]], [slab, "바닥 슬래브 완료 · 벽체 시공 대기"], [true, "아직 이 층까지 올라오지 않았어요"]];
