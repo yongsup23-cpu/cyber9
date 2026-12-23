@@ -115,7 +115,7 @@ const say3 = (l1, l2, l3) => { const o = new THREE.Sprite(new THREE.SpriteMateri
 const SAY2 = say3("택시 2대의 집념,", "내일의 금호로", "이어 갑니다."), SAY3 = say3("오늘의 한 걸음이", "금호의 다음 역사가", "됩니다.");   /* what 쿠모 says next: when the bus has gone and the two taxis come, and then when the bus comes back to stand behind them */
 
 /* 쿠모 and the bus arrive as models; the page works without them if a file is missing */
-const BUS = new THREE.Group(); BUS.position.set(-1.3, 0, 0.262); STAGE.add(BUS);
+const BUS = new THREE.Group(); BUS.position.set(1.3, 0, 0.262);   /* the models face left, so everything drives in from the right and on towards the left */ STAGE.add(BUS);
 const KUMO = new THREE.Group(); KUMO.position.set(-0.3, 0, 0.06); KUMO.scale.setScalar(0.001); STAGE.add(KUMO);
 let mixer = null; const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
 const fit = (m, size) => { m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m), s = b.getSize(new THREE.Vector3()), k = size / Math.max(s.x, s.z); m.scale.multiplyScalar(k); m.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(m), c = b2.getCenter(new THREE.Vector3()); m.position.x -= c.x; m.position.z -= c.z; m.position.y -= b2.min.y; return s; };
@@ -123,7 +123,7 @@ L.load("assets/character.glb?v=8", (g) => { const m = g.scene; m.traverse((o) =>
   m.scale.setScalar(0.15); KUMO.add(m);   /* the model stands about 1.3 tall at scale 1 (a skinned mesh cannot be measured by its box) */
   mixer = new THREE.AnimationMixer(m); const a = g.animations.find((x) => x.name === "Idle") || g.animations[0]; if (a) mixer.clipAction(a).play(); }, undefined, () => {});
 L.load("assets/lite-bus.glb", (g) => { const m = g.scene, H = new THREE.Group(); H.add(m); const s = fit(H, 0.3); if (s.z > s.x) H.rotation.y = Math.PI / 2; BUS.add(H); }, undefined, () => {});
-const TAXI = [new THREE.Group(), new THREE.Group()]; TAXI.forEach((t) => { t.position.set(-1.3, 0, 0.262); STAGE.add(t); });   /* the two taxis the company began with */
+const TAXI = [new THREE.Group(), new THREE.Group()]; TAXI.forEach((t) => { t.position.set(1.3, 0, 0.262); STAGE.add(t); });   /* the two taxis the company began with */
 L.load("assets/lite-taxi.glb", (g) => { TAXI.forEach((t, i) => { const m = i ? g.scene.clone(true) : g.scene, H = new THREE.Group(); H.add(m); const s = fit(H, 0.15); if (s.z > s.x) H.rotation.y = Math.PI / 2; t.add(H); }); }, undefined, () => {});
 
 /* confetti for the congratulation: paper pieces in the anniversary colours flutter down over the stage while 쿠모 says it, and stop when he goes on */
@@ -143,8 +143,9 @@ function tick(camera) { const dt = clock.getDelta(); if (mixer) mixer.update(dt)
   lean(camera, dt); HINGE.rotation.x = -tilt * ease(t / 0.9);
   TOWERS.forEach(([g, i, gate]) => { if (gate) { g.scale.setScalar(Math.max(0.001, back((t - 0.5) / 0.7))); return; } const k = ease((t - 1.0 - i * 0.28) / 0.9); g.visible = k > 0.002; g.scale.y = Math.max(0.001, k); });
   const T2 = 8, T3 = 15;   /* when 쿠모 goes on to the second and the third thing he says */
-  if (t < T3) { BUS.position.x = -1.3 + 1.0 * ease((t - 1.6) / 1.6) + 1.7 * Math.pow(Math.min(1, Math.max(0, (t - T2) / 2.2)), 2); BUS.visible = t < T2 + 2.3; } else { BUS.visible = true; BUS.position.x = -1.3 + 0.97 * ease((t - T3 - 0.9) / 1.9); }   /* the bus leaves when the taxis come, and comes back to stand behind them */
-  TAXI.forEach((x, i) => { x.position.x = -1.3 + (1.13 - i * 0.2) * ease((t - T2 - 1.4 - i * 0.35) / 1.8) + 0.28 * ease((t - T3 - i * 0.25) / 1.4); });   /* the taxis pull forward to make room */ KUMO.scale.setScalar(Math.max(0.001, back((t - 2.6) / 0.6))); KUMO.rotation.y = Math.sin(t * 1.2) * 0.25;
+  if (t < T3) { BUS.position.x = 1.3 - 1.6 * ease((t - 1.6) / 1.6) - 1.7 * Math.pow(Math.min(1, Math.max(0, (t - T2) / 2.2)), 2); BUS.visible = t < T2 + 2.3; } else { BUS.visible = true; BUS.position.x = 1.3 - 1.23 * ease((t - T3 - 0.9) / 1.9); }   /* the bus drives on when the taxis come, and comes back to stand behind them */
+  TAXI.forEach((x, i) => { x.position.x = 1.3 - (1.5 - i * 0.2) * ease((t - T2 - 1.4 - i * 0.35) / 1.8) - 0.2 * ease((t - T3 - i * 0.25) / 1.4); });   /* the taxis pull forward to make room */
+  KUMO.scale.setScalar(Math.max(0.001, back((t - 2.6) / 0.6))); KUMO.rotation.y = Math.sin(t * 1.2) * 0.25;
   PLATE.material.opacity = ease((t - 2.0) / 0.6); SAY.material.opacity = ease((t - 3.2) / 0.5) * (1 - ease((t - T2) / 0.4)); CONF(t, 3.2, T2); SAY2.material.opacity = ease((t - T2 - 0.5) / 0.5) * (1 - ease((t - T3) / 0.4)); SAY3.material.opacity = ease((t - T3 - 0.5) / 0.5); SAY2.position.y = SAY3.position.y = 0.36 + Math.sin(t * 1.8) * 0.008; SAY.position.y = 0.33 + Math.sin(t * 1.8) * 0.008; }
 
 async function begin() { if (started) return; started = true; $("go").disabled = true; msg("카메라를 준비하는 중…");
