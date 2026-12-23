@@ -3996,11 +3996,13 @@ button{font:inherit;border:0;cursor:pointer}
   const WP = [], UWIN = [], UDOOR = [], rebPts = [], mkPts = [], condPts = [];
   WD.forEach(([a, b, c, d, o]) => { const hor = b === d, lo = hor ? Math.min(a, c) : Math.min(b, d), hi = hor ? Math.max(a, c) : Math.max(b, d), th = (o.t || 3) * SC, fix = hor ? b : a, cuts = [];
     (o.door || []).forEach(([p, q]) => cuts.push([p, q, "d"])); (o.win || []).forEach(([p, q, f]) => cuts.push([p, q, f ? "W" : "w"])); cuts.sort((x, y) => x[0] - y[0]);
-    const piece = (p, q, y0, y1) => { if (q - p < 0.5) return; const len = (q - p) * SC, h = y1 - y0, gm = new THREE.BoxGeometry(hor ? len : th, h, hor ? th : len); gm.translate(0, h / 2, 0); const m = new THREE.Mesh(gm, o.c ? uConc : uBlock), mx = hor ? (p + q) / 2 : fix, my = hor ? fix : (p + q) / 2; m.position.set(ux(mx), y0, uz(my)); U.add(m);
+    const piece = (p, q, y0, y1) => { if (q - p < 0.5) return; const len = (q - p) * SC, h = y1 - y0, gm = new THREE.BoxGeometry(hor ? len : th, h, hor ? th : len); gm.translate(0, h / 2, 0); const m = new THREE.Mesh(gm, [0, 1, 2, 3, 4, 5].map(() => o.c ? uConc : uBlock)), mx = hor ? (p + q) / 2 : fix, my = hor ? fix : (p + q) / 2; m.position.set(ux(mx), y0, uz(my)); U.add(m);
       let fm = null; if (o.c) { const fg = new THREE.BoxGeometry(hor ? len : th + 0.16, h, hor ? th + 0.16 : len); fg.translate(0, h / 2, 0); fm = new THREE.Mesh(fg, uAlu); fm.position.copy(m.position); U.add(fm); if (y0 === 0) for (let s = p + 2; s < q; s += 5) { const X = ux(hor ? s : fix), Z = uz(hor ? fix : s); rebPts.push(X, 0, Z, X, HT + 0.5, Z); } }
       else if (y0 === 0 && q - p > 12) { const X = ux(hor ? (p + q) / 2 : fix) + (hor ? 0 : th / 2 + 0.02), Z = uz(hor ? fix : (p + q) / 2) + (hor ? th / 2 + 0.02 : 0); condPts.push(X, 0, Z, X, HT, Z); }
-      const fin = ROOMS.some((r) => (r[0] === "욕실1" || r[0] === "욕실2") && inR(mx, my, r, 4)) ? uTile : inR(mx, my, ROOMS[13], 2) && !(hor && fix === 232) ? uBlue : inR(mx, my, ROOMS[0], 2) && !(hor && fix === 232) ? uPaperB : inR(mx, my, ROOMS[8], 2) ? uPaperE : uPaper;   /* 안방 a warm beige paper, 현관 a pale grey, 쿠모 방 blue */
-      WP.push({ m, fm, c: !!o.c, y0, fin, i: WP.length }); };
+      /* each face of a wall is finished for the room it looks into: tile inside a bathroom, wallpaper on the other side of the same wall */
+      const sideFin = (sg) => { const off = (o.t || 3) / 2 + 4, px = hor ? mx : fix + sg * off, py = hor ? fix + sg * off : my, r = ROOMS.find((r) => inR(px, py, r, 0)); if (!r) return null; const win = hor && fix === 232; return r[0] === "욕실1" || r[0] === "욕실2" ? uTile : r === ROOMS[13] && !win ? uBlue : r === ROOMS[0] && !win ? uPaperB : r === ROOMS[8] ? uPaperE : uPaper; };
+      let fa = sideFin(1), fb = sideFin(-1); if (!fa) fa = fb && fb !== uTile ? fb : uPaper; if (!fb) fb = fa !== uTile ? fa : uPaper;
+      WP.push({ m, fm, c: !!o.c, y0, fa, fb, hor, i: WP.length }); };
     if (hor) mkPts.push(ux(lo), 0.01, uz(fix), ux(hi), 0.01, uz(fix)); else mkPts.push(ux(fix), 0.01, uz(lo), ux(fix), 0.01, uz(hi));
     let cur = lo; cuts.forEach(([p, q, kd]) => { piece(cur, p, 0, HT); if (kd === "d") { piece(p, q, 2.1, HT); UDOOR.push({ x: hor ? p : fix, y: hor ? fix : p, hor, len: (q - p) * SC, fd: o.fd }); } else { if (kd === "w") piece(p, q, 0, 0.9); piece(p, q, 2.1, HT); UWIN.push({ x: hor ? (p + q) / 2 : fix, y: hor ? fix : (p + q) / 2, hor, len: (q - p) * SC, y0: kd === "w" ? 0.9 : 0.05 }); } cur = q; }); piece(cur, hi, 0, HT); });
   const lineOf = (pts, c) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: c })); U.add(l); return l; };
@@ -4131,8 +4133,8 @@ button{font:inherit;border:0;cursor:pointer}
     WP.forEach((w) => { let k, m;
       if (w.c) { k = cl((pS - 0.82) / 0.1); if (w.fm) { w.fm.visible = pS > 0.33 && pS < 0.97; w.fm.scale.y = Math.max(0.01, cl((pS - 0.33) / 0.15)); } m = uConc; }
       else { k = stag(cl(pA / 0.5), im++, nM, 0.3); m = uBlock; }
-      if (stag(pC, w.i, WP.length, 0.25) > 0.5) m = uBoard; if (w.fin === uTile) { if (stag(cl(pTi / 0.45), w.i, WP.length, 0.4) > 0.5) m = w.fin; } else { if (stag(pP1, w.i, WP.length, 0.3) > 0.5) m = uCho; if (stag(pP2, w.i, WP.length, 0.3) > 0.5) m = w.fin; }   /* 초배 goes over the boards wall by wall, then 정배 */
-      const top = k * HT; w.m.visible = top > w.y0 + 0.02; if (w.m.visible) { w.m.scale.y = w.y0 ? 1 : Math.max(0.01, k); w.m.material = m; } });
+      if (stag(pC, w.i, WP.length, 0.25) > 0.5) m = uBoard; const tl = stag(cl(pTi / 0.45), w.i, WP.length, 0.4) > 0.5, c1 = stag(pP1, w.i, WP.length, 0.3) > 0.5, c2 = stag(pP2, w.i, WP.length, 0.3) > 0.5, face = (fin) => fin === uTile ? (tl ? fin : m) : c2 ? fin : c1 ? uCho : m, mA = face(w.fa), mB = face(w.fb), mT = w.fa === uTile ? mB : mA;   /* 초배 goes over the boards wall by wall, then 정배 */
+      const top = k * HT; w.m.visible = top > w.y0 + 0.02; if (w.m.visible) { w.m.scale.y = w.y0 ? 1 : Math.max(0.01, k); const a = w.m.material; a[0] = w.hor ? mT : mA; a[1] = w.hor ? mT : mB; a[2] = a[3] = mT; a[4] = w.hor ? mA : mT; a[5] = w.hor ? mB : mT; } });
     UCEIL.visible = pC > 0.05 && pC < 0.8; USK.forEach((m) => { m.visible = pSk > 0.5; });
     UCOND.visible = pA > 0.5 && pC < 0.5; UCOND.scale.y = Math.max(0.01, cl((pA - 0.5) / 0.4));
     UWIN.forEach((w, i) => { const k = stag(pW, i, UWIN.length, 0.4); w.g.visible = k > 0; w.g.scale.setScalar(Math.max(0.01, sm(k))); });
