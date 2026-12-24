@@ -38,7 +38,7 @@ button{font:inherit;border:0;cursor:pointer}
 <div id="app">
   <div id="view"><canvas id="gl"></canvas><button id="pip" type="button" aria-label="작은 화면과 큰 화면 바꾸기"><span id="pipL"></span><span id="pipH">눌러서 크게 ⤢</span></button>
     <div id="info"><h1>아테라 시공 시뮬레이션<small>지하 3층 · 지상 최고 35층 · 17개 동 · 1,450세대</small></h1><div id="date"></div><div id="pb"><i></i></div><ul id="now"></ul></div>
-    <div id="views"><button data-v="site" class="on">단지 전체</button><button data-v="unit">세대 내부</button></div>
+    <div id="views"><button data-v="site" class="on">단지 전체</button><button data-v="ground">지상에서</button><button data-v="unit">세대 내부</button></div>
     <a id="exit" href="park.html" onclick="try{sessionStorage.setItem('kumhoPageGo',JSON.stringify({park:true,from:'build',t:Date.now()}))}catch(e){}">← 아테라 타운</a>
     <div id="cap"></div>
   </div>
@@ -3988,7 +3988,9 @@ button{font:inherit;border:0;cursor:pointer}
     for (let i = 0, n = 0; i < 400 && n < 44; i++) { const x = -146 + rnd() * 296, z = -128 + rnd() * 258; if (!inSite(x, z, 1.5) || onTow(x, z, 3)) continue; n++; fac(x, z, (g) => { box(0.16, 4.2, 0.16, lam(0x4a4f58), 0, 2.1, 0, g); const l = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), bas(0xfff3c4)); l.position.y = 4.3; g.add(l); }); }   /* 보안등 */
     FAC.forEach((g, i) => { g.userData.k = i / FAC.length; }); }
   /* trees where the planting plan draws them; cherry (왕벚나무) along the two axes */
-  const TR = LAY.trees.filter(([x, z]) => inSite(x, z, 3.2) && !NOTREE.some((r) => x > r[0] && x < r[2] && z > r[1] && z < r[3])).map(([x, z, ty]) => ({ x, z, ty: ty ? 3 : Math.floor(rnd() * 3), s: 0.9 + rnd() * 0.8, k: rnd() })), trunkG = new THREE.CylinderGeometry(0.18, 0.25, 2.4, 6), crownG = new THREE.SphereGeometry(1.9, 7, 5); trunkG.translate(0, 1.2, 0); crownG.scale(1, 1.15, 1); crownG.translate(0, 3.6, 0);
+  const TR = LAY.trees.filter(([x, z]) => inSite(x, z, 3.2) && !NOTREE.some((r) => x > r[0] && x < r[2] && z > r[1] && z < r[3])).map(([x, z, ty]) => ({ x, z, ty: ty ? 3 : Math.floor(rnd() * 3), s: 0.9 + rnd() * 0.8, k: rnd() })), trunkG = new THREE.CylinderGeometry(0.18, 0.25, 2.4, 6), crownG = (() => {   /* low-poly crowns: two faceted lumps, one on the other, with flat faces that catch the light differently — the cut-stone look, not a smooth ball */
+    const lump = (r, y, dx, dz, sd) => { const p = new THREE.IcosahedronGeometry(r, 1).attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y0 = p.getY(i), z = p.getZ(i), h = Math.sin(x * 12.9898 * sd + y0 * 78.233 + z * 37.719) * 43758.5453, j = 0.8 + (h - Math.floor(h)) * 0.34; p.setXYZ(i, x * j + dx, y0 * j * 1.12 + y, z * j + dz); } return p.array; };
+    const a = lump(1.8, 3.3, 0, 0, 1), b2 = lump(1.2, 5.0, 0.3, -0.2, 2), arr = new Float32Array(a.length + b2.length); arr.set(a); arr.set(b2, a.length); const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(arr, 3)); g.computeVertexNormals(); return g; })(); trunkG.translate(0, 1.2, 0);
   const TRUNK = new THREE.InstancedMesh(trunkG, lam(0x7a5a3c), TR.length), CROWN = [0x5fa052, 0x6fb35c, 0x4f9148, 0xf3b9c9].map((c, i) => new THREE.InstancedMesh(crownG, lam(c), Math.max(1, TR.filter((t) => t.ty === i).length))); [TRUNK, ...CROWN].forEach((m) => { m.frustumCulled = false; LAND.add(m); });
   let treeK = -1; const treeSet = (p) => { if (p === treeK) return; treeK = p; const mx = new THREE.Matrix4(), ci = [0, 0, 0, 0]; TR.forEach((t, i) => { const k = Math.max(0.0001, sm(cl((p - 0.3 - t.k * 0.63) / 0.05)) * t.s); mx.makeScale(k, k, k); mx.setPosition(t.x, 0.1, t.z); TRUNK.setMatrixAt(i, mx); CROWN[t.ty].setMatrixAt(ci[t.ty]++, mx); }); TRUNK.instanceMatrix.needsUpdate = true; CROWN.forEach((c) => { c.instanceMatrix.needsUpdate = true; }); };
   const POD = grp(LAND); { const shopT = rep(tex(512, 128, (g, w, h) => { seed = 3; g.fillStyle = "#cbc5bb"; g.fillRect(0, 0, w, h); noise(g, w, h, 900, 170, 235, 0.4); g.fillStyle = "#3b3a3a"; g.fillRect(0, 26, w, 18); const nm = ["카페", "편의점", "약국", "베이커리"], cs = ["#f2e6cf", "#d8ecf6", "#e6f2dc", "#f6dfcf"]; for (let i = 0; i < 4; i++) { const x = i * 128; g.fillStyle = cs[i]; g.font = `700 13px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(nm[i], x + 64, 35.5); g.fillStyle = "#4a6274"; g.fillRect(x + 8, 50, 112, 78); g.fillStyle = "rgba(255,240,210,.35)"; g.fillRect(x + 8, 90, 112, 38); g.fillStyle = "#1c2329"; for (let m = 0; m <= 4; m++) g.fillRect(x + 8 + m * 28 - 1, 50, 2, 78); } }), 3, 1);
@@ -4243,16 +4245,19 @@ button{font:inherit;border:0;cursor:pointer}
   }
 
   /* ---------- camera ---------- */
-  const cam = { tx: 0, ty: 0, tz: 0, r: 200, yaw: 0.1, pitch: 0.5, zoom: 1 }, eff = () => view === "unit" ? "unit" : "site";
+  const cam = { tx: 0, ty: 0, tz: 0, r: 200, yaw: 0.1, pitch: 0.5, zoom: 1 }, eff = () => view === "unit" ? "unit" : view === "ground" ? "ground" : "site";
+  /* 지상에서: standing in the complex at eye height, just inside the main gate — drag to look round, wheel or two fingers to walk forward and back */
+  const walk = { x: -138, z: -25, yaw: -Math.PI / 2, pitch: 0.16 }, walkBy = (d) => { walk.x = cl(walk.x - Math.sin(walk.yaw) * d, -170, 170); walk.z = cl(walk.z - Math.cos(walk.yaw) * d, -150, 150); };
   let lastEff = "";
   function camStep(k) { const e = eff(); let g; const T2 = UT, top = Math.max(...TOW.map((T) => T.fp || 0)) * FH;
     if (e === "unit") g = [innerWidth > 700 ? -2.5 : 0, UY + 0.8, 0.3, innerWidth > 700 ? 19 : 27]; else if (e === "top") g = [T2.x, Math.min(T2.fp || 0, T2.f) * FH + 1.5, T2.z, 62]; else g = [0, LT < 7 ? -4 : top * 0.3, 8, LT < 10.67 ? 300 : 320 + top * 0.5];
-    if (e !== lastEff) { lastEff = e; cam.zoom = 1; cam.pitch = e === "unit" ? 1.02 : e === "top" ? 0.5 : LT < 10.67 ? 0.7 : 0.5; cam.yaw = e === "unit" ? 0.35 : e === "top" ? 0.9 : 0.35; k = 1; capTxt = ""; }
-    { const nr = e === "unit" ? 0.5 : 3; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); } }
+    if (e !== lastEff) { if (e === "ground") { walk.x = -138; walk.z = -25; walk.yaw = -Math.PI / 2; walk.pitch = 0.16; } lastEff = e; cam.zoom = 1; cam.pitch = e === "unit" ? 1.02 : e === "top" ? 0.5 : LT < 10.67 ? 0.7 : 0.5; cam.yaw = e === "unit" ? 0.35 : e === "top" ? 0.9 : 0.35; k = 1; capTxt = ""; }
+    { const nr = e === "unit" ? 0.5 : e === "ground" ? 0.3 : 3; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); } }
     if (window.__free) g = window.__free; cam.tx = lerp(cam.tx, g[0], k); cam.ty = lerp(cam.ty, g[1], k); cam.tz = lerp(cam.tz, g[2], k); cam.r = lerp(cam.r, g[3], k);
     if (e === "unit") shadowFor(0, UY, 0, 14); else shadowFor(0, 40, 0, 270);
     const r = cam.r * cam.zoom, cp = Math.cos(cam.pitch); camera.position.set(cam.tx + r * cp * Math.sin(cam.yaw), cam.ty + r * Math.sin(cam.pitch), cam.tz + r * cp * Math.cos(cam.yaw)); camera.lookAt(cam.tx, cam.ty, cam.tz);
-    const c = e === "unit" ? `세대 내부 — ${unitTxt}` : e === "top" ? (cycTxt || "816동 골조 현장") : "단지 전체 — 화면을 끌어 돌려 보세요"; if (c !== capTxt) { capTxt = c; $("cap").textContent = c; }
+    if (e === "ground" && !window.__free) { const wp = Math.cos(walk.pitch); camera.position.set(walk.x, 1.7, walk.z); camera.lookAt(walk.x - Math.sin(walk.yaw) * wp, 1.7 + Math.sin(walk.pitch), walk.z - Math.cos(walk.yaw) * wp); }
+    const c = e === "ground" ? "지상 시점 — 끌어서 둘러보고, 휠·두 손가락으로 앞뒤로 걸어 보세요" : e === "unit" ? `세대 내부 — ${unitTxt}` : e === "top" ? (cycTxt || "816동 골조 현장") : "단지 전체 — 화면을 끌어 돌려 보세요"; if (c !== capTxt) { capTxt = c; $("cap").textContent = c; }
     document.querySelectorAll("#views button").forEach((b) => b.classList.toggle("on", b.dataset.v === e)); { const pl = e === "site" ? `세대 내부 · ${unitTxt}` : "단지 전체"; if (pl !== pipTxt) { pipTxt = pl; $("pipL").textContent = pl; } } }
   /* the other view, small, at the lower right: the flat being fitted out while the whole site is on screen — press it and the two change places */
   let pipTxt = ""; const cam2 = new THREE.PerspectiveCamera(42, 1.6, 1, 5000); renderer.shadowMap.autoUpdate = false;
@@ -4262,9 +4267,9 @@ button{font:inherit;border:0;cursor:pointer}
   $("pip").addEventListener("click", () => { view = eff() === "site" ? "unit" : "site"; dirty = true; });
   { const el = $("view"), pt = new Map(); let pd = 0;
     el.addEventListener("pointerdown", (e) => { if (e.target.closest("button,a")) return; el.setPointerCapture(e.pointerId); pt.set(e.pointerId, [e.clientX, e.clientY]); pd = 0; });
-    el.addEventListener("pointermove", (e) => { const p = pt.get(e.pointerId); if (!p) return; if (pt.size === 1) { cam.yaw -= (e.clientX - p[0]) * 0.006; cam.pitch = cl(cam.pitch + (e.clientY - p[1]) * 0.005, 0.08, 1.5); } pt.set(e.pointerId, [e.clientX, e.clientY]); if (pt.size === 2) { const a = [...pt.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (pd) cam.zoom = cl(cam.zoom * pd / d, 0.25, 3); pd = d; } dirty = true; });
+    el.addEventListener("pointermove", (e) => { const p = pt.get(e.pointerId); if (!p) return; if (pt.size === 1) { if (eff() === "ground") { walk.yaw += (e.clientX - p[0]) * 0.004; walk.pitch = cl(walk.pitch + (e.clientY - p[1]) * 0.004, -0.3, 1.35); } else { cam.yaw -= (e.clientX - p[0]) * 0.006; cam.pitch = cl(cam.pitch + (e.clientY - p[1]) * 0.005, 0.08, 1.5); } } pt.set(e.pointerId, [e.clientX, e.clientY]); if (pt.size === 2) { const a = [...pt.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (pd) { if (eff() === "ground") walkBy((d - pd) * 0.25); else cam.zoom = cl(cam.zoom * pd / d, 0.25, 3); } pd = d; } dirty = true; });
     const up = (e) => { pt.delete(e.pointerId); pd = 0; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
-    el.addEventListener("wheel", (e) => { e.preventDefault(); cam.zoom = cl(cam.zoom * (e.deltaY > 0 ? 1.1 : 0.9), 0.25, 3); }, { passive: false });
+    el.addEventListener("wheel", (e) => { e.preventDefault(); if (eff() === "ground") { walkBy(e.deltaY > 0 ? -5 : 5); dirty = true; return; } cam.zoom = cl(cam.zoom * (e.deltaY > 0 ? 1.1 : 0.9), 0.25, 3); }, { passive: false });
     document.querySelectorAll("#views button").forEach((b) => b.addEventListener("click", () => { view = b.dataset.v; })); }
 
   /* ---------- the gantt chart ---------- */
