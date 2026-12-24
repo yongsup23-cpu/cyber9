@@ -34,10 +34,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1027;color:#f3f1ec;
 <div id="top" hidden><a class="pill" href="park.html" onclick="try{sessionStorage.setItem('kumhoPageGo',JSON.stringify({park:true,from:'ar',t:Date.now()}))}catch(e){}">← 아테라 타운</a></div>
 <div id="frame" hidden></div>
 <a id="enter" href="./" hidden>금호 아카이브 입장하기 ›</a>
-<div id="hint" hidden>헤리티지북 표지나 아카이브 소개 쪽을 점선 안에 비춰 주세요<small>지면 전체가 보이게, 30~50cm 거리에서</small></div>
+<div id="hint" hidden>헤리티지북 표지나 책 속 AR 쪽을 점선 안에 비춰 주세요<small>지면 전체가 보이게, 30~50cm 거리에서</small></div>
 <div id="intro"><div class="c"><div class="k">KUMHO HERITAGE BOOK · AR</div><h1>📖 책에서 튀어나오는 금호 80년</h1>
 <p>카메라로 헤리티지북 표지나 「화면 속 전시관, 금호 아카이브」 쪽을 비추면, 지면 위로 아테라 타운이 올라오고 금호고속 버스가 달려오고 쿠모가 인사해요. 아카이브 쪽에서는 입장하기 버튼으로 금호 아카이브에 바로 들어갈 수 있어요.</p>
-<ol><li>아래 버튼을 누르고 카메라 사용을 허용해 주세요.</li><li>헤리티지북 표지나 아카이브 소개 쪽을 화면 가운데에 비춰 주세요.</li><li>책을 기울이거나 돌려 가며 둘러보세요.</li></ol>
+<ol><li>아래 버튼을 누르고 카메라 사용을 허용해 주세요.</li><li>헤리티지북 표지나 책 속 AR 쪽(PART Ⅰ 첫 쪽 · 지도 · 아카이브 소개)을 화면 가운데에 비춰 주세요.</li><li>책을 기울이거나 돌려 가며 둘러보세요.</li></ol>
 <button type="button" id="go">📷 카메라 켜기</button><div id="msg"></div>
 <a href="park.html">← 아테라 타운으로 돌아가기</a></div></div>
 <script type="module">
@@ -141,10 +141,34 @@ const CONF = (() => { const N = 150, m = new THREE.InstancedMesh(new THREE.Plane
         const y = p.y0 - p.v * u; o.scale.setScalar(y < -0.02 ? 0.0001 : 1); o.position.set(p.x + Math.sin(u * 1.7 + p.a) * p.s, Math.max(0.004, y), p.z + Math.cos(u * 1.3 + p.a) * p.s); o.rotation.set(u * p.w, u * p.w * 0.7 + p.a, p.a); if (y <= 0.004) o.rotation.set(-Math.PI / 2, 0, p.a); }
       o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.instanceMatrix.needsUpdate = true; }; })();
 
+/* ---- the book's map page (국토 위에 새긴 80년, target 4): the express routes lift off the printed map as red lines spreading out from 광주, and a numbered pin rises over each of the fourteen
+   construction sites, numbered as on the page. Nothing here is pressed; the button below goes to the detailed map (특별관 Ⅰ's map in the archive). It stands on the page itself, not on the leaning board:
+   every pin has to stay over its printed dot. Positions are in pixels of the page drawn 1409 × 975 ---- */
+const MAPG = new THREE.Group(); MAPG.visible = false; let mapT0 = -1, mapTick = () => {};
+{ const P = (px, py) => [px / 1409 - 0.5, (0.5 - py / 975) * TH], RX0 = 0.05323, RX1 = 0.511, RY0 = 0.16923, RY1 = 0.95385, CW = 860, CH = 1020;
+  const RI = new Image(); RI.src = "assets/ar/map_routes.png"; const RT = tex(CW, CH, () => {}), rg = RT.image.getContext("2d"); let drawn = -1;
+  const routes = new THREE.Mesh(new THREE.PlaneGeometry(RX1 - RX0, (RY1 - RY0) * TH), new THREE.MeshBasicMaterial({ map: RT, transparent: true, depthWrite: false })); routes.position.set((RX0 + RX1) / 2 - 0.5, (0.5 - (RY0 + RY1) / 2) * TH, 0.012); routes.renderOrder = 2; MAPG.add(routes);
+  const spread = (k) => { if (!RI.naturalWidth) return; const q = Math.round(k * 60); if (q === drawn) return; drawn = q; rg.clearRect(0, 0, CW, CH); rg.save(); rg.beginPath(); rg.arc(293, 740, 12 + k * 960, 0, 6.2832); rg.clip(); rg.drawImage(RI, 0, 0, CW, CH); rg.restore(); RT.needsUpdate = true; };   /* 광주 is where the lines begin */
+  const badge = (n) => new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, map: tex(128, 128, (g) => { g.clearRect(0, 0, 128, 128); g.beginPath(); g.arc(64, 64, 58, 0, 6.2832); g.fillStyle = "#16181d"; g.fill(); g.lineWidth = 7; g.strokeStyle = "#f07f2f"; g.stroke(); g.fillStyle = "#fff"; g.font = `800 62px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, 64, 68); }) }));
+  const stemM = new THREE.MeshBasicMaterial({ color: 0x16181d }), footM = new THREE.MeshBasicMaterial({ color: 0xf07f2f }), stemG = new THREE.CylinderGeometry(0.0016, 0.0016, 1, 6), footG = new THREE.CircleGeometry(0.0062, 20), PINS = [];
+  /* [number, dot x, dot y, head x, head y, height] — around 서울 eight sites lie within a few millimetres, so their pins lean apart and the numbers stand in an arc over the west coast; the others stand straight up */
+  const UP = new THREE.Vector3(0, 1, 0), DIR = new THREE.Vector3();
+  [["01", 303, 342, 250, 262, 0.075], ["02", 315, 347, 302, 246, 0.085], ["03", 243, 362, 186, 352, 0.06], ["04", 283, 354, 204, 300, 0.07], ["05", 264, 378, 200, 406, 0.055], ["06", 308, 351, 354, 262, 0.075], ["07", 350, 392, 416, 372, 0.06], ["08", 326, 394, 400, 316, 0.07], ["09", 295, 720, 295, 720, 0.09], ["10", 148, 873, 118, 858, 0.06], ["11", 155, 870, 186, 852, 0.075], ["12", 513, 248, 513, 248, 0.09], ["13", 589, 660, 589, 660, 0.09], ["14", 551, 723, 551, 723, 0.075]].forEach(([n, px, py, hx, hy, h], i) => { const [x, y] = P(px, py), [x2, y2] = P(hx, hy), g = new THREE.Group(); g.position.set(x, y, 0);
+    const top = new THREE.Vector3(x2 - x, y2 - y, h), len = top.length(), st = new THREE.Mesh(stemG, stemM); st.quaternion.setFromUnitVectors(UP, DIR.copy(top).normalize()); g.add(st); const ft = new THREE.Mesh(footG, footM); ft.position.z = 0.0135; g.add(ft); const b = badge(n); b.renderOrder = 5; g.add(b); MAPG.add(g); PINS.push([st, b, top, len, i]); });
+  { const [x0, y0] = P(367, 380), [x1, y1] = P(333, 404), bar = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(x1 - x0, y1 - y0), 0.004, 0.003), stemM); bar.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0.015); bar.rotation.z = Math.atan2(y1 - y0, x1 - x0); MAPG.add(bar); }   /* 07 is a road: the stretch between 이천 and 오산, the pin over its middle */
+  const TERM = [[326, 513], [349, 530], [323, 554], [604, 579], [274, 589], [329, 613], [329, 685], [372, 752], [235, 778], [393, 783], [260, 813]].map(([px, py]) => { const [x, y] = P(px, py), m = new THREE.Mesh(new THREE.SphereGeometry(0.0058, 12, 8), new THREE.MeshBasicMaterial({ color: 0xd61c2c })); m.position.set(x, y, 0.016); MAPG.add(m); return m; });   /* the terminals */
+  mapTick = (t) => { spread(Math.min(1, Math.max(0, (t - 0.2) / 2.4))); routes.material.opacity = 0.82 + Math.sin(t * 2.2) * 0.1;
+    PINS.forEach(([st, b, top, len, i]) => { const k = Math.max(0.001, back((t - 0.9 - i * 0.13) / 0.55)); st.scale.y = len * k; st.position.copy(top).multiplyScalar(k / 2); b.position.copy(top).multiplyScalar(k); b.scale.setScalar(0.038 * Math.min(1, k)); });
+    TERM.forEach((m, i) => { m.scale.setScalar(Math.max(0.001, ease((t - 1.2 - i * 0.08) / 0.4)) * (1 + Math.sin(t * 3 + i) * 0.12)); }); }; }
+
+/* ---- the opening page of PART Ⅰ (한눈에 보는 금호, target 5): the first eight seconds of the film — the photographs gathering into the 80 — play over the page, once, and stop on the last picture ---- */
+const VIDG = new THREE.Group(); VIDG.visible = false; const VID = document.createElement("video"); VID.muted = true; VID.playsInline = true; VID.setAttribute("playsinline", ""); VID.setAttribute("muted", ""); VID.preload = "auto"; VID.src = "assets/ar/page11.mp4?v=1";
+{ const vt = new THREE.VideoTexture(VID); vt.encoding = THREE.sRGBEncoding; const m = new THREE.Mesh(new THREE.PlaneGeometry(TW, TW * 906 / 1280), new THREE.MeshBasicMaterial({ map: vt, transparent: true, opacity: 0 })); m.position.z = 0.003; VIDG.add(m); VIDG.userData.m = m; }
+
 /* ---- the pop-up: the board lifts, the blocks go up one after another, the bus drives in, 쿠모 bounces up and speaks ---- */
 let T0 = -1, seen = false, lostAt = 0; const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3), back = (x) => { x = Math.min(1, Math.max(0, x)); const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const clock = new THREE.Clock();
-function tick(camera) { const dt = clock.getDelta(); if (mixer) mixer.update(dt); if (T0 < 0) return; const t = (performance.now() - T0) / 1000;
+function tick(camera) { const dt = clock.getDelta(); if (mixer) mixer.update(dt); if (MAPG.visible) mapTick((performance.now() - mapT0) / 1000); if (VIDG.visible) { const m = VIDG.userData.m; m.material.opacity = Math.min(1, m.material.opacity + dt * 2.5) * (VID.readyState >= 2 ? 1 : 0); } if (T0 < 0) return; const t = (performance.now() - T0) / 1000;
   lean(camera, dt); HINGE.rotation.x = -tilt * ease(t / 0.9);
   { const tw = townMode && townState !== 3; STAGE.visible = !tw; TOWN.visible = tw && townState === 2; { const vs = tw ? 0.7 : 1; BUS.scale.setScalar(vs); TAXI.forEach((x) => x.scale.setScalar(vs)); }   /* over the town the bus and the taxis are a little smaller, so the park stays in view */ if (TOWN.visible) { if (TOWN.userData.t0 === undefined || TOWN.userData.t0 > t) TOWN.userData.t0 = t; TOWN.scale.y = Math.max(0.001, ease((t - TOWN.userData.t0 - 0.3) / 1.4)); } else TOWN.userData.t0 = undefined; }   /* the town grows up out of the page */
   TOWERS.forEach(([g, i, gate]) => { if (gate) { g.scale.setScalar(Math.max(0.001, back((t - 0.5) / 0.7))); return; } const k = ease((t - 1.0 - i * 0.28) / 0.9); g.visible = k > 0.002; g.scale.y = Math.max(0.001, k); });
@@ -154,13 +178,19 @@ function tick(camera) { const dt = clock.getDelta(); if (mixer) mixer.update(dt)
   KUMO.scale.setScalar(Math.max(0.001, back((t - 2.6) / 0.6))); KUMO.rotation.y = Math.sin(t * 1.2) * 0.25;
   PLATE.material.opacity = ease((t - 2.0) / 0.6); SAY.material.opacity = ease((t - 3.2) / 0.5) * (1 - ease((t - T2) / 0.4)); CONF(t, 3.2, T2); SAY2.material.opacity = ease((t - T2 - 0.5) / 0.5) * (1 - ease((t - T3) / 0.4)); SAY3.material.opacity = ease((t - T3 - 0.5) / 0.5); SAY2.position.y = SAY3.position.y = 0.36 + Math.sin(t * 1.8) * 0.008; SAY.position.y = 0.33 + Math.sin(t * 1.8) * 0.008; }
 
-async function begin() { if (started) return; started = true; $("go").disabled = true; msg("카메라를 준비하는 중…");
+async function begin() { if (started) return; started = true; try { const p = VID.play(); if (p && p.then) p.then(() => { VID.pause(); VID.currentTime = 0; }).catch(() => {}); } catch (e) {}   /* started inside this tap, so that it may play by itself later */ $("go").disabled = true; msg("카메라를 준비하는 중…");
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { fail("이 브라우저에서는 카메라를 쓸 수 없어요. 안드로이드 크롬으로 열어 주세요."); return; }
-  try { mindar = new MindARThree({ container: $("ar"), imageTargetSrc: "assets/ar/targets2.mind?v=2", maxTrack: 1, uiLoading: "no", uiScanning: "no", uiError: "no", filterMinCF: 0.0005, filterBeta: 0.01, warmupTolerance: 2, missTolerance: 24 });   /* a brief wobble does not drop the scene; and it is found again quickly */
+  try { mindar = new MindARThree({ container: $("ar"), imageTargetSrc: "assets/ar/targets2.mind?v=4", maxTrack: 1, uiLoading: "no", uiScanning: "no", uiError: "no", filterMinCF: 0.0005, filterBeta: 0.01, warmupTolerance: 2, missTolerance: 24 });   /* a brief wobble does not drop the scene; and it is found again quickly */
     const { renderer, scene, camera } = mindar; scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b3a8, 0.85)); const sun = new THREE.DirectionalLight(0xfff4e4, 0.7); sun.position.set(-0.4, 1, 0.6); scene.add(sun);
     /* targets 0–2 are the cover drafts; 3 is the book's archive page (화면 속 전시관, 금호 아카이브): the same town rises from it, and a button to walk into the archive comes up and stays */
-    [0, 1, 2, 3].forEach((i) => { const a = mindar.addAnchor(i); a.onTargetFound = () => { a.group.add(HINGE); HINGE.visible = true; townMode = i === 3; if (i === 3) { $("enter").hidden = false; loadTown(); } if (!seen || performance.now() - lostAt > 1500) { seen = true; T0 = performance.now(); } $("hint").hidden = true; $("frame").hidden = true; };   /* looked away and came back: the whole pop-up plays again from the start */
+    [0, 1, 2, 3].forEach((i) => { const a = mindar.addAnchor(i); a.onTargetFound = () => { a.group.add(HINGE); HINGE.visible = true; townMode = i === 3; if (i === 3) { const e = $("enter"); e.textContent = "금호 아카이브 입장하기 ›"; e.href = "./"; e.hidden = false; loadTown(); } if (!seen || performance.now() - lostAt > 1500) { seen = true; T0 = performance.now(); } $("hint").hidden = true; $("frame").hidden = true; };   /* looked away and came back: the whole pop-up plays again from the start */
       a.onTargetLost = () => { HINGE.visible = false; lostAt = performance.now(); $("hint").firstChild.nodeValue = "지면을 다시 점선 안에 비춰 주세요"; $("hint").style.bottom = $("enter").hidden ? "" : "calc(max(30px, env(safe-area-inset-bottom)) + 70px)"; $("hint").hidden = false; $("frame").hidden = false; }; });
+    { const a = mindar.addAnchor(4); let lost = 0;   /* the map page */
+      a.onTargetFound = () => { a.group.add(MAPG); if (!MAPG.userData.seen || performance.now() - lost > 1500) { MAPG.userData.seen = true; mapT0 = performance.now(); } MAPG.visible = true; const e = $("enter"); e.textContent = "상세 지도 가기 ›"; e.href = "./?map=1"; e.hidden = false; $("hint").hidden = true; $("frame").hidden = true; };
+      a.onTargetLost = () => { MAPG.visible = false; lost = performance.now(); $("hint").firstChild.nodeValue = "지면을 다시 점선 안에 비춰 주세요"; $("hint").style.bottom = "calc(max(30px, env(safe-area-inset-bottom)) + 70px)"; $("hint").hidden = false; $("frame").hidden = false; }; }
+    { const a = mindar.addAnchor(5); let lost = 0;   /* the page the film plays on */
+      a.onTargetFound = () => { a.group.add(VIDG); if (!VIDG.userData.seen || performance.now() - lost > 1500 ) { VIDG.userData.seen = true; VIDG.userData.m.material.opacity = 0; try { VID.currentTime = 0; } catch (e) {} } VIDG.visible = true; if (!VID.ended) { const p = VID.play(); if (p && p.catch) p.catch(() => {}); } $("enter").hidden = true; $("hint").hidden = true; $("frame").hidden = true; };
+      a.onTargetLost = () => { VIDG.visible = false; lost = performance.now(); VID.pause(); $("hint").firstChild.nodeValue = "지면을 다시 점선 안에 비춰 주세요"; $("hint").style.bottom = ""; $("hint").hidden = false; $("frame").hidden = false; }; }
     await mindar.start(); $("intro").hidden = true; $("top").hidden = false; $("hint").hidden = false; $("frame").hidden = false;
     renderer.setAnimationLoop(() => { if (camera.near !== 60) { camera.near = 60; camera.far = 12000; camera.updateProjectionMatrix(); }   /* the library looks from 10 out to 100,000 (in pixels of the page image); so wide a range leaves too little depth precision, and faces lying close together — the roofs of the blocks — flickered. A page held in the hand is some hundreds to a few thousand away */
       tick(camera); renderer.render(scene, camera); });
@@ -178,7 +208,7 @@ function demo() { if (started) return; started = true; $("intro").hidden = true;
 if (/[?&]demo=1/.test(location.search)) demo();   /* no button for it: only for checking the scene without a camera */
 if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") msg("카메라는 https 주소에서만 켜져요.");
 
-window.__ar = { get seen() { return seen; }, get vis() { return HINGE.visible; }, get tilt() { return Math.round(tilt / D2R); }, get dbg() { const p = new THREE.Vector3(); HINGE.getWorldPosition(p); return [HINGE.parent ? HINGE.parent.visible : null, p.toArray().map((v) => +v.toFixed(2)), +((performance.now() - T0) / 1000).toFixed(1), HINGE.scale.x, STAGE.visible]; }, get m() { return mindar; }, get town() { return [townMode, townState, TOWN.visible]; } };
+window.__ar = { get seen() { return seen; }, get vis() { return HINGE.visible; }, get tilt() { return Math.round(tilt / D2R); }, get dbg() { const p = new THREE.Vector3(); HINGE.getWorldPosition(p); return [HINGE.parent ? HINGE.parent.visible : null, p.toArray().map((v) => +v.toFixed(2)), +((performance.now() - T0) / 1000).toFixed(1), HINGE.scale.x, STAGE.visible]; }, get m() { return mindar; }, get vid() { return [VIDG.visible, +VID.currentTime.toFixed(1), VID.readyState, VID.ended]; }, get map() { return [MAPG.visible, +((performance.now() - mapT0) / 1000).toFixed(1)]; }, get town() { return [townMode, townState, TOWN.visible]; } };
 </script>
 </body>
 </html>
