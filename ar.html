@@ -12,6 +12,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1027;color:#f3f1ec;
 .pill{font:700 14px/1.2 inherit;color:#fff;background:rgba(20,27,61,.78);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:9px 14px;text-decoration:none;cursor:pointer}
 #hint{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;max-width:min(92vw,420px);text-align:center;font-weight:700;font-size:15px;line-height:1.5;background:rgba(20,27,61,.82);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:11px 16px}
 #hint small{display:block;font-weight:500;font-size:12.5px;color:#c9cce0;margin-top:2px}
+#snd{position:fixed;left:50%;bottom:max(30px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;font:800 16px/1.2 inherit;color:#fff;background:rgba(29,42,90,.92);border:2px solid #fff;border-radius:999px;padding:13px 24px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #enter{position:fixed;left:50%;bottom:max(30px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;font:800 17px/1.2 inherit;color:#1a1206;background:#f28a3b;border:2px solid #fff;border-radius:999px;padding:14px 26px;text-decoration:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #frame{position:fixed;left:50%;top:50%;z-index:10;width:min(78vw,560px);aspect-ratio:1000/692;transform:translate(-50%,-50%);border:3px dashed rgba(255,255,255,.75);border-radius:10px;pointer-events:none;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
@@ -33,11 +34,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1027;color:#f3f1ec;
 <div id="ar"></div>
 <div id="top" hidden><a class="pill" href="park.html" onclick="try{sessionStorage.setItem('kumhoPageGo',JSON.stringify({park:true,from:'ar',t:Date.now()}))}catch(e){}">← 아테라 타운</a></div>
 <div id="frame" hidden></div>
-<a id="enter" href="./" hidden>금호 아카이브 입장하기 ›</a>
+<a id="enter" href="./" hidden>금호 아카이브 입장하기 ›</a><button id="snd" type="button" hidden>🔊 소리 켜기</button>
 <div id="hint" hidden>헤리티지북 표지나 책 속 AR 쪽을 점선 안에 비춰 주세요<small>지면 전체가 보이게, 30~50cm 거리에서</small></div>
 <div id="intro"><div class="c"><div class="k">KUMHO HERITAGE BOOK · AR</div><h1>📖 책에서 튀어나오는 금호 80년</h1>
 <p>카메라로 헤리티지북 표지나 「화면 속 전시관, 금호 아카이브」 쪽을 비추면, 지면 위로 아테라 타운이 올라오고 금호고속 버스가 달려와요. 아카이브 쪽에서는 입장하기 버튼으로 금호 아카이브에 바로 들어갈 수 있어요.</p>
-<ol><li>아래 버튼을 누르고 카메라 사용을 허용해 주세요.</li><li>헤리티지북 표지나 책 속 AR 쪽(PART Ⅰ 첫 쪽 · 지도 · 아카이브 소개)을 화면 가운데에 비춰 주세요.</li><li>책을 기울이거나 돌려 가며 둘러보세요.</li></ol>
+<ol><li>아래 버튼을 누르고 카메라 사용을 허용해 주세요.</li><li>헤리티지북 표지나 책 속 AR 쪽(PART Ⅰ 첫 쪽 · 80年史 · 지도 · 마크 변천 · 아카이브 소개)을 화면 가운데에 비춰 주세요.</li><li>책을 기울이거나 돌려 가며 둘러보세요.</li></ol>
 <button type="button" id="go">📷 카메라 켜기</button><div id="msg"></div>
 <a href="park.html">← 아테라 타운으로 돌아가기</a></div></div>
 <script type="module">
@@ -159,10 +160,33 @@ const MAPG = new THREE.Group(); MAPG.visible = false; let mapT0 = -1, mapTick = 
 const VIDG = new THREE.Group(); VIDG.visible = false; const VID = document.createElement("video"); VID.muted = true; VID.playsInline = true; VID.setAttribute("playsinline", ""); VID.setAttribute("muted", ""); VID.preload = "none";   /* the film is not fetched until its page is first seen, so it costs nothing at the start */
 { const vt = new THREE.VideoTexture(VID); vt.encoding = THREE.sRGBEncoding; const m = new THREE.Mesh(new THREE.PlaneGeometry(TW, TW * 906 / 1280), new THREE.MeshBasicMaterial({ map: vt, transparent: true, opacity: 0 })); m.position.z = 0.003; VIDG.add(m); VIDG.userData.m = m; }
 
+/* ---- the book's page of marks (달리는 거북이에서, 날개까지, target 6): the two walks of signs from 아테라 타운 stand up on the page — 금호고속's turtle mark of each era (1970 · 1975 · 1984 · 1985) over the printed row,
+   and 금호건설's housing brands from 금호타운 to ARTERA (1988 → 2024) over theirs — one card after another in the order of the years, each leaning back a little toward the reader ---- */
+const MARKG = new THREE.Group(); MARKG.visible = false; let markT0 = -1, markTick = () => {};
+{ const P = (px, py) => [px / 1409 - 0.5, (0.5 - py / 975) * TH], LEAN = 1.13, CARDS = [];
+  const card = (img, year, name, last, accent) => tex(256, 320, (g, w, h) => { const paint = (im) => { g.fillStyle = "#fbfaf7"; g.fillRect(0, 0, w, h); g.fillStyle = last ? "#1d2a5a" : accent; g.fillRect(0, 0, w, 10); g.strokeStyle = "rgba(29,42,90,.25)"; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2);
+        if (im) { const k = Math.min(206 / im.width, 132 / im.height); g.imageSmoothingQuality = "high"; g.drawImage(im, (w - im.width * k) / 2, 34 + (132 - im.height * k) / 2, im.width * k, im.height * k); }
+        g.fillStyle = "rgba(29,42,90,.18)"; g.fillRect(30, 196, w - 60, 2); g.fillStyle = last ? "#1d2a5a" : "#2a2c30"; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.font = `800 52px "Helvetica Neue", Arial, ${FONT}`; g.fillText(year, w / 2, 254); g.fillStyle = "#7d776c"; g.font = `600 20px ${FONT}`; g.fillText(name, w / 2, 290); };
+      paint(null); const im = new Image(); im.onload = () => { paint(im); MARKG.userData.dirty = true; }; im.src = img; });
+  const postM = new THREE.MeshBasicMaterial({ color: 0xcfc8ba });
+  const add = (px, py, wd, img, year, name, last, accent) => { const [x, y] = P(px, py), g = new THREE.Group(), ht = wd * 1.25, t = card(img, year, name, last, accent); g.position.set(x, y, 0);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.006, 0.03), postM); post.position.z = 0.015; g.add(post);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(wd, ht), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); pl.rotation.x = LEAN; pl.position.set(0, Math.cos(LEAN) * ht / 2, 0.03 + Math.sin(LEAN) * ht / 2); g.add(pl); g.scale.setScalar(0.001); MARKG.add(g); CARDS.push([g, t]); };
+  [["1970", 617], ["1975", 727], ["1984", 838], ["1985", 948]].forEach(([y, px], i) => add(px, 330, 0.066, "assets/turtle/t" + y + ".png", y, "금호고속 거북이 로고", i === 3, "#f26a1f"));
+  [["1988", "금호타운", 627], ["1999", "금호베스트빌", 767], ["2001", "리첸시아", 909], ["2003", "어울림", 1027], ["2017", "어울림", 1143], ["2024 —", "아테라", 1272]].forEach(([y, n, px], i) => add(px, 584, 0.08, "assets/ar/brand" + (i + 1) + ".png", y, n, i === 5, "#c9a86a"));
+  markTick = (t) => { CARDS.forEach(([g, tx], i) => { g.scale.setScalar(Math.max(0.001, back((t - 0.5 - i * 0.28) / 0.55))); if (MARKG.userData.dirty) tx.needsUpdate = true; }); MARKG.userData.dirty = false; }; }
+
+/* ---- 한눈에 보는 금호 80年史 (target 7): the film 한눈에 보는 금호아카이브 plays over the page, 16:9 across its width. It starts without sound (a phone will not start a film with sound by itself); the button turns the sound on.
+   Looking away only holds it — it goes on from where it was — and it starts again once it has run to the end ---- */
+const VIDG2 = new THREE.Group(); VIDG2.visible = false; const VID2 = document.createElement("video"); VID2.muted = true; VID2.playsInline = true; VID2.setAttribute("playsinline", ""); VID2.setAttribute("muted", ""); VID2.preload = "none";
+{ const vt = new THREE.VideoTexture(VID2); vt.encoding = THREE.sRGBEncoding; const m = new THREE.Mesh(new THREE.PlaneGeometry(TW * 0.96, TW * 0.96 * 9 / 16), new THREE.MeshBasicMaterial({ map: vt, transparent: true, opacity: 0 })); m.position.z = 0.003; VIDG2.add(m); VIDG2.userData.m = m;
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(TW, TH), new THREE.MeshBasicMaterial({ color: 0x0f1220, transparent: true, opacity: 0 })); back.position.z = 0.0015; VIDG2.add(back); VIDG2.userData.b = back;
+  $("snd").addEventListener("click", () => { VID2.muted = !VID2.muted; $("snd").textContent = VID2.muted ? "🔊 소리 켜기" : "🔇 소리 끄기"; if (!VID2.muted && VID2.paused && VIDG2.visible) { const p = VID2.play(); if (p && p.catch) p.catch(() => {}); } }); }
+
 /* ---- the pop-up: the board lifts, the blocks go up one after another, the bus drives in, 쿠모 bounces up and speaks ---- */
 let T0 = -1, seen = false, lostAt = 0; const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3), back = (x) => { x = Math.min(1, Math.max(0, x)); const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const clock = new THREE.Clock();
-function tick(camera) { const dt = clock.getDelta(); if (mixer) mixer.update(dt); if (MAPG.visible) mapTick((performance.now() - mapT0) / 1000); if (VIDG.visible) { const m = VIDG.userData.m; m.material.opacity = Math.min(1, m.material.opacity + dt * 2.5) * (VID.readyState >= 2 ? 1 : 0); } if (T0 < 0) return; const t = (performance.now() - T0) / 1000;
+function tick(camera) { const dt = clock.getDelta(); if (mixer) mixer.update(dt); if (MAPG.visible) mapTick((performance.now() - mapT0) / 1000); if (MARKG.visible) markTick((performance.now() - markT0) / 1000); if (VIDG2.visible) { const m = VIDG2.userData.m, k = Math.min(1, m.material.opacity + dt * 2.5) * (VID2.readyState >= 2 ? 1 : 0); m.material.opacity = k; VIDG2.userData.b.material.opacity = k; } if (VIDG.visible) { const m = VIDG.userData.m; m.material.opacity = Math.min(1, m.material.opacity + dt * 2.5) * (VID.readyState >= 2 ? 1 : 0); } if (T0 < 0) return; const t = (performance.now() - T0) / 1000;
   lean(camera, dt); HINGE.rotation.x = -tilt * ease(t / 0.9);
   { const tw = townMode && townState !== 3; STAGE.visible = !tw; TOWN.visible = tw && townState === 2; { const vs = tw ? 0.7 : 1; BUS.scale.setScalar(vs); TAXI.forEach((x) => x.scale.setScalar(vs)); }   /* over the town the bus and the taxis are a little smaller, so the park stays in view */ if (TOWN.visible) { if (TOWN.userData.t0 === undefined || TOWN.userData.t0 > t) TOWN.userData.t0 = t; TOWN.scale.y = Math.max(0.001, ease((t - TOWN.userData.t0 - 0.3) / 1.4)); } else TOWN.userData.t0 = undefined; }   /* the town grows up out of the page */
   TOWERS.forEach(([g, i, gate]) => { if (gate) { g.scale.setScalar(Math.max(0.001, back((t - 0.5) / 0.7))); return; } const k = ease((t - 1.0 - i * 0.28) / 0.9); g.visible = k > 0.002; g.scale.y = Math.max(0.001, k); });
@@ -177,7 +201,7 @@ async function begin() { if (started) return; started = true; $("go").disabled =
   /* the library waits for ever, saying nothing, if the recognition file cannot be read; so it is fetched here first, and what goes wrong — or where the start is held up — is written on the screen */
   let stage = "인식 자료를 받는 중", src = ""; const bt0 = performance.now(), beat = setInterval(() => { if ($("intro").hidden) { clearInterval(beat); return; } const sec = Math.round((performance.now() - bt0) / 1000); if (sec >= 3 && started) msg(stage + "… (" + sec + "초)"); }, 1000); const slow = setTimeout(() => { if (!$("intro").hidden) msg("준비가 오래 걸리고 있어요 · 멈춘 곳: " + stage + ". 새로 고친 뒤 다시 눌러 주세요."); }, 20000);
   const oops = (e) => { if ($("intro").hidden) return; clearTimeout(slow); const r = e && (e.reason || e.error || e); fail("준비 중 오류(" + stage + "): " + String(r && r.message || r || "알 수 없음").slice(0, 140)); }; addEventListener("unhandledrejection", oops); addEventListener("error", oops);
-  try { msg("인식 자료를 받는 중…"); const r = await fetch("assets/ar/targets2.mind?v=4"); if (!r.ok) throw new Error("서버 응답 " + r.status); const buf = await r.arrayBuffer(); if (buf.byteLength < 100000) throw new Error("파일이 너무 작음 (" + buf.byteLength + "바이트)"); src = URL.createObjectURL(new Blob([buf])); }
+  try { msg("인식 자료를 받는 중…"); const r = await fetch("assets/ar/targets2.mind?v=6"); if (!r.ok) throw new Error("서버 응답 " + r.status); const buf = await r.arrayBuffer(); if (buf.byteLength < 100000) throw new Error("파일이 너무 작음 (" + buf.byteLength + "바이트)"); src = URL.createObjectURL(new Blob([buf])); }
   catch (e) { clearTimeout(slow); fail("인식 자료(assets/ar/targets2.mind)를 받지 못했어요: " + String(e && e.message || e).slice(0, 100)); return; }
   { const md = navigator.mediaDevices, gum = md.getUserMedia.bind(md); md.getUserMedia = async (c) => { stage = "카메라 허용을 기다리는 중"; msg("카메라 허용을 기다리는 중…"); const st = await gum(c); stage = "인식을 준비하는 중"; msg("카메라 연결됨 · 인식을 준비하는 중…"); return st; }; }
   try { mindar = new MindARThree({ container: $("ar"), imageTargetSrc: src, maxTrack: 1, uiLoading: "no", uiScanning: "no", uiError: "no", filterMinCF: 0.0005, filterBeta: 0.01, warmupTolerance: 2, missTolerance: 24 });   /* a brief wobble does not drop the scene; and it is found again quickly */
@@ -193,6 +217,12 @@ async function begin() { if (started) return; started = true; $("go").disabled =
     { const a = mindar.addAnchor(5); let lost = 0;   /* the page the film plays on */
       a.onTargetFound = () => { a.group.add(VIDG); if (!VID.getAttribute("src")) { VID.preload = "auto"; VID.src = "assets/ar/page11.mp4?v=1"; } if (!VIDG.userData.seen || performance.now() - lost > 1500 ) { VIDG.userData.seen = true; VIDG.userData.m.material.opacity = 0; try { VID.currentTime = 0; } catch (e) {} } VIDG.visible = true; if (!VID.ended) { const p = VID.play(); if (p && p.catch) p.catch(() => {}); } $("enter").hidden = true; $("hint").hidden = true; $("frame").hidden = true; };
       a.onTargetLost = () => { VIDG.visible = false; lost = performance.now(); VID.pause(); $("hint").firstChild.nodeValue = "지면을 다시 점선 안에 비춰 주세요"; $("hint").style.bottom = ""; $("hint").hidden = false; $("frame").hidden = false; }; }
+    { const a = mindar.addAnchor(6); let lost = 0;   /* the page of marks */
+      a.onTargetFound = () => { a.group.add(MARKG); if (!MARKG.userData.seen || performance.now() - lost > 1500) { MARKG.userData.seen = true; markT0 = performance.now(); } MARKG.visible = true; $("enter").hidden = true; $("hint").hidden = true; $("frame").hidden = true; };
+      a.onTargetLost = () => { MARKG.visible = false; lost = performance.now(); $("hint").firstChild.nodeValue = "지면을 다시 점선 안에 비춰 주세요"; $("hint").style.bottom = ""; $("hint").hidden = false; $("frame").hidden = false; }; }
+    { const a = mindar.addAnchor(7);   /* the page the longer film plays on */
+      a.onTargetFound = () => { a.group.add(VIDG2); if (!VID2.getAttribute("src")) { VID2.preload = "auto"; VID2.src = "assets/ar/page12.mp4?v=1"; } if (VID2.ended) { try { VID2.currentTime = 0; } catch (e) {} } VIDG2.visible = true; const p = VID2.play(); if (p && p.catch) p.catch(() => {}); $("enter").hidden = true; $("snd").hidden = false; $("hint").hidden = true; $("frame").hidden = true; };
+      a.onTargetLost = () => { VIDG2.visible = false; VID2.pause(); $("snd").hidden = true; $("hint").firstChild.nodeValue = "지면을 다시 점선 안에 비춰 주세요"; $("hint").style.bottom = ""; $("hint").hidden = false; $("frame").hidden = false; }; }
     await mindar.start(); clearTimeout(slow); $("intro").hidden = true; $("top").hidden = false; $("hint").hidden = false; $("frame").hidden = false;
     renderer.setAnimationLoop(() => { if (camera.near !== 60) { camera.near = 60; camera.far = 12000; camera.updateProjectionMatrix(); }   /* the library looks from 10 out to 100,000 (in pixels of the page image); so wide a range leaves too little depth precision, and faces lying close together — the roofs of the blocks — flickered. A page held in the hand is some hundreds to a few thousand away */
       tick(camera); renderer.render(scene, camera); });
@@ -210,7 +240,7 @@ function demo() { if (started) return; started = true; $("intro").hidden = true;
 if (/[?&]demo=1/.test(location.search)) demo();   /* no button for it: only for checking the scene without a camera */
 if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") msg("카메라는 https 주소에서만 켜져요.");
 
-window.__ar = { get seen() { return seen; }, get vis() { return HINGE.visible; }, get tilt() { return Math.round(tilt / D2R); }, get dbg() { const p = new THREE.Vector3(); HINGE.getWorldPosition(p); return [HINGE.parent ? HINGE.parent.visible : null, p.toArray().map((v) => +v.toFixed(2)), +((performance.now() - T0) / 1000).toFixed(1), HINGE.scale.x, STAGE.visible]; }, get m() { return mindar; }, get vid() { return [VIDG.visible, +VID.currentTime.toFixed(1), VID.readyState, VID.ended]; }, get map() { return [MAPG.visible, +((performance.now() - mapT0) / 1000).toFixed(1)]; }, get town() { return [townMode, townState, TOWN.visible]; } };
+window.__ar = { get seen() { return seen; }, get vis() { return HINGE.visible; }, get tilt() { return Math.round(tilt / D2R); }, get dbg() { const p = new THREE.Vector3(); HINGE.getWorldPosition(p); return [HINGE.parent ? HINGE.parent.visible : null, p.toArray().map((v) => +v.toFixed(2)), +((performance.now() - T0) / 1000).toFixed(1), HINGE.scale.x, STAGE.visible]; }, get m() { return mindar; }, get vid() { return [VIDG.visible, +VID.currentTime.toFixed(1), VID.readyState, VID.ended]; }, get vid2() { return [VIDG2.visible, +VID2.currentTime.toFixed(1), VID2.readyState, VID2.muted]; }, get mark() { return [MARKG.visible, +((performance.now() - markT0) / 1000).toFixed(1)]; }, get map() { return [MAPG.visible, +((performance.now() - mapT0) / 1000).toFixed(1)]; }, get town() { return [townMode, townState, TOWN.visible]; } };
 </script>
 </body>
 </html>
