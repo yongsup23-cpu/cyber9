@@ -3944,18 +3944,24 @@ window.__GAME = function () {
   const GFX = { uT: { value: 0 }, uC: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector2(-0.69, 0.46).normalize() } };   /* v975: the time, the middle of the grass field and the sun's bearing, shared by the trees and the grass */
 
   // ---- the circuit: a closed curve, 14 m of asphalt, kerbs, a strip of grass, then the barriers ----
-  const CP = [[0, 0], [185, 0], [255, 0], [298, 35], [315, 88], [350, 120], [420, 110],   /* v771: the first corner opened out (radius 21 m → 42 m) */
-    [470, 160], [440, 240], [360, 250], [320, 300], [360, 370], [300, 440], [200, 420], [160, 360], [90, 380], [40, 450], [-60, 440], [-90, 370], [-40, 320], [-90, 260], [-190, 280], [-260, 220], [-240, 140], [-300, 90], [-260, 30], [-150, 10]];   /* v740: a twistier lap — esses, a chicane, hairpins — after the start straight in front of the archive */
+  const CP0 = [[0, 0], [185, 0], [255, 0], [298, 35], [315, 88], [350, 120], [420, 110], [470, 160], [440, 240], [360, 250], [320, 300], [360, 370], [300, 440], [200, 420], [160, 360], [90, 380], [40, 450], [-60, 440], [-90, 370], [-40, 320], [-90, 260], [-190, 280], [-260, 220], [-240, 140], [-300, 90], [-260, 30], [-150, 10]];   /* the lap as it was to v983 (2,355 m): kept only so that what stood beside it stays where it was */
+  const CP = [[0, 0], [185, 0], [255, 0], [298, 35], [315, 88], [350, 120], [420, 110], [470, 160], [440, 240], [360, 250], [320, 300], [360, 370], [300, 440], [200, 420], [160, 360], [90, 380], [40, 450],
+    [20, 530], [-60, 575], [-145, 530], [-135, 450], [-98, 385], [-132, 320], [-166, 255], [-200, 190], [-300, 232], [-392, 192], [-412, 100], [-365, 5], [-300, -68], [-205, -42], [-150, 10]];   /* v984: a fifth longer (2,819 m) — a loop to the north, then 190 m dead straight down into a banked right-hander, and a wider sweep round the west */
   const curve = new THREE.CatmullRomCurve3(CP.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, "centripetal", 0.5); curve.arcLengthDivisions = 4000;
   const LEN = curve.getLength(), NS = 2400, W = 14, RUN = 9, BAR = W / 2 + RUN;   /* half-widths: road 7 m, the barrier 16 m out */
   const PT = [], TG = [], NR = [], S = [];
   for (let i = 0; i < NS; i++) { const u = i / NS, p = curve.getPointAt(u), t = curve.getTangentAt(u).setY(0).normalize(); PT.push(p); TG.push(t); NR.push(new THREE.Vector3(-t.z, 0, t.x)); S.push(u * LEN); }   /* NR: to the driver's left (h increases to the left) */
   const ds = LEN / NS;
+  const OU = (() => { const c0 = new THREE.CatmullRomCurve3(CP0.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, "centripetal", 0.5); c0.arcLengthDivisions = 4000; return (u) => { const p = c0.getPointAt(((u % 1) + 1) % 1); return near(p.x, p.z, null).i / NS; }; })();   /* a place on the old lap → the nearest place on this one */
   const curvAt = (i) => { const a = TG[(i + 6) % NS], b = TG[(i - 6 + NS) % NS]; return Math.atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z); };
   /* v757: banked corners, as at a driving centre: through a sharp bend the road tilts, its inside edge at ground level and the outside raised, so the car is helped round.
      BK[k]: the slope across the road (+ a left-hander, - a right-hander), smoothed along the lap; hAt(k, lat) the height of the surface at that point */
   const KAP = new Float32Array(NS), BK = new Float32Array(NS); { const raw = new Float32Array(NS); for (let k = 0; k < NS; k++) { const sl = TG[(k + 6) % NS].dot(NR[(k - 6 + NS) % NS]), kap = Math.asin(Math.max(-1, Math.min(1, sl))) / (12 * ds); KAP[k] = Math.abs(kap); raw[k] = Math.sign(kap) * Math.min(0.33, Math.max(0, Math.abs(kap) - 0.008) * 17);   /* v767: steeper banking through the bends */ }
     let a = raw; for (let pass = 0; pass < 2; pass++) { const b = new Float32Array(NS); for (let k = 0; k < NS; k++) { let sm = 0; for (let j = -24; j <= 24; j++) sm += a[(k + j + NS) % NS]; b[k] = sm / 49; } a = b; } BK.set(a); }
+  /* v984: where the long straight ends in the right-hander. A car that does not turn runs out along the straight's own line: HID.a is where that line reaches the top of the banking. The road is tilted (outside high) from before that point, so the car climbs the tilt and comes off its top. */
+  const HID = (() => { const ks = (near(-166, 255, null).i - 30 + NS) % NS, p0 = PT[ks], t0 = TG[ks]; let a = ks, s0 = 1; for (let d = 20; d < 400; d += 1) { const e = near(p0.x + t0.x * d, p0.z + t0.z * d, null); if (Math.abs(e.lat) > W / 2 + 1.4) { a = e.i; s0 = Math.sign(e.lat); break; } }
+    for (let k = -70; k <= 45; k++) { const q = (a + k + NS) % NS, f = Math.min(1, (k + 70) / 28, (45 - k) / 14), fs = f * f * (3 - 2 * f), want = 0.25 * fs; if (Math.abs(BK[q]) < want) BK[q] = -s0 * want; }
+    return { a, ks, s0 }; })();
   const KO = W / 2 + 1.4, hAt = (k, o) => { const b = BK[((k % NS) + NS) % NS], sg = b >= 0 ? 1 : -1, a = Math.abs(b), t = sg * o; if (a < 1e-4 || t >= W / 2) return 0; if (t >= -KO) return a * (W / 2 - t); const e = a * (W / 2 + KO); return e * Math.max(0, 1 - (-t - KO) / (BAR - KO)); };
   function ribbon(o0, o1, y, mat, vLen, filter) {   // a strip from lateral offset o0 to o1 (left +) all round the loop
     const pos = [], uv = [], ix = []; let acc = 0, n = 0;
@@ -4005,9 +4011,12 @@ window.__GAME = function () {
       const P = []; let acc = 0, next = 0; for (let i = 1; i < raw.length; i++) { const dx = raw[i][0] - raw[i - 1][0], dz = raw[i][1] - raw[i - 1][1], L = Math.hypot(dx, dz); while (next <= acc + L) { const f = (next - acc) / L; P.push({ x: raw[i - 1][0] + dx * f, z: raw[i - 1][1] + dz * f, tx: dx / L, tz: dz / L }); next += 1; } acc += L; }
       const bb = [1e9, -1e9, 1e9, -1e9]; P.forEach((p, j) => { p.nx = -p.tz; p.nz = p.tx; const e = near(p.x, p.z, null); p.m = Math.abs(e.lat); p.k = e.i; p.hw = hwf(p, j, P.length); bb[0] = Math.min(bb[0], p.x); bb[1] = Math.max(bb[1], p.x); bb[2] = Math.min(bb[2], p.z); bb[3] = Math.max(bb[3], p.z); });
       const S = { a, b, s0, P, n: P.length, bb, hidden: !!o.hidden }; SCS.push(S); return S; };
-    const S1 = mk(372, 792, 120, 70, 0, () => 4.2);
+    const KN = (x, z) => near(x, z, null).i;
+    const S1 = mk(KN(313.6, 85.5), KN(327.1, 280.8), 120, 70, 0, () => 4.2);
     { const j0 = S1.P.findIndex((p) => p.m > BAR + 12), L = 12, H = 1.7, sl = H / L, vs = 30 * sl; S1.ramp = { j0, j1: j0 + L, H, PL: Math.round(30 * (vs + Math.sqrt(vs * vs + 2 * GRAV * H)) / GRAV * 2) / 2 - 0.5 }; }   /* the mud is as long as a 108 km/h jump flies */
-    mk(1688, 1985, 90, 50, 0, (p, j) => 3.6 + 8.4 * Math.max(0, Math.min(1, (85 - j) / 60)), { hidden: true, e0: KO + 1, ta: 1668 }); }   /* wide where the car comes down, narrowing to the road */
+    mk(HID.a, KN(-331.5, -43.9), 120, 100, 0, (p, j) => 3.6 + 9.4 * Math.max(0, Math.min(1, (110 - j) / 70)), { hidden: true, e0: KO + 1, ta: HID.ks });   /* wide where the car comes down, narrowing to the road */
+    { const S3 = mk(KN(49.1, 431.7), KN(-115.9, 344.8), 110, 110, 0.9, () => 4.6), P3 = S3.P; let j1 = S3.n - 1; while (j1 > 0 && P3[j1].m < BAR + 12) j1--;   /* v984, the third: across the neck of the north loop in one long left-hand sweep — and the sweep is sheet ice. The car is carried round it sideways by itself, and is pushed out at the end */
+      S3.ice = [P3.findIndex((p) => p.m > BAR + 10), j1]; } }
   const GAP = [new Uint8Array(NS), new Uint8Array(NS)]; [BAR, -BAR].forEach((o, si) => { for (let k = 0; k < NS; k++) { const p = PT[k], nr = NR[k]; const q = scAt(p.x + nr.x * o, p.z + nr.z * o, 1.4); if (q && !(q.S.hidden && q.j < q.S.n / 2)) GAP[si][k] = 1; } });   /* where a shortcut passes, the armco is left open */
   { /* the barriers: grey armco on posts, all round both sides */
     const armT = tex(512, 128, (q, w, h) => {   /* v759: a galvanised W-beam: two ribs and a groove, spangle, the lap joint and its bolts, dirt splashed up from below */
@@ -4036,7 +4045,7 @@ window.__GAME = function () {
 
   // ---- the town's buildings, placed beyond the barriers where the track passes ----
   const solids = [];   // footprints (oriented boxes) the trees keep out of
-  const place = (u, side, off, rot, w, d) => { const k = Math.floor(((u % 1) + 1) % 1 * NS), p = PT[k], nr = NR[k], t = TG[k], ry = Math.atan2(-nr.x * side, -nr.z * side) + (rot || 0); w = w || 20; d = d || 20;
+  const place = (u, side, off, rot, w, d) => { u = u >= 10 ? u - 10 : OU(u); const k = Math.floor(((u % 1) + 1) % 1 * NS), p = PT[k], nr = NR[k], t = TG[k], ry = Math.atan2(-nr.x * side, -nr.z * side) + (rot || 0); w = w || 20; d = d || 20;
     const clear = (x, z) => { const c = Math.cos(ry), sn = Math.sin(ry); for (const [a, b] of [[0, 0], [-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2], [0, d / 2], [0, -d / 2], [-w / 2, 0], [w / 2, 0]]) { const X = x + a * c + b * sn, Z = z - a * sn + b * c; if (near2(X, Z) < BAR + 3) return false; } return true; };
     for (let i = 0; i < 60; i++) { const x = p.x + nr.x * side * off, z = p.z + nr.z * side * off; if (clear(x, z)) break; off += 4; }   /* on a twisty lap a building could reach another part of the track: it steps back until it is clear */
     return { x: p.x + nr.x * side * off, z: p.z + nr.z * side * off, ry, t, off }; };   /* ry: the building's front (+z local) faces the track */
@@ -4054,7 +4063,7 @@ window.__GAME = function () {
     const fenT = tex(256, 64, (q, w, h) => { for (let i = 0; i < 4; i++) { q.fillStyle = i % 2 ? "#f1eee6" : "#d2372f"; q.fillRect(i * w / 4, 0, w / 4, h); } q.fillStyle = "rgba(0,0,0,.22)"; q.fillRect(0, h - 10, w, 10); q.fillStyle = "rgba(255,255,255,.25)"; q.fillRect(0, 0, w, 6); }, true), fenM = new THREE.MeshLambertMaterial({ map: fenT, side: THREE.DoubleSide });
     SCS.forEach((S) => { const P = S.P;
       strip(S, 0, S.n - 1, (p) => Math.min(p.hw, 3.6 + (S.hidden ? 0 : 9)), (x, z) => yAt(x, z) + 0.09, road, 20, (p, j) => { const q = P[j + 1]; if (S.hidden && p.m < BAR + 9 && j < S.n / 2) return false; return [p, q].some((r) => latAt(r.x + r.nx * r.hw, r.z + r.nz * r.hw) > W / 2 - 0.3 || latAt(r.x - r.nx * r.hw, r.z - r.nz * r.hw) > W / 2 - 0.3); }, 8);
-      [1, -1].forEach((sd) => { const pos = [], uv = [], ix = []; let n = 0, was = false; P.forEach((p, j) => { const o = (p.hw + 0.9) * sd, x = p.x + p.nx * o, z = p.z + p.nz * o, ok = latAt(x, z) > BAR + 0.7 && !(S.hidden && j < 44); pos.push(x, 0, z, x, 0.7, z); uv.push(j / 4, 1, j / 4, 0); if (was && ok) { const a = (n - 1) * 2; ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } was = ok; n++; });
+      [1, -1].forEach((sd) => { const pos = [], uv = [], ix = []; let n = 0, was = false; P.forEach((p, j) => { const o = (p.hw + 0.9) * sd, x = p.x + p.nx * o, z = p.z + p.nz * o, ok = latAt(x, z) > BAR + 0.7 && !(S.hidden && j < 44) && !(S.ice && j >= S.ice[0] - 5 && j <= S.ice[1] + 5); pos.push(x, 0, z, x, 0.7, z); uv.push(j / 4, 1, j / 4, 0); if (was && ok) { const a = (n - 1) * 2; ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } was = ok; n++; });
         const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, fenM); m.castShadow = true; scene.add(m); }); });
     { const S = S1, R = S.ramp, P = S.P;   /* the ramp: a timber deck on a steel frame, a chequer plate at its foot; behind it a pit of churned mud */
       const hOf = (j) => R.H * Math.min(1, Math.max(0, (j - R.j0) / (R.j1 - R.j0))), RD = Math.random;
@@ -4078,6 +4087,12 @@ window.__GAME = function () {
       strip(S, jm0, jm1, (p, j) => p.hw + 0.9, (x, z, j) => 0.11, mudM, 8, null, 8);
       const edge = tex(256, 64, (q, w, h) => { q.clearRect(0, 0, w, h); for (let x = 0; x < w; x += 2) { const t = h * (0.25 + 0.5 * RD()); q.fillStyle = "#fff"; q.fillRect(x, 0, 2, t); } for (let i = 0; i < 70; i++) { q.beginPath(); q.arc(RD() * w, h * (0.4 + RD() * 0.6), 1 + RD() * 4, 0, 7); q.fill(); } }), edM = noisy(new THREE.MeshLambertMaterial({ color: 0xffffff, alphaMap: edge, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), N_MUD);
       { const pe = [], ue = [], ie = [], pj = P[jm1], w = pj.hw + 0.9; [[0, 0], [2.4, 1]].forEach(([d, v]) => [1, -1].forEach((sd) => { pe.push(pj.x + pj.tx * d + pj.nx * w * sd, 0.125, pj.z + pj.tz * d + pj.nz * w * sd); ue.push(sd > 0 ? 0 : 1, 1 - v); })); ie.push(0, 2, 1, 1, 2, 3); const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(pe, 3)); ge.setAttribute("uv", new THREE.Float32BufferAttribute(ue, 2)); ge.setIndex(ie); ge.computeVertexNormals(); const me = new THREE.Mesh(ge, edM); me.receiveShadow = true; scene.add(me); } }   /* mud dragged out past the far edge */
+    { const S = SCS[2], P = S.P, [i0, i1] = S.ice;   /* the ice: hard blue-grey ice with white frost and hairline cracks, shining where the low sun strikes it; ploughed snow banked along both sides */
+      const N_ICE = "float n1 = fbm(vWp.xz * 0.16), n2 = fbm(vWp.xz * 1.3 + 9.0), n3 = vn(vWp.xz * 9.0); vec3 ice = mix(vec3(0.20, 0.33, 0.43), vec3(0.50, 0.63, 0.70), smoothstep(0.25, 0.8, n1)); ice *= 0.9 + 0.2 * n2; float cr = 1.0 - smoothstep(0.0, 0.014, abs(fbm(vWp.xz * 0.55 + 21.0) - 0.5)); cr = max(cr, 1.0 - smoothstep(0.0, 0.010, abs(fbm(vWp.zx * 0.9 + 4.0) - 0.47))); ice = mix(ice, vec3(0.80, 0.87, 0.90), cr * 0.75 * (0.4 + 0.6 * nf)); float fr = smoothstep(0.52, 0.70, fbm(vWp.xz * 0.3 + 3.0)); ice = mix(ice, vec3(0.82, 0.86, 0.88) * (0.9 + 0.2 * n3), fr * 0.8); diffuseColor.rgb = ice;";
+      const iceM = noisy(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.16, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), N_ICE); strip(S, i0, i1, (p) => p.hw + 0.5, () => 0.11, iceM, 8, null, 6);
+      const N_SNOW = "float n1 = fbm(vWp.xz * 0.5), n2 = vn(vWp.xz * 7.0); diffuseColor.rgb = mix(vec3(0.62, 0.68, 0.76), vec3(0.93, 0.94, 0.95), smoothstep(0.2, 0.8, n1)) * (0.94 + 0.1 * n2 * nf);", snowM = noisy(new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }), N_SNOW);
+      [1, -1].forEach((sd) => { const pos = [], ix = [], PR = [[0.2, 0.1], [0.8, 0.5], [1.5, 0.72], [2.3, 0.5], [3.3, 0]]; let n = 0; for (let j = i0 - 5; j <= i1 + 5; j++) { const p = P[j], f = Math.min(1, (j - (i0 - 5)) / 6, (i1 + 5 - j) / 6), wob = 0.82 + 0.3 * Math.sin(j * 0.37) * Math.sin(j * 0.11 + sd); PR.forEach(([o, h]) => { const r = (p.hw + o) * sd; pos.push(p.x + p.nx * r, h * f * wob + 0.02, p.z + p.nz * r); }); if (j < i1 + 5) for (let c = 0; c < PR.length - 1; c++) { const a = n * PR.length + c, d = a + PR.length; sd > 0 ? ix.push(a, d, a + 1, a + 1, d, d + 1) : ix.push(a, a + 1, d, a + 1, d + 1, d); } n++; }
+        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, snowM); m.castShadow = true; m.receiveShadow = true; scene.add(m); }); }
  }
   function sign(g, t, w, h, x, y, z) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); m.position.set(x, y, z); g.add(m); return m; }
 
@@ -4145,7 +4160,7 @@ window.__GAME = function () {
   { const P = place(0.53, -1, BAR + 22, 0, 12, 12), g = group(P); let y = 0; for (let i = 0; i < 12; i++) { const w = 9 - i * 0.25, h = 3.2; box(g, w, h, w, lam(i === 0 ? 0xff7a1a : i % 2 ? 0xf6f2ea : 0xe2dccf), (i % 3 - 1) * 0.35, y + h / 2, 0); y += h; }
     sign(g, label("금호 타워", "KUMHO TOWER", 9, 2.6, "#ff7a1a", "#fff"), 9, 2.6, 0, 1.6, 4.62); for (let i = 1; i < 12; i++) box(g, 8.2 - i * 0.25, 0.22, 8.2 - i * 0.25, lam(0x6d6a63), ((i - 1) % 3 - 1) * 0.17 + (i % 3 - 1) * 0.17, i * 3.2, 0, false); foot(g, 11, 11); solid(P, 12, 12); }   /* v976: a shadow gap between the stacked blocks */
   // 금호도서관: a white stone hall with columns
-  { const P = place(0.64, 1, BAR + 30, 0, 54, 34), g = group(P), st3 = lam(0xeeeae2);
+  { const P = place(10.52, -1, BAR + 30, 0, 54, 34)   /* v984: moved to the outside of the new north loop (10 + a place on the new lap) */ , g = group(P), st3 = lam(0xeeeae2);
     box(g, 50, 14, 30, st3, 0, 7, 0); box(g, 54, 1.4, 34, lam(0xd8d2c6), 0, 14.7, 0); box(g, 56, 0.5, 36, lam(0xcbc4b6), 0, 15.6, 0); [0, 1, 2].forEach((i) => box(g, 56 + i * 2.4, 0.35, 8 + i * 1.6, lam(0xd3cdc0), 0, 0.9 - i * 0.3, 17 + i * 0.4)); for (let i = 0; i < 7; i++) box(g, 3.2, i === 3 ? 8.5 : 6, 0.5, lam(i === 3 ? 0x3a2c20 : 0x4a5560), -18 + i * 6, i === 3 ? 4.6 : 5.4, 15.05, false); foot(g, 54, 36);   /* v976: an upper cornice, three steps, and the door and windows set back between the columns */ for (let i = 0; i < 8; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.9, 11, 14), lam(0xfaf8f3)); c.position.set(-21 + i * 6, 5.5, 16.5); c.castShadow = true; g.add(c); }
     box(g, 50, 1, 4, lam(0xd8d2c6), 0, 11.5, 16.5); sign(g, label("금호도서관", "KUMHO LIBRARY · 헤리티지북", 22, 3.4, "#24311f", "#f0e6c8"), 22, 3.4, 0, 12.8, 18.6); box(g, 52, 0.6, 6, lam(0xd8d2c6), 0, 0.3, 17);
     solid(P, 54, 34); }
@@ -4168,7 +4183,7 @@ window.__GAME = function () {
   { const MSG = ["금호 80주년 축하!", "금호의 도약을 기원하며!", "택시 2대로 시작한 80년", "새로운 100년의 시작!", "1946 → 2026, 80년", "다시, 힘차게 금호!", "함께한 80년, 고맙습니다", "더 높이, 더 멀리 금호!", "금호건설 60주년 축하!", "아테라 타운, 함께 달려요!"];   /* v755: shorter, set large like the billboards */
     const COL = [["#c8102e", "#fff"], ["#f26a1f", "#fff"], ["#1f2a5c", "#ffd23f"], ["#ffd23f", "#1f2a5c"], ["#ffffff", "#c8102e"]];
     const pm = std(0xd9dde2, 0.4, 0.7), FW = 13, FH = 4.6;
-    [0.035, 0.13, 0.205, 0.33, 0.395, 0.505, 0.575, 0.695, 0.8, 0.875].forEach((u, i) => { const side = i % 2 ? 1 : -1, k = Math.floor(u * NS), p = PT[k], t = TG[k], nr = NR[k], [bg, fg] = COL[i % COL.length];
+    [0.035, 0.13, 0.205, 0.33, 0.395, 0.505, 0.575, 0.695, 0.8, 0.875].forEach((u, i) => { const side = i % 2 ? 1 : -1, k = Math.floor(OU(u) * NS), p = PT[k], t = TG[k], nr = NR[k], [bg, fg] = COL[i % COL.length];
       /* v755: each flag turned square to the oncoming car, so its words are read head-on while driving; it hangs over the verge from a pole by the barrier */
       const off = W / 2 + 5.2, g = new THREE.Group(); g.position.set(p.x + nr.x * side * off, hAt(k, side * off), p.z + nr.z * side * off); g.rotation.y = Math.atan2(-t.x, -t.z); scene.add(g);
       const dir = side < 0 ? -1 : 1;   /* which local end of the flag is the outer one (where the pole stands) */
@@ -4225,7 +4240,7 @@ window.__GAME = function () {
       const k = hgt / h; m.scale.setScalar(k); m.position.y = -y0 * k; onload(H, gl); }, undefined, () => {}); };
   const playClip = (gl, root, re) => { if (!gl.animations || !gl.animations.length) return null; const c = gl.animations.find((a) => re.test(a.name)) || gl.animations[0], mx = new THREE.AnimationMixer(root); mx.clipAction(c).play(); mx.setTime(Math.random() * 2); MIX.push(mx); return mx; };
   /* v983: the five town characters that stood by the start are gone — they were 8.5 MB of the 12 MB the game had to fetch before it could start */
-  { const U0 = 0.392, U1 = 0.5, SIDE = 1;   /* the open ground in front of the apartments (where the staff stood before) */
+  { const U0 = OU(0.392), U1 = OU(0.5), SIDE = 1;   /* the open ground in front of the apartments (where the staff stood before) */
     for (let k = Math.floor((U0 - 0.01) * NS); k < Math.floor((U1 + 0.01) * NS); k += 8) { const p = PT[k], nr = NR[k], t = TG[k]; solids.push([p.x + nr.x * SIDE * (BAR + 8), p.z + nr.z * SIDE * (BAR + 8), Math.atan2(t.x, t.z), 7.5, -9, 9]); }   /* the runners' path: no trees on it */
     [["red-horse.glb", 1.3 * 2.0, BAR + 6, 4], ["red-sheep.glb", 1.1 * 2.0, BAR + 11, -4]].forEach(([f, hgt, lat, lead]) => { const g = new THREE.Group(); g.visible = false; scene.add(g); const R = { g, lat, lead }; RN.list.push(R);
       loadChar(f, hgt, (H, gl) => { g.add(H); R.mx = playClip(gl, H.children[0], /run/i); }); });
@@ -4267,7 +4282,7 @@ window.__GAME = function () {
     brd.forEach(([x, z, r, r2], i) => { const h = 10 + r2 * 9; Q.setFromAxisAngle(Y, r2 * 9); M.compose(V.set(x, -0.2, z), Q, SC.set(h * 1.0, h, h * 1.0)); mb.setMatrixAt(i, M); C.setRGB(0.8 + r2 * 0.35, 0.85 + r2 * 0.3, 0.75 + r2 * 0.2); mb.setColorAt(i, C); });
     [mc, mb].forEach((m) => { m.instanceColor.needsUpdate = true; });
     if (!LITE) { /* v975: real blades of grass — tufts standing in the verges round the car (a 56 m field that travels with it), swaying, lit and shadowed like the ground. A map of the circuit tells each tuft whether it stands on grass, and how high the banked ground is there */
-      const MS = 2048, SP = 900, X0 = 85 - SP / 2, Z0 = 225 - SP / 2, data = new Uint8Array(MS * MS * 4), IN = W / 2 + 0.45, OUTB = BAR + 3.6, put = (x, z, r, g) => { const px = Math.floor((x - X0) / SP * MS), pz = Math.floor((z - Z0) / SP * MS); if (px < 0 || pz < 0 || px >= MS || pz >= MS) return; const i = (pz * MS + px) * 4; data[i] = r; data[i + 1] = g; };
+      const MS = 2048, SP = 1000, X0 = 40 - SP / 2, Z0 = 250 - SP / 2, data = new Uint8Array(MS * MS * 4), IN = W / 2 + 0.45, OUTB = BAR + 3.6, put = (x, z, r, g) => { const px = Math.floor((x - X0) / SP * MS), pz = Math.floor((z - Z0) / SP * MS); if (px < 0 || pz < 0 || px >= MS || pz >= MS) return; const i = (pz * MS + px) * 4; data[i] = r; data[i + 1] = g; };
       for (let pass = 0; pass < 2; pass++) for (let k = 0; k < NS; k++) { const k1 = (k + 1) % NS, out = [1, -1].map((sd) => inSolid(PT[k].x + NR[k].x * sd * (BAR + 3), PT[k].z + NR[k].z * sd * (BAR + 3)) ? BAR - 1 : OUTB);
         for (let sb = 0; sb < 6; sb++) { const f = sb / 6, x = PT[k].x + (PT[k1].x - PT[k].x) * f, z = PT[k].z + (PT[k1].z - PT[k].z) * f, nx = NR[k].x + (NR[k1].x - NR[k].x) * f, nz = NR[k].z + (NR[k1].z - NR[k].z) * f;
           if (pass) { for (let o = -W / 2 - 0.3; o <= W / 2 + 0.3; o += 0.3) put(x + nx * o, z + nz * o, 0, 0); }   /* then the road and kerbs cleared, wherever two parts of the lap run close */
@@ -4337,7 +4352,7 @@ window.__GAME = function () {
   const G = { yr: 0, dd: 0, x: 0, z: 0, h: 0, vx: 0, vz: 0, st: 0, i: 0, lap: 0, lapT: 0, t0: 0, run: false, mode: null, view: 0, cpHit: [false, false, false], best: null, bestLap: null, laps: [], lock: true, wrong: 0, bump: 0, slip: 0 };
   try { G.best = +localStorage.getItem("kumhoGP3") || null; G.bestLap = +localStorage.getItem("kumhoGPlap") || null; } catch (e) {}
   const LAPS = 3, VMAX = 44.4, K = {};   /* v757: 160 km/h at the top */
-  function startPos() { const k = NS - 14, p = PT[k], t = TG[k]; G.x = p.x + NR[k].x * 2.5; G.z = p.z + NR[k].z * 2.5; G.h = Math.atan2(t.x, t.z); G.vx = G.vz = 0; G.st = 0; G.i = k; lastI = k; G.lap = 0; G.cpHit = [false, false, false]; G.laps = []; G.wrong = 0; G.out = null; G.air = false; G.ay = 0; G.rh = 0; G.vy = 0; G.mud = false; G.pl = null; }
+  function startPos() { const k = NS - 14, p = PT[k], t = TG[k]; G.x = p.x + NR[k].x * 2.5; G.z = p.z + NR[k].z * 2.5; G.h = Math.atan2(t.x, t.z); G.vx = G.vz = 0; G.st = 0; G.i = k; lastI = k; G.lap = 0; G.cpHit = [false, false, false]; G.laps = []; G.wrong = 0; G.out = null; G.air = false; G.ay = 0; G.rh = 0; G.vy = 0; G.mud = false; G.pl = null; G.bst = 0; G.ice = false; }
   const KM = { KeyW: "f", KeyA: "l", KeyD: "r", KeyS: "b", ArrowUp: "f", ArrowLeft: "l", ArrowRight: "r", ArrowDown: "b" };   /* v753: ↓ backs up */
   addEventListener("keydown", (e) => { if (e.code === "KeyC" || e.code === "KeyV") { G.view = (G.view + 1) % 2; return; } if (e.code === "KeyR" && G.mode) { reset(); return; } const k = KM[e.code]; if (!k) return; K[k] = 1; e.preventDefault(); audioOn(); });
   addEventListener("keyup", (e) => { const k = KM[e.code]; if (k) K[k] = 0; });
@@ -4437,14 +4452,14 @@ window.__GAME = function () {
     if (kerb && !G.kerb && G.run !== undefined && sp0() > 12) { pop("⚡ 연석 부스트", 700); beep(500, 900, 0.12, 0.05); } G.kerb = kerb;
     G.hold = steer && Math.abs(vf) > 16 ? (G.hold || 0) + dt : 0; if (G.hold > 1.15 && !G.slide) { G.slide = 0.9; pop("💨 슬립! 핸들을 잠깐 놓으세요", 1100); beep(900, 300, 0.35, 0.07); } if (G.slide) { G.slide = steer ? Math.max(G.slide, 0.25) : G.slide - dt; if (G.slide <= 0) G.slide = 0; }   /* holding the wheel over too long at speed: the tyres let go */
     if (G.lock || !G.mode) { vf *= Math.max(0, 1 - dt * 3); }
-    else { const top = G.mud ? 3.2 : grass ? 14 : VMAX;   /* v982: in the mud the car crawls */
+    else { const bf = 1 + 0.32 * Math.min(1, (G.bst || 0) / 0.8), top = G.mud ? 3.2 : grass ? 14 : VMAX * bf;   /* v984: after a boost pad the top speed is a third higher for a moment */ if (G.bst > 0) { G.bst -= dt; if (G.bst > 0.8) vf += 17 * dt; }   /* off the end of the ice the car is pushed on by itself */   /* v982: in the mud the car crawls */
       if (up) vf += (vf < 0 ? 26 : 14.5 * (kerb ? 1.4 : 1) * Math.max(0, 1 - vf / top) + (vf > top ? -(vf - top) * 2 : 0)) * dt; else if (dn) vf = Math.max(-10, vf - (vf > 0.5 ? 30 : 9) * dt); else vf -= Math.sign(vf) * Math.min(Math.abs(vf), (G.air ? 0 : grass ? 7 : 4.5) * dt);
-      if ((grass || G.mud) && vf > top) vf -= (vf - top) * dt * (G.mud ? 7 : 2.2); vf = Math.max(-10, Math.min(VMAX, vf)); if (G.slide) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 5 * dt); if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 9 * dt); }
+      if ((grass || G.mud) && vf > top) vf -= (vf - top) * dt * (G.mud ? 7 : 2.2); vf = Math.max(-10, Math.min(VMAX * bf, vf)); if (G.slide) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 5 * dt); if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 9 * dt); }
     G.st += (steer - G.st) * Math.min(1, dt * (Math.abs(steer) > 0 ? 5 : 8)); const sp = Math.abs(vf), turnK = (1.85 - 1.05 * Math.min(1, sp / VMAX)) * Math.min(1, sp / 5) * Math.sign(vf || 1);
     const bkH = 1 + Math.abs(BK[G.i]) * 2.2 * (Math.abs(nb.lat) < W / 2 + 1.4 ? 1 : 0); const yrT = G.st * turnK * bkH * (hb ? 1.35 : G.slide ? 1.55 : 1) + (G.slide ? (G.dd || 0) * Math.min(0.45, G.slip * 0.03) : 0);   /* v767: a milder slide, a little more than before v757 */
     if (G.slide) { if (!G.dd) G.dd = Math.sign(G.st || 1); G.yr += (yrT - G.yr) * Math.min(1, dt * 2.6); } else { G.dd = 0; G.yr += (yrT - G.yr) * Math.min(1, dt * 9); }   /* v758: a drift: the turn builds and eases slowly, and keeps its own direction, so a flick the other way does not snap it round */
     G.h += G.yr * dt;
-    const grip = hb ? 1.6 : G.slide ? 1.0 : grass ? 4 : 9; vl *= Math.exp(-grip * (G.slide ? 1 : bkH) * dt);   /* on the banking the car turns more readily and holds its line */ G.slip = Math.abs(vl);
+    const grip = G.ice ? 0.2 : hb ? 1.6 : G.slide ? 1.0 : grass ? 4 : 9; vl *= Math.exp(-grip * (G.slide ? 1 : bkH) * dt);   /* on the banking the car turns more readily and holds its line */ G.slip = Math.abs(vl);
     const nfx = Math.sin(G.h), nfz = Math.cos(G.h), nlx = Math.cos(G.h), nlz = -Math.sin(G.h); G.vx = nfx * vf + nlx * vl; G.vz = nfz * vf + nlz * vl;
     G.x += G.vx * dt; G.z += G.vz * dt;
     { const n2 = G.out ? near(G.x, G.z, null) : near(G.x, G.z, lastI), lim = BAR - 1.3, m = Math.abs(n2.lat);
@@ -4453,12 +4468,17 @@ window.__GAME = function () {
           if (fly || (sc && !hid)) { if (m > BAR + 1.3) G.out = sc ? sc.S : SCS[1]; }   /* v982: through the gap where a shortcut leaves or joins — or over the armco, in the air */
           else { const p = PT[n2.i], nr = NR[n2.i], sgn = Math.sign(n2.lat); G.x = p.x + nr.x * sgn * lim; G.z = p.z + nr.z * sgn * lim; hit(nr.x * sgn, nr.z * sgn); } } }   /* the armco: the car glances off it */
       else { const q = scOn(G.out, G.x, G.z), cl = q.hw - 0.3; if (!G.air && Math.abs(q.lat) > cl) { const sg = Math.sign(q.lat), dd = q.lat - sg * cl; G.x -= q.p.nx * dd; G.z -= q.p.nz * dd; hit(q.p.nx * sg, q.p.nz * sg); }   /* the shortcut's own fences */
+        { const I = G.out.ice, on = !!I && !G.air && q.j >= I[0] && q.j <= I[1], P = G.out.P;   /* on the ice the car is carried round the sweep by itself, sideways: its nose turned into the bend, its path along the lane */
+          if (on) { const pa = P[Math.min(G.out.n - 1, q.j + 2)], pb = P[Math.min(G.out.n - 1, q.j + 12)], ha = Math.atan2(pa.tx, pa.tz), hb2 = Math.atan2(pb.tx, pb.tz), dd = Math.atan2(Math.sin(hb2 - ha), Math.cos(hb2 - ha)), fe = Math.min(1, (q.j - I[0] + 2) / 14, (I[1] - q.j + 2) / 10), want = ha + Math.sign(dd || 1) * 0.5 * Math.min(1, Math.abs(dd) * 9) * fe;
+            if (!G.ice) { pop("🧊 빙판!<small>차가 스스로 미끄러져 돌아요</small>", 1300); beep(900, 300, 0.35, 0.07); } G.ice = true; G.h += Math.atan2(Math.sin(want - G.h), Math.cos(want - G.h)) * Math.min(1, dt * 4.5); G.yr = 0;
+            const v = Math.max(19, Math.min(VMAX, Math.hypot(G.vx, G.vz))), dx = pa.tx - q.p.nx * q.lat * 0.09, dz = pa.tz - q.p.nz * q.lat * 0.09, dl = Math.hypot(dx, dz) || 1; G.vx = dx / dl * v; G.vz = dz / dl * v; }
+          else if (G.ice) { G.ice = false; if (q.j > I[1]) { G.bst = 1.6; pop("💨 탈출 가속!", 900); beep(400, 1400, 0.4, 0.08); } } }
         if (G.out.hidden && !G.air && q.j < G.out.n / 2 && m < BAR + 1.3) { const p = PT[n2.i], nr = NR[n2.i], sgn = Math.sign(n2.lat), o = BAR + 1.3; G.x = p.x + nr.x * sgn * o; G.z = p.z + nr.z * sgn * o; hit(-nr.x * sgn, -nr.z * sgn); }   /* from behind, the armco is still there */
         else if (m < lim) G.out = null; }
       /* the ramp, the flight and the mud; and the leap off the top of the banking */
       { const q = scAt(G.x, G.z, 1.0), R = q && q.S.ramp, jj = R ? q.j + q.al : 0, gr = R && jj >= R.j0 && jj <= R.j1 + 0.4 ? R.H * Math.min(1, (jj - R.j0) / (R.j1 - R.j0)) : 0, wet = R && jj > R.j1 + 0.8 && jj < R.j1 + R.PL, v = Math.hypot(G.vx, G.vz);
         const e2 = near(G.x, G.z, G.out ? null : lastI), base = hAt(e2.i, e2.lat), H = SCS[1], ol = G.out ? 99 : e2.lat * H.s0, nr = NR[e2.i];
-        if (!G.air && !G.out && Math.abs(((e2.i - H.a + NS * 1.5) % NS) - NS / 2) < 26 && (G.pl == null ? 99 : G.pl) <= KO && ol > KO && v >= VJ2 && (G.vx * nr.x + G.vz * nr.z) * H.s0 > 4) { G.air = true; G.Y = base; G.vy = 0.16 * v; beep(300, 900, 0.3, 0.08); }   /* over the crest fast enough: the car leaves the ground */
+        if (!G.air && !G.out && Math.abs(((e2.i - H.a + NS * 1.5) % NS) - NS / 2) < 45 && (G.pl == null ? 99 : G.pl) <= KO && ol > KO && v >= VJ2 && (G.vx * nr.x + G.vz * nr.z) * H.s0 > 2.5) { G.air = true; G.Y = base; G.vy = 0.16 * v; beep(300, 900, 0.3, 0.08); }   /* over the crest fast enough: the car leaves the ground */
         G.pl = ol;
         if (!G.air) { if ((G.rh || 0) > 0.6 && gr < G.rh - 0.4) { G.air = true; G.Y = base + G.rh; G.ay = G.rh; G.vy = v * SCS[0].ramp.H / (SCS[0].ramp.j1 - SCS[0].ramp.j0); beep(300, 900, 0.3, 0.08); } else G.ay = gr; }
         else { G.vy -= GRAV * dt; G.Y += G.vy * dt; if (G.Y <= base + gr) { G.ay = gr; G.air = false; beep(200, 90, 0.2, 0.12); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
@@ -4491,17 +4511,17 @@ window.__GAME = function () {
     if (G.mode === "ta") { const t = G.run ? (now - G.t0) / 1000 : null; $("hud").innerHTML = `<span class="b t">⏱ ${fmt(t || 0)}</span><span class="b">🏁 ${Math.min(LAPS, G.lap + 1)}/${LAPS}바퀴</span><span class="b">랩 ${fmt(G.run ? (now - G.lapT) / 1000 : 0)}</span>` + (G.wrong > 1.2 ? '<span class="b w">⚠ 반대 방향이에요</span>' : ""); }
     else $("hud").innerHTML = G.mode === "free" ? '<span class="b">🌳 자유 주행</span>' : "";
     if (scn && scn.S.ramp && scn.j > 10 && scn.j < scn.S.ramp.j0 && G.mode) $("hud").innerHTML += `<span class="b${sp >= VJ ? "" : " w"}">🚀 점프대 ${Math.round(sp * 3.6)} / 110km/h</span>`;
-    runStep(dt, G.i / NS, vf);
+        runStep(dt, G.i / NS, vf);
     MIX.forEach((mx) => mx.update(dt));
     if (MARK) MARK.rotation.y += dt * 0.45;
     { const tt = now / 1000; FLAGS.forEach((f) => { const a = f.geo.attributes.position, b = f.base; for (let k = 0; k < a.count; k++) { const x = f.fw / 2 - f.dir * b[k * 3], w = x / f.fw; a.array[k * 3 + 2] = Math.sin(tt * 3.2 + f.ph - x * 0.7) * 0.45 * w; a.array[k * 3 + 1] = b[k * 3 + 1] - 0.25 * w * w; } a.needsUpdate = true; }); }
     if ((mmT += dt) > 0.08) { mmT = 0; drawMini(); }
     if (window.__ov) { camera.position.set(...window.__ov.p); camera.lookAt(...window.__ov.l); scene.fog.far = 4000; }
-    FX.update(dt, now, { x: G.x, y: G.gy || 0, z: G.z, h: G.h, vx: G.vx, vz: G.vz, vf, sp, slip: G.slip || 0, slide: !!G.slide, hb, up: up && !G.lock && !!G.mode, dn: dn && !G.lock && !!G.mode, grass: grass || !!G.mud, kerb });
+    FX.update(dt, now, { x: G.x, y: G.gy || 0, z: G.z, h: G.h, vx: G.vx, vz: G.vz, vf, sp, slip: G.slip || 0, slide: !!G.slide || !!G.ice, hb, up: up && !G.lock && !!G.mode, dn: dn && !G.lock && !!G.mode, grass: grass || !!G.mud, kerb });
     FX.render(sp, now, dt); }
   function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); FX.size(); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   addEventListener("resize", resize); resize(); startPos(); menu(); frame();
-  window.__G = G; window.__RN = RN; window.__S = solids; window.__T = { PT, TG, NS, SCS, setI: (k) => { lastI = k; } };
+  window.__G = G; window.__RN = RN; window.__S = solids; window.__T = { PT, TG, NS, SCS, HID, setI: (k) => { lastI = k; } };
 })();
 
 };
