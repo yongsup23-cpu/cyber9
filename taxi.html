@@ -44,7 +44,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1220;font-family:"N
 #ldr button{margin-top:6px;padding:10px 22px;border-radius:12px;border:0;background:#f26a1f;color:#fff;font:800 16px "Noto Sans KR",sans-serif}
 @keyframes ldrSpin{to{transform:rotate(360deg)}}@keyframes ldrBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 </style>
-<script src="kr.js?v=30"></script>
+<script src="kr.js?v=31"></script>
 </head>
 <body>
 <script>/* v919: no separate loading screen — the menu shows from the first paint and says it is loading; if that takes too long or fails, it says so and offers a reload */
@@ -4507,6 +4507,9 @@ window.__GAME = function () {
             if (G.hop) { G.hop = false; G.bst = Math.max(G.bst || 0, 1.15); pop("⤴ 점프 부스트!", 650); } else if (G.out && G.out.hidden) pop("🚀 숨은 지름길 발견!", 1500); else if (R && !wet) pop("🚀 점프 성공!<small>지름길로 들어왔어요</small>", 1300); } else G.ay = G.Y - base; }
         G.rh = G.air ? 0 : gr;
         { const mud = !G.air && !!wet; if (mud && !G.mud) { pop("🟤 진흙에 빠졌어요<small>점프대는 110km/h 이상으로!</small>", 2400); beep(240, 70, 0.4, 0.12); } G.mud = mud; } } }
+    /* v994: never left stuck — if the throttle is held and the car still does not move for a second and a half (wedged against a bank, a barrier end or the foot of a slope off a shortcut), it is set back on the road beside it, rolling */
+    { const vv = Math.hypot(G.vx, G.vz); G.stk = up && !G.lock && G.mode && !G.air && vv < 1.2 ? (G.stk || 0) + dt : 0;
+      if (G.stk > 1.5) { const e = near(G.x, G.z, null), p = PT[e.i], t = TG[e.i]; G.x = p.x; G.z = p.z; G.h = Math.atan2(t.x, t.z); G.vx = t.x * 9; G.vz = t.z * 9; G.yr = 0; G.out = null; G.ice = false; G.mud = false; G.slide = 0; G.ay = 0; G.rh = 0; G.gb = null; G.gv = 0; G.i = e.i; lastI = e.i; G.stk = 0; pop("↩ 도로로 복귀", 900); } }
     for (const s of solids) { }   // (buildings stand beyond the barriers)
     // progress: three sectors, then the line
     if (G.run && G.mode === "ta") { const u = G.i / NS; [0.3, 0.6, 0.85].forEach((c, j) => { if (!G.cpHit[j] && u > c && u < c + 0.12 && (j === 0 || G.cpHit[j - 1])) { G.cpHit[j] = true; } });
