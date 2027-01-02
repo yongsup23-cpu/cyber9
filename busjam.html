@@ -3942,7 +3942,7 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
     box(0.12, 0.18, W, chrome, L / 2 + 0.02, 0.5, 0, g); wheels(g, L, W, 0.38, [L / 2 - 0.75, -L / 2 + 0.75, -L / 2 + 1.6]); return g; };
 
   /* ---------- state ---------- */
-  const yard = new THREE.Group(); scene.add(yard); let V = [], lvl = 0, moves = 0, hist = [], busy = false, won = false, BUSM = null, minMoves = 0;
+  const yard = new THREE.Group(); scene.add(yard); let V = [], lvl = 0, moves = 0, hints = 3, hist = [], busy = false, won = false, BUSM = null, minMoves = 0;
   const arrow = new THREE.Group(); { const m = new THREE.MeshBasicMaterial({ color: 0xffc83a }); const a = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.8, 4), m); a.rotation.z = -Math.PI / 2; a.position.x = 0.55; const b = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.26, 0.26), m); b.position.x = -0.2; arrow.add(a, b); arrow.visible = false; scene.add(arrow); }
   const wpos = (v, p) => v.h ? [(p + v.L / 2) * C, (v.r0 + 0.5) * C] : [(v.c0 + 0.5) * C, (p + v.L / 2) * C];
   const setPos = (v, p) => { const [x, z] = wpos(v, p); v.g.position.set(x, 0, z); };
@@ -3951,8 +3951,8 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   let TAXM = null; const isTaxi = (i, n) => { const two = LEVELS[n].map((v, k) => k && v[2] === 2 ? k : 0).filter(Boolean), at = two.indexOf(i); return at === 1 || at === 4; };
   const build = (n) => { lvl = n; while (yard.children.length) yard.remove(yard.children[0]); V = LEVELS[n].map(([r, c, L, h], i) => { const v = { r0: r, c0: c, r, c, L, h: !!h, i, g: null }; let g; if (i === 0) g = coach(); else if (L === 2 && isTaxi(i, n) && TAXM) { g = new THREE.Group(); g.add(TAXM.clone()); g.rotation.y = v.h ? ((i + n) % 2 ? Math.PI : 0) : ((i + n) % 2 ? Math.PI / 2 : -Math.PI / 2); } else { g = L === 3 ? truck(CARCOL[(i * 2 + n) % CARCOL.length], (i + n) % 3) : car(CARCOL[(i * 4 + n) % CARCOL.length], (i + n) % 4 === 0 ? 1 : 0); const fl = (i + n) % 2 === 0; g.rotation.y = v.h ? (fl ? Math.PI : 0) : (fl ? Math.PI / 2 : -Math.PI / 2); }
       g.traverse((o) => { o.userData.v = i; }); v.g = g; yard.add(g); setPos(v, v.h ? v.c : v.r); return v; });
-    moves = 0; hist = []; won = false; busy = false; arrow.visible = false; const s = solve(V); minMoves = s ? s.length : 0; ui(); };
-  const ui = () => { $("mvN").textContent = moves; $("mvMin").textContent = "최소 " + minMoves + "번" + (SAVE.best[lvl] ? " · 내 기록 " + SAVE.best[lvl] + "번" : ""); $("lvName").textContent = (lvl + 1) + "단계"; $("undo").disabled = !hist.length || won;
+    moves = 0; hints = 3; hist = []; won = false; busy = false; arrow.visible = false; const s = solve(V); minMoves = s ? s.length : 0; ui(); };
+  const ui = () => { $("mvN").textContent = moves; $("mvMin").textContent = "최소 " + minMoves + "번" + (SAVE.best[lvl] ? " · 내 기록 " + SAVE.best[lvl] + "번" : ""); $("lvName").textContent = (lvl + 1) + "단계"; $("undo").disabled = !hist.length || won; $("hint").textContent = "💡 힌트 " + hints; $("hint").disabled = hints <= 0 || won;
     const L = $("lv"); L.innerHTML = ""; LEVELS.forEach((_, i) => { const b = document.createElement("button"); b.textContent = i + 1; b.className = i === lvl ? "on" : i < SAVE.done ? "ok" : ""; b.disabled = i > SAVE.done; b.onclick = () => { if (!busy) build(i); }; L.appendChild(b); }); };
   const range = (v) => { const g = new Int8Array(N * N).fill(-1); V.forEach((o) => { for (let k = 0; k < o.L; k++) g[o.h ? o.r * N + o.c + k : (o.r + k) * N + o.c] = o.i; }); let p = v.h ? v.c : v.r, lo = p, hi = p; const at = (q) => g[v.h ? v.r * N + q : q * N + v.c];
     while (lo - 1 >= 0 && at(lo - 1) === -1) lo--; while (hi + v.L < N && at(hi + v.L) === -1) hi++; return [lo, hi]; };
@@ -3971,7 +3971,8 @@ window.MeshoptDecoder=MeshoptDecoder;</script>
   $("exit").onclick = (e) => { e.preventDefault(); leave(); };
   $("undo").onclick = () => { if (busy || !hist.length) return; const [i, p] = hist.pop(); moves = Math.max(0, moves - 1); commit(V[i], p, false); ui(); };
   $("again").onclick = () => { if (!busy) build(lvl); };
-  $("hint").onclick = () => { if (busy || won) return; const s = solve(V.map((v) => ({ r0: v.r, c0: v.c, r: v.r, c: v.c, L: v.L, h: v.h }))); if (!s || !s.length) return; const [i, p] = s[0], v = V[i], cur = v.h ? v.c : v.r, d = Math.sign(p - cur), [x, z] = wpos(v, cur); arrow.position.set(x, i === 0 ? 3.6 : v.L === 3 ? 3.1 : 2.1, z); arrow.rotation.y = v.h ? (d > 0 ? 0 : Math.PI) : (d > 0 ? -Math.PI / 2 : Math.PI / 2); arrow.visible = true; arrow.userData.t = performance.now(); const tp = $("tip"); tp.textContent = (i === 0 ? "금호고속 버스를 " : "화살표가 가리키는 차를 ") + Math.abs(p - cur) + "칸 옮겨 보세요"; tp.style.opacity = 1; };
+  /* v998: three hints a yard, and each one costs two moves */
+  $("hint").onclick = () => { if (busy || won) return; if (hints <= 0) { const tp = $("tip"); tp.textContent = "이번 판 힌트 3번을 다 썼어요"; tp.style.opacity = 1; setTimeout(() => { tp.style.opacity = 0; }, 2200); return; } const s = solve(V.map((v) => ({ r0: v.r, c0: v.c, r: v.r, c: v.c, L: v.L, h: v.h }))); if (!s || !s.length) return; const [i, p] = s[0], v = V[i], cur = v.h ? v.c : v.r, d = Math.sign(p - cur), [x, z] = wpos(v, cur); arrow.position.set(x, i === 0 ? 3.6 : v.L === 3 ? 3.1 : 2.1, z); arrow.rotation.y = v.h ? (d > 0 ? 0 : Math.PI) : (d > 0 ? -Math.PI / 2 : Math.PI / 2); arrow.visible = true; arrow.userData.t = performance.now(); hints--; moves += 2; ui(); const tp = $("tip"); tp.textContent = (i === 0 ? "금호고속 버스를 " : "화살표가 가리키는 차를 ") + Math.abs(p - cur) + "칸 옮겨 보세요 · 힌트 사용 +2번 (남은 힌트 " + hints + "번)"; tp.style.opacity = 1; };
 
   /* ---------- dragging ---------- */
   const ray = new THREE.Raycaster(), nd = new THREE.Vector2(), gp = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(); let drag = null;
