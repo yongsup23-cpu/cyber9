@@ -3,7 +3,7 @@
    the race, the bounce and the tower. Nothing here draws in 3D, so it costs the iPad no picture memory. */
 (function () {
   if (window.KR) return;
-  var API = "https://script.google.com/macros/s/AKfycby_UYAZwGuBl5RKJLRtnwZBJUFFKMUne_cEog9JHBRdVxUxjgs_Y0edf1YwcuMNmm1a/exec";
+  var API = "https://script.google.com/macros/s/AKfycbySopn9AP97bvTs8GiDATmPhoVBbAaJLc_NVdStkFx-lH49sVOeUJwW14bX4ZnNW5ad4w/exec";
   var mmss = function (t) { var m = Math.floor(t / 60), r = t - m * 60; return m ? m + "분 " + r.toFixed(2).padStart(5, "0") + "초" : t.toFixed(2) + "초"; };
   var GM = {
     race:   { name: "금호고속 레이스", ico: "🚌", f: mmss },
@@ -14,7 +14,7 @@
     puzzle: { name: "사진 퍼즐", ico: "🧩", f: function (t) { return Math.round(t) + "개"; } },
     coin:   { name: "소원 동전", ico: "🪙", f: function () { return "완료"; } },
     taxi:   { name: "창업택시 그랑프리", ico: "🚕", f: mmss },   /* v729: 3바퀴 기록 · 점수 2배(1등 40점) */
-    jam:    { name: "금호고속 버스 탈출", ico: "🚍", f: function (t) { return Math.round(t) + "단계 클리어"; } }   /* v994: 순위와 상관없이 단계별 점수 — 누적 2·5·9·14·20점 (Apps Script v28) */
+    jam:    { name: "금호고속 버스 탈출", ico: "🚍", f: function (t) { return Math.round(t) + "단계 클리어"; } }   /* v994: 순위와 상관없이 단계별 점수 — v996: 8단계, 누적 1·2·4·6·9·12·16·20점 (Apps Script v29) */
   };
   var ITEMS = ["kumhoMapGot", "kumhoEasyGot", "kumhoSchGot", "kumhoBusGot", "kumhoTicket", "kumhoGuideGot", "kumhoAirGot", "kumhoCgGot"];
   var items = function () { var n = 0; ITEMS.forEach(function (k) { try { if (sessionStorage.getItem(k) === "1") n++; } catch (e) {} }); return n; };
@@ -86,7 +86,7 @@
     KR.dash().then(function (j) { var mi = -1; (j.top || []).forEach(function (r, i) { if (KR.me && r.n === KR.me.n) mi = i; }); el.querySelector(".tb").innerHTML = table(j.top, mi);
       var me = KR.me, mine = function (t) { return me ? '<i style="display:block;font-style:normal;color:#c4161c;font-weight:800;margin-top:2px">내 점수 ' + t + "</i>" : ""; };
       el.querySelector(".ch").innerHTML = Object.keys(GM).map(function (g) { var c = j.champ && j.champ[g], m = me && me.g && me.g[g];
-          return "<div>" + GM[g].ico + " " + GM[g].name + "<b>" + (g === "coin" ? (c ? "완료한 사람 있음" : "—") : g === "jam" ? "단계마다 2·3·4·5·6점" : c ? "1등 " + esc(c.n) + " · " + KR.fmt(g, c.t) : "—") + "</b>" + mine(m ? m.pt + "점" + (g === "coin" ? "" : g === "jam" ? " (" + Math.round(m.t) + "단계)" : " (" + m.r + "등)") : "0점") + "</div>"; }).join("") +
+          return "<div>" + GM[g].ico + " " + GM[g].name + "<b>" + (g === "coin" ? (c ? "완료한 사람 있음" : "—") : g === "jam" ? "8단계 · 다 깨면 20점" : c ? "1등 " + esc(c.n) + " · " + KR.fmt(g, c.t) : "—") + "</b>" + mine(m ? m.pt + "점" + (g === "coin" ? "" : g === "jam" ? " (" + Math.round(m.t) + "단계)" : " (" + m.r + "등)") : "0점") + "</div>"; }).join("") +
         '<div>✍ 축하글 남기기<b>축하의 벽</b>' + mine(me && me.gb ? "20점" : "0점") + "</div>" +
         '<div>🎒 아이템<b>오른쪽 위 아이템 칸</b>' + mine(me ? (me.it || 0) * 5 + "점 (" + (me.it || 0) + "개)" : "0점") + "</div>"; })
       .catch(function () { el.querySelector(".tb").innerHTML = '<div class="no">순위표에 연결할 수 없어요 · 잠시 뒤 다시 해 보세요</div>'; });
