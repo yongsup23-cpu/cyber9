@@ -61,7 +61,7 @@ window.doorFx = (function () { const el = () => document.getElementById("doorFx"
 <div id="toast"></div>
 <button type="button" id="sndBtn" aria-pressed="true">♪ 음악 켬</button>
 <button type="button" id="viewBtn">👁 뒤에서 보기</button>
-<a id="decoBtn" href="deco.html" style="position:fixed;left:20px;top:78px;z-index:6;background:#f26a1f;color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:9px 14px;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.25)">🛋 내 집 꾸미기</a>
+<a id="decoBtn" href="deco.html" style="position:fixed;left:20px;top:78px;z-index:6;background:#f26a1f;color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:9px 14px;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.25)">🛋 내 집 꾸미기</a><a id="blkBtn" href="blocks.html" onclick="try{sessionStorage.setItem('kumhoBlocksBack','kumohome.html');sessionStorage.removeItem('kumhoBlocksGo')}catch(e){}" style="position:fixed;left:20px;top:122px;z-index:6;background:#f26a1f;color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:9px 14px;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.25)">🧱 아테라 블록</a>
 <div id="tvBox" hidden><div class="in"><button type="button" class="x">닫기 ✕</button><iframe id="tvFrame" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="금호건설TV 최신 영상"></iframe><a id="ktvBtn" href="https://www.youtube.com/@kumhoenc" target="_blank" rel="noopener">▶ 금호건설TV 바로가기</a></div></div>
 <script>/**
  * @license
